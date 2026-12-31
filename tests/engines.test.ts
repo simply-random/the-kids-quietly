@@ -12,6 +12,7 @@ import {
   lettersNeeded,
   PICTURE_WORDS,
 } from '../games/letters/engine';
+import { addMinutes, generateClockRound, handAngles, isSameTime, sayTime, swappedHands, timeKey } from '../games/clock/engine';
 import { computeNextMastery } from '../shared/mastery';
 
 function makeSeededRng(seed = 42): () => number {
@@ -211,5 +212,38 @@ describe('Letters & Words engine', () => {
       expect(new Set(words).size).toBe(words.length);
       expect(words.every((w) => /^[a-z]{3,9}$/.test(w))).toBe(true);
     }
+  });
+});
+
+describe('Tick Tock engine', () => {
+  it('always offers the answer once among different times', () => {
+    const rng = makeSeededRng(707);
+    let last: { hour: number; minute: number } | undefined;
+    for (const tier of [1, 2, 3, 4]) {
+      for (let i = 0; i < 500; i++) {
+        const round = generateClockRound(tier, last, rng);
+        if (last) expect(isSameTime(round.shown, last)).toBe(false);
+        last = round.shown;
+        expect(round.choices.length).toBe(tier <= 2 ? 3 : 4);
+        expect(new Set(round.choices.map(timeKey)).size).toBe(round.choices.length);
+        expect(round.choices.filter((c) => isSameTime(c, round.answer)).length).toBe(1);
+        for (const c of round.choices) {
+          expect(c.hour).toBeGreaterThanOrEqual(1);
+          expect(c.hour).toBeLessThanOrEqual(12);
+          expect(c.minute % 5).toBe(0);
+        }
+        expect(round.answer).toEqual(addMinutes(round.shown, round.minutesLater));
+      }
+    }
+  });
+
+  it('handles the 12 o\'clock wrap, hands and spoken times', () => {
+    expect(addMinutes({ hour: 12, minute: 50 }, 20)).toEqual({ hour: 1, minute: 10 });
+    expect(addMinutes({ hour: 11, minute: 45 }, 15)).toEqual({ hour: 12, minute: 0 });
+    expect(addMinutes({ hour: 1, minute: 0 }, -60)).toEqual({ hour: 12, minute: 0 });
+    expect(handAngles({ hour: 12, minute: 30 })).toEqual({ hour: 15, minute: 180 });
+    expect(swappedHands({ hour: 3, minute: 30 })).toEqual({ hour: 6, minute: 15 });
+    expect(sayTime({ hour: 12, minute: 45 })).toBe('quarter to 1');
+    expect(sayTime({ hour: 4, minute: 5 })).toBe('4 oh 5');
   });
 });

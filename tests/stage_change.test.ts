@@ -27,7 +27,7 @@ describe('Changing the growth stage', () => {
 
     resetTiersForStage('kid', 'independent');
     expect(getInitialTier('kid', 'independent', 'numbers')).toBe(3);
-    expect(getMasteryRecord('kid', 'independent', 'numbers')).toEqual({
+    expect(getMasteryRecord('kid', 'independent', 'numbers')).toMatchObject({
       tier: 3,
       smoothStreak: 0,
       roundsCompleted: 1,

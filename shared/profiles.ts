@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { STICKER_IDS } from './Icons';
 import type { GameId, StageId } from './stages';
 
-const PROFILES_KEY = 'the-kids-quietly-profiles-v1';
+export const PROFILES_KEY = 'the-kids-quietly-profiles-v1';
 
 export type AvatarId = 'fox' | 'bear' | 'owl' | 'turtle' | 'bunny' | 'whale';
 

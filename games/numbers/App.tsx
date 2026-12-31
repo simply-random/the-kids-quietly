@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
 import { AvatarSvg, KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
@@ -63,9 +63,14 @@ export function NumbersApp() {
   const [showHint, setShowHint] = useState(false);
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
+  const nextTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
 
   const startFresh = useCallback(
     (nextTier: number) => {
+      // Starting early must cancel the round already queued after a celebration.
+      window.clearTimeout(nextTimer.current);
       const next = generateNumbersRound(nextTier);
       setRound(next);
       setCount(next.starting);
@@ -93,7 +98,7 @@ export function NumbersApp() {
     setSessionTick((t) => t + 1);
     const res = recordRoundCompletion(active.id, active.stage, 'numbers', finalMisses);
     setTier(res.next.tier);
-    window.setTimeout(() => startFresh(res.next.tier), 1300);
+    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier), 1300);
   };
 
   const addOne = () => {

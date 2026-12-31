@@ -113,6 +113,11 @@
 }
 
 @media (max-width: 420px) {
+  .letters-card {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
   .letters-tiles {
     gap: 10px;
   }

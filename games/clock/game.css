@@ -1,0 +1,77 @@
+.clock-face {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.clock-big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(230px, 62vw);
+}
+
+.clock-later {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--game-accent);
+  background: var(--bg-elevated);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.clock-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.clock-choice {
+  min-width: 104px;
+  min-height: 72px;
+  padding: 0 14px;
+  border-radius: 22px;
+  border: 3px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 1.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.clock-choice:active {
+  transform: scale(0.94);
+}
+
+.clock-choice.is-right {
+  border-color: var(--game-accent);
+  background: var(--bg-subtle);
+}
+
+.clock-choice--face {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 130px;
+  padding: 8px;
+}
+
+/* Fit the clock and choices on small phones without scrolling. */
+@media (max-width: 420px) {
+  .clock-big {
+    width: 46vw;
+    gap: 8px;
+  }
+
+  .clock-choice:not(.clock-choice--face) {
+    min-height: 62px;
+  }
+}

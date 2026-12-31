@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const THEME_KEY = 'the-kids-quietly-theme';
+export const THEME_KEY = 'the-kids-quietly-theme';
 
 export type ThemeMode = 'paper' | 'bedtime' | 'eink' | 'auto';
 

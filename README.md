@@ -19,19 +19,20 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 
 | App | Domain | Tiers (Age 4 → 10+) | Subpath | Local Dev |
 |---|---|---|---|---|
-| **Hub & Parent Corner** (`hub/`) | Launcher + Profiles + Sticker Jar | Stage-adaptive | `/` | `npm run dev:hub` (`:5290`) |
+| **Hub & Parent Corner** (`hub/`) | Launcher + Profiles + Sticker Jar + Progress + Backup | Stage-adaptive | `/` | `npm run dev:hub` (`:5290`) |
 | **Pattern Train** (`games/patterns/`) | Pattern & Logic | ABAB → AABB/ABC → Skip-Counting → Number Sequences | `/patterns/` | `npm run dev:patterns` (`:5291`) |
 | **Count & Balance** (`games/numbers/`) | Number & Quantity | Count 1–5 → Count 1–10 → Make 10 → Balance Equations | `/numbers/` | `npm run dev:numbers` (`:5292`) |
 | **Shadow & Shapes** (`games/shapes/`) | Spatial & Geometry | Shadow Match → Turn to Fit → Mirror Images | `/shapes/` | `npm run dev:shapes` (`:5293`) |
 | **Little Memory** (`games/memory/`) | Memory & Attention | 2×2 → 2×3 → 3×4 → 4×4 Pairs | `/memory/` | `npm run dev:memory` (`:5294`) |
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
 | **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → First Sounds → Build Words → Spell from Clues | `/letters/` | `npm run dev:letters` (`:5296`) |
+| **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → O'Clock → Half & Quarter → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
 
 ## Run & Build Locally
 
 ```bash
 npm install
 npm test                    # Run Vitest unit tests across all game engines & shared core
-npm run build:hub:all       # Build unified Hub + all 6 games + offline sw.js into dist-hub/
+npm run build:hub:all       # Build unified Hub + all 7 games + offline sw.js into dist-hub/
 npm run preview:hub         # Preview the unified dist-hub/ bundle locally
 ```

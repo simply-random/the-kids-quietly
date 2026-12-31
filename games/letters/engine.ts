@@ -1,7 +1,28 @@
 import type { StickerId } from '../../shared/Icons';
 import type { AvatarId } from '../../shared/profiles';
 
-export type WordPicture = { set: 'sticker'; id: StickerId } | { set: 'animal'; id: AvatarId };
+/** Everyday things drawn in pictures.tsx; each id is also the word. */
+export type ItemId =
+  | 'cup'
+  | 'hat'
+  | 'key'
+  | 'egg'
+  | 'bus'
+  | 'ball'
+  | 'book'
+  | 'kite'
+  | 'bell'
+  | 'cake'
+  | 'boat'
+  | 'door'
+  | 'lamp'
+  | 'drum'
+  | 'house';
+
+export type WordPicture =
+  | { set: 'sticker'; id: StickerId }
+  | { set: 'animal'; id: AvatarId }
+  | { set: 'item'; id: ItemId };
 
 export interface LettersRound {
   tier: number;
@@ -19,6 +40,8 @@ export interface LettersRound {
 
 const sticker = (id: StickerId): WordPicture => ({ set: 'sticker', id });
 const animal = (id: AvatarId): WordPicture => ({ set: 'animal', id });
+
+const item = (id: ItemId, first = true) => ({ word: id, picture: { set: 'item', id } as WordPicture, first, build: true });
 
 /** Short words with a picture. `first` marks words whose first letter makes its usual sound. */
 export const PICTURE_WORDS: readonly { word: string; picture: WordPicture; first: boolean; build: boolean }[] = [
@@ -38,6 +61,21 @@ export const PICTURE_WORDS: readonly { word: string; picture: WordPicture; first
   { word: 'turtle', picture: animal('turtle'), first: true, build: false },
   { word: 'bunny', picture: animal('bunny'), first: true, build: false },
   { word: 'whale', picture: animal('whale'), first: true, build: false },
+  item('cup'),
+  item('hat'),
+  item('key'),
+  item('egg'),
+  item('bus'),
+  item('ball'),
+  item('book'),
+  item('kite'),
+  item('bell'),
+  item('cake'),
+  item('boat'),
+  item('door'),
+  item('lamp'),
+  item('drum', false),
+  item('house'),
 ];
 
 /** Words worth learning to spell, each with a clue that never contains the word. */

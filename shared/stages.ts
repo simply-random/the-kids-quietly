@@ -1,8 +1,8 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock';
 
-export type DomainId = 'reading' | 'logic' | 'math' | 'spatial' | 'memory' | 'music';
+export type DomainId = 'reading' | 'logic' | 'math' | 'spatial' | 'memory' | 'music' | 'time';
 
 export interface StageConfig {
   id: StageId;
@@ -180,6 +180,20 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['Match Letters', 'First Sounds', 'Build Words', 'Spell from Clues'],
   },
+  {
+    id: 'clock',
+    name: 'Tick Tock',
+    shortName: 'Clock',
+    tagline: 'Match clocks, read the time, and work out what comes later.',
+    domain: 'time',
+    accent: '#2f8582',
+    softBg: '#ecf6f5',
+    devPort: 5297,
+    minStage: 'early',
+    maxTier: 4,
+    defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
+    tierLabels: ['Match Clocks', "O'Clock", 'Half & Quarter', 'Minutes Later'],
+  },
 ];
 
 export const DOMAIN_LABELS: Record<DomainId, string> = {
@@ -189,6 +203,7 @@ export const DOMAIN_LABELS: Record<DomainId, string> = {
   spatial: 'Shapes & Space',
   memory: 'Memory & Focus',
   music: 'Music & Sound',
+  time: 'Time & Clocks',
 };
 
 export function getGameMeta(id: GameId): GameCatalogEntry {

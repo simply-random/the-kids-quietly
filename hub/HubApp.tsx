@@ -17,6 +17,8 @@ import {
   type StageId,
 } from '../shared/stages';
 import { useTheme, type ThemeMode } from '../shared/theme';
+import { BackupSection } from './BackupSection';
+import { ProgressSection } from './ProgressSection';
 
 function GameArt({ id }: { id: GameId }) {
   switch (id) {
@@ -67,6 +69,15 @@ function GameArt({ id }: { id: GameId }) {
           <rect x="42" y="32" width="30" height="30" rx="8" fill="#eab308" />
           <text x="24" y="48" textAnchor="middle" fontSize="22" fontWeight="800" fill="#fff">A</text>
           <text x="57" y="54" textAnchor="middle" fontSize="22" fontWeight="800" fill="#2c2a29">b</text>
+        </svg>
+      );
+    case 'clock':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <circle cx="40" cy="40" r="28" fill="#fff" stroke="#2f8582" strokeWidth="6" />
+          <path d="M40 18v5M40 57v5M18 40h5M57 40h5" stroke="#2c2a29" strokeWidth="3" strokeLinecap="round" />
+          <path d="M40 40L52 47" stroke="#e07a5f" strokeWidth="6" strokeLinecap="round" />
+          <path d="M40 40V25" stroke="#2c2a29" strokeWidth="4" strokeLinecap="round" />
         </svg>
       );
     case 'echo':
@@ -185,7 +196,7 @@ export function HubApp() {
     );
   };
 
-  const domains: DomainId[] = ['reading', 'logic', 'math', 'spatial', 'memory', 'music'];
+  const domains: DomainId[] = ['reading', 'logic', 'math', 'time', 'spatial', 'memory', 'music'];
 
   return (
     <main className="hub-page">
@@ -366,6 +377,8 @@ export function HubApp() {
             </p>
           </div>
 
+          <ProgressSection profileId={active.id} name={active.name} />
+
           {/* Session limit ("Quietly" timer) */}
           <div className="parent-section">
             <span className="parent-label">Calm Session Limit</span>
@@ -516,6 +529,13 @@ export function HubApp() {
               Add Profile
             </button>
           </div>
+
+          <BackupSection
+            onRestored={(backup) => {
+              if (backup.theme) setTheme(backup.theme);
+              if (backup.sound) setSoundState(backup.sound);
+            }}
+          />
         </div>
       </dialog>
     </main>

@@ -7,11 +7,14 @@ import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
 import { generateLettersRound, isNextLetter, lettersNeeded, type LettersRound, type WordPicture } from './engine';
+import { ItemSvg } from './pictures';
 
 function Picture({ picture }: { picture: WordPicture }) {
   return (
     <div className="letters-picture" aria-hidden="true">
-      {picture.set === 'sticker' ? <StickerSvg id={picture.id} size={104} /> : <AvatarSvg id={picture.id} size={104} />}
+      {picture.set === 'sticker' && <StickerSvg id={picture.id} size={104} />}
+      {picture.set === 'animal' && <AvatarSvg id={picture.id} size={104} />}
+      {picture.set === 'item' && <ItemSvg id={picture.id} size={104} />}
     </div>
   );
 }

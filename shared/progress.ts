@@ -1,0 +1,43 @@
+import { loadStore, type MasteryRecord } from './mastery';
+import { GAME_CATALOG, type GameCatalogEntry } from './stages';
+
+export type ProgressStatus = 'few' | 'smooth' | 'practicing' | 'tricky';
+
+export const STATUS_LABELS: Record<ProgressStatus, string> = {
+  few: 'New to this level',
+  smooth: 'Going smoothly',
+  practicing: 'Practicing',
+  tricky: 'Finding it tricky',
+};
+
+/** Judged on the last five rounds at the current level, once there are at least three. */
+export function progressStatus(record: MasteryRecord): ProgressStatus {
+  const rounds = (record.recent ?? []).filter((r) => r.tier === record.tier).slice(-5);
+  if (rounds.length < 3) return 'few';
+  const average = rounds.reduce((sum, r) => sum + r.misses, 0) / rounds.length;
+  if (average <= 1) return 'smooth';
+  return average >= 3 ? 'tricky' : 'practicing';
+}
+
+export function lastPlayedLabel(lastPlayed: number | undefined, now = Date.now()): string {
+  if (!lastPlayed) return '';
+  const midnight = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(now) - midnight(lastPlayed)) / 86_400_000);
+  if (days <= 0) return 'today';
+  return days === 1 ? 'yesterday' : `${days} days ago`;
+}
+
+export interface GameProgress {
+  game: GameCatalogEntry;
+  record: MasteryRecord;
+  status: ProgressStatus;
+}
+
+/** Every game this child has finished a round of, most recently played first. */
+export function getProgress(profileId: string): GameProgress[] {
+  const played = loadStore()[profileId] ?? {};
+  return GAME_CATALOG.flatMap((game) => {
+    const record = played[game.id];
+    return record && record.roundsCompleted > 0 ? [{ game, record, status: progressStatus(record) }] : [];
+  }).sort((a, b) => (b.record.lastPlayed ?? 0) - (a.record.lastPlayed ?? 0));
+}

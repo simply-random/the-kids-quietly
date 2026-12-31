@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
 import { KidIcon, StickerSvg } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
@@ -19,9 +19,14 @@ export function MemoryApp() {
   const [hintUid, setHintUid] = useState<string | null>(null);
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
+  const nextTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
 
   const startFresh = useCallback(
     (nextTier: number) => {
+      // Starting early must cancel the round already queued after a celebration, or cards about to flip back.
+      window.clearTimeout(nextTimer.current);
       setDeck(createMemoryDeck(nextTier));
       setFlipped([]);
       setLocked(false);
@@ -70,12 +75,12 @@ export function MemoryApp() {
           setSessionTick((t) => t + 1);
           const res = recordRoundCompletion(active.id, active.stage, 'memory', misses);
           setTier(res.next.tier);
-          window.setTimeout(() => startFresh(res.next.tier), 1300);
+          nextTimer.current = window.setTimeout(() => startFresh(res.next.tier), 1300);
         }
       } else {
         setLocked(true);
         setMisses((m) => m + 1);
-        window.setTimeout(() => {
+        nextTimer.current = window.setTimeout(() => {
           setFlipped([]);
           setLocked(false);
         }, 950);

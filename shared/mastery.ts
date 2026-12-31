@@ -1,16 +1,27 @@
 import { getGameMeta, type GameId, type StageId } from './stages';
 
-const MASTERY_KEY = 'the-kids-quietly-mastery-v1';
+export const MASTERY_KEY = 'the-kids-quietly-mastery-v1';
 
 export interface MasteryRecord {
   tier: number;
   smoothStreak: number;
   roundsCompleted: number;
+  /** Latest rounds, oldest first, for the Parent Corner summary. */
+  recent?: RecentRound[];
+  /** When the last round was finished (ms). */
+  lastPlayed?: number;
 }
 
-type MasteryStore = Record<string, Partial<Record<GameId, MasteryRecord>>>;
+export interface RecentRound {
+  tier: number;
+  misses: number;
+}
 
-function loadStore(): MasteryStore {
+export const RECENT_ROUNDS_KEPT = 10;
+
+export type MasteryStore = Record<string, Partial<Record<GameId, MasteryRecord>>>;
+
+export function loadStore(): MasteryStore {
   try {
     const raw = localStorage.getItem(MASTERY_KEY);
     if (!raw) return {};
@@ -106,6 +117,10 @@ export function recordRoundCompletion(
     roundsCompleted: 0,
   };
   const result = computeNextMastery(current, missesInRound, meta.maxTier);
+  result.next.recent = [...(current.recent ?? []), { tier: current.tier, misses: missesInRound }].slice(
+    -RECENT_ROUNDS_KEPT,
+  );
+  result.next.lastPlayed = Date.now();
   store[profileId] = {
     ...(store[profileId] ?? {}),
     [gameId]: result.next,
@@ -122,9 +137,9 @@ export function resetTiersForStage(profileId: string, stage: StageId): void {
   const next: Partial<Record<GameId, MasteryRecord>> = {};
   for (const [id, record] of Object.entries(played) as [GameId, MasteryRecord][]) {
     next[id] = {
+      ...record,
       tier: getGameMeta(id).defaultTierByStage[stage],
       smoothStreak: 0,
-      roundsCompleted: record.roundsCompleted,
     };
   }
   store[profileId] = next;
@@ -139,6 +154,7 @@ export function setManualTier(profileId: string, gameId: GameId, tier: number): 
   store[profileId] = {
     ...(store[profileId] ?? {}),
     [gameId]: {
+      ...prev,
       tier: clamped,
       smoothStreak: 0,
       roundsCompleted: prev?.roundsCompleted ?? 0,

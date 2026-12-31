@@ -13,6 +13,7 @@
     "dev:memory": "vite --config vite.memory.config.ts --host",
     "dev:echo": "vite --config vite.echo.config.ts --host",
     "dev:letters": "vite --config vite.letters.config.ts --host",
+    "dev:clock": "vite --config vite.clock.config.ts --host",
     "icons": "node scripts/generate_hub_icons.mjs",
     "test": "vitest run",
     "build": "tsc --noEmit && node scripts/build_hub_all.mjs",
@@ -24,6 +25,7 @@
     "build:memory": "tsc --noEmit && vite build --config vite.memory.config.ts",
     "build:echo": "tsc --noEmit && vite build --config vite.echo.config.ts",
     "build:letters": "tsc --noEmit && vite build --config vite.letters.config.ts",
+    "build:clock": "tsc --noEmit && vite build --config vite.clock.config.ts",
     "preview:hub": "vite preview --config vite.hub.config.ts --host"
   },
   "dependencies": {

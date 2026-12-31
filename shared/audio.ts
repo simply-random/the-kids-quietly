@@ -1,4 +1,4 @@
-const SOUND_KEY = 'the-kids-quietly-sound';
+export const SOUND_KEY = 'the-kids-quietly-sound';
 
 export type SoundMode = 'on' | 'soft' | 'off';
 

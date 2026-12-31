@@ -1,0 +1,148 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { kidSfx, speakCalm } from '../../shared/audio';
+import { KidIcon } from '../../shared/Icons';
+import { KidShell } from '../../shared/KidShell';
+import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
+import { awardSticker, useProfiles } from '../../shared/profiles';
+import { incrementSessionRound } from '../../shared/session';
+import { STAGES } from '../../shared/stages';
+import { generateClockRound, handAngles, isSameTime, sayTime, timeKey, type ClockRound, type ClockTime } from './engine';
+
+function ClockFace({ time }: { time: ClockTime }) {
+  const angles = handAngles(time);
+  return (
+    <svg viewBox="0 0 100 100" className="clock-face" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="var(--bg-elevated)" stroke="currentColor" strokeWidth="4" />
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = ((i + 1) * Math.PI) / 6;
+        return (
+          <text
+            key={i}
+            x={50 + Math.sin(a) * 36}
+            y={50 - Math.cos(a) * 36}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize="11"
+            fontWeight="800"
+            fill="currentColor"
+          >
+            {i + 1}
+          </text>
+        );
+      })}
+      {/* Short thick hour hand, long thin minute hand */}
+      <line x1="50" y1="50" x2="50" y2="33" stroke="var(--game-accent)" strokeWidth="7" strokeLinecap="round" transform={`rotate(${angles.hour} 50 50)`} />
+      <line x1="50" y1="50" x2="50" y2="23.5" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" transform={`rotate(${angles.minute} 50 50)`} />
+      <circle cx="50" cy="50" r="4.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function ClockApp() {
+  const { active } = useProfiles();
+  const stageCfg = STAGES[active.stage];
+
+  const [tier, setTier] = useState<number>(() => getInitialTier(active.id, active.stage, 'clock'));
+  const [round, setRound] = useState<ClockRound>(() => generateClockRound(tier));
+  const [solved, setSolved] = useState(false);
+  const [misses, setMisses] = useState(0);
+  const [wobbleKey, setWobbleKey] = useState<string | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const [sticker, setSticker] = useState<string | null>(null);
+  const [sessionTick, setSessionTick] = useState(0);
+  const nextTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
+
+  const startFresh = useCallback(
+    (nextTier: number, previous: ClockTime) => {
+      window.clearTimeout(nextTimer.current);
+      const next = generateClockRound(nextTier, previous);
+      setRound(next);
+      setSolved(false);
+      setMisses(0);
+      setWobbleKey(null);
+      setShowHint(false);
+      setSticker(null);
+      speakCalm(next.prompt, active.speechEnabled);
+    },
+    [active.speechEnabled],
+  );
+
+  useEffect(() => {
+    speakCalm(round.prompt, active.speechEnabled);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleChoice = (choice: ClockTime) => {
+    if (solved) return;
+    if (!isSameTime(choice, round.answer)) {
+      kidSfx.gentleNudge();
+      const nextMisses = misses + 1;
+      setMisses(nextMisses);
+      setWobbleKey(timeKey(choice));
+      if (nextMisses >= stageCfg.hintAfterMisses) setShowHint(true);
+      window.setTimeout(() => setWobbleKey(null), 360);
+      return;
+    }
+    setSolved(true);
+    setShowHint(false);
+    kidSfx.celebrate();
+    speakCalm(sayTime(round.answer), active.speechEnabled);
+    setSticker(awardSticker(active.id));
+    incrementSessionRound(active.id);
+    setSessionTick((t) => t + 1);
+    const res = recordRoundCompletion(active.id, active.stage, 'clock', misses);
+    setTier(res.next.tier);
+    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round.shown), 1800);
+  };
+
+  // Once solved, a "later" round moves the big clock on to the answer.
+  const bigTime = solved ? round.answer : round.shown;
+
+  return (
+    <KidShell
+      gameId="clock"
+      tier={tier}
+      onTierChange={(nextTier) => {
+        setTier(nextTier);
+        setManualTier(active.id, 'clock', nextTier);
+        startFresh(nextTier, round.shown);
+      }}
+      onRestart={() => startFresh(tier, round.shown)}
+      onHint={() => setShowHint(true)}
+      celebrationSticker={sticker}
+      sessionTick={sessionTick}
+    >
+      {stageCfg.showTextLabels && <p className="kid-prompt">{round.prompt}</p>}
+
+      <div className="clock-big" role="img" aria-label="Clock">
+        <ClockFace time={bigTime} />
+        {/* Shown at every stage: without it a "later" round cannot be solved. */}
+        {round.mode === 'later' && (
+          <span className="clock-later">
+            <KidIcon name="turn" size={20} />+{round.minutesLater} min
+          </span>
+        )}
+      </div>
+
+      <div className="clock-choices" role="group" aria-label="Choices">
+        {round.choices.map((choice, i) => {
+          const key = timeKey(choice);
+          const isAnswer = isSameTime(choice, round.answer);
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`clock-choice${round.mode === 'match' ? ' clock-choice--face' : ''}${solved && isAnswer ? ' is-right' : ''}${wobbleKey === key ? ' is-wobble' : ''}${showHint && isAnswer ? ' is-hint-pulse' : ''}`}
+              onClick={() => handleChoice(choice)}
+              aria-label={round.mode === 'match' ? `Clock ${i + 1}` : key}
+            >
+              {round.mode === 'match' ? <ClockFace time={choice} /> : key}
+            </button>
+          );
+        })}
+      </div>
+    </KidShell>
+  );
+}
