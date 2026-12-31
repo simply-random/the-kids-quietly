@@ -39,7 +39,7 @@ export function KidShell({
   const [windDownDismissed, setWindDownDismissed] = useState(false);
 
   useEffect(() => {
-    registerOfflineSW();
+    registerOfflineSW('game');
     if (typeof document !== 'undefined') {
       document.title = `${meta.name} — The Kids, Quietly`;
     }

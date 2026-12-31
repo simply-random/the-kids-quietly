@@ -53,7 +53,7 @@ export function NumbersApp() {
   const { active } = useProfiles();
   const stageCfg = STAGES[active.stage];
   const [tier, setTier] = useState<number>(() =>
-    getInitialTier(active.id, active.stage, 'numbers', active.tierOverrides.numbers),
+    getInitialTier(active.id, active.stage, 'numbers'),
   );
   const [round, setRound] = useState<NumbersRound>(() => generateNumbersRound(tier));
   const [count, setCount] = useState<number>(() => round.starting);

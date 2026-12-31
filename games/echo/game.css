@@ -112,3 +112,17 @@
 :root[data-theme='eink'] .xylo-bar:active .xylo-pin {
   background: #ffffff;
 }
+
+/* Six bars on the narrowest phones. */
+@media (max-width: 420px) {
+  .xylo-stage {
+    gap: 6px;
+    padding: 20px 8px;
+  }
+
+  .xylo-bar {
+    min-width: 0;
+    padding: 14px 2px;
+    border-radius: 14px;
+  }
+}

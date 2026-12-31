@@ -16,7 +16,8 @@ export type UiIconName =
   | 'play'
   | 'train'
   | 'close'
-  | 'check';
+  | 'check'
+  | 'turn';
 
 export function KidIcon({ name, size = 24 }: { name: UiIconName; size?: number }) {
   const common = {
@@ -138,6 +139,13 @@ export function KidIcon({ name, size = 24 }: { name: UiIconName; size?: number }
           <path d="M7 7V4h4v3" />
           <circle cx="7" cy="19" r="2" />
           <circle cx="15" cy="19" r="2" />
+        </svg>
+      );
+    case 'turn':
+      return (
+        <svg {...common}>
+          <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+          <path d="M21 3v5h-5" />
         </svg>
       );
     case 'check':
@@ -272,7 +280,7 @@ export function StickerSvg({ id, size = 34 }: { id: string; size?: number }) {
         <path d="M24 40 C11 31 7 22 7 16 A9 9 0 0 1 24 13 A9 9 0 0 1 41 16 C41 22 37 31 24 40 Z" fill="#e07a5f" stroke="currentColor" strokeWidth="2" />
       )}
       {known === 'moon' && (
-        <path d="M31 8 A16 16 0 1 0 31 40 A12 12 0 1 1 31 8 Z" fill="#9b72cf" stroke="currentColor" strokeWidth="2" />
+        <path d="M32 7 A17 17 0 1 0 32 41 A21 21 0 0 1 32 7 Z" fill="#9b72cf" stroke="currentColor" strokeWidth="2" />
       )}
       {known === 'fish' && (
         <path d="M6 24 C12 12 27 12 34 21 L42 14 V34 L34 27 C27 36 12 36 6 24 Z" fill="#45a29e" stroke="currentColor" strokeWidth="2" />

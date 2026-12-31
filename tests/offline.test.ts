@@ -41,19 +41,23 @@ describe('Offline registration', () => {
     vi.unstubAllEnvs();
   });
 
-  function setup(readyState: string) {
+  function setup(readyState: string, page: 'hub' | 'game' = 'hub') {
     vi.stubEnv('DEV', false);
     const register = vi.fn(async () => ({}));
     const addEventListener = vi.fn();
     vi.stubGlobal('navigator', { serviceWorker: { register } });
     vi.stubGlobal('window', { addEventListener });
     vi.stubGlobal('document', { readyState });
-    registerOfflineSW();
+    registerOfflineSW(page);
     return { register, addEventListener };
   }
 
   it('registers straight away when the page has already loaded', () => {
     expect(setup('complete').register).toHaveBeenCalledTimes(1);
+  });
+
+  it('points games at the shared worker one folder up', () => {
+    expect(setup('complete', 'game').register).toHaveBeenCalledWith('../sw.js', { scope: '../' });
   });
 
   it('waits for the load event when the page is still loading', () => {

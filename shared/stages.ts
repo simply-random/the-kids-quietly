@@ -1,8 +1,8 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters';
 
-export type DomainId = 'logic' | 'math' | 'spatial' | 'memory' | 'music';
+export type DomainId = 'reading' | 'logic' | 'math' | 'spatial' | 'memory' | 'music';
 
 export interface StageConfig {
   id: StageId;
@@ -128,7 +128,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'shapes',
     name: 'Shadow & Shapes',
     shortName: 'Shapes',
-    tagline: 'Match silhouettes, rotate pieces, and spot visual geometry.',
+    tagline: 'Match silhouettes, turn pieces to fit, and spot mirror images.',
     domain: 'spatial',
     accent: '#5b8def',
     softBg: '#eff4fe',
@@ -136,7 +136,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minStage: 'early',
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
-    tierLabels: ['3 Shadows', '4 Shadows', 'Rotated Shapes', 'Mirror & Scale'],
+    tierLabels: ['3 Shadows', '4 Shadows', 'Turn to Fit', 'Mirror Images'],
   },
   {
     id: 'memory',
@@ -166,9 +166,24 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['2-Note Echo', '3-Note Echo', '4-Note Melody', '6-Note Melody'],
   },
+  {
+    id: 'letters',
+    name: 'Letters & Words',
+    shortName: 'Letters',
+    tagline: 'Match letters, hear first sounds, and build words.',
+    domain: 'reading',
+    accent: '#8a5fc4',
+    softBg: '#f5f0fb',
+    devPort: 5296,
+    minStage: 'early',
+    maxTier: 4,
+    defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
+    tierLabels: ['Match Letters', 'First Sounds', 'Build Words', 'Spell from Clues'],
+  },
 ];
 
 export const DOMAIN_LABELS: Record<DomainId, string> = {
+  reading: 'Letters & Reading',
   logic: 'Patterns & Logic',
   math: 'Numbers & Math',
   spatial: 'Shapes & Space',

@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getInitialTier, getMasteryRecord, recordRoundCompletion, resetTiersForStage } from '../shared/mastery';
+import {
+  getInitialTier,
+  getMasteryRecord,
+  recordRoundCompletion,
+  resetTiersForStage,
+  setManualTier,
+} from '../shared/mastery';
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -29,6 +35,12 @@ describe('Changing the growth stage', () => {
 
     resetTiersForStage('kid', 'early');
     expect(getInitialTier('kid', 'early', 'numbers')).toBe(1);
+  });
+
+  it('keeps progress made after a parent picks a level', () => {
+    setManualTier('kid', 'numbers', 2);
+    for (let i = 0; i < 3; i++) recordRoundCompletion('kid', 'early', 'numbers', 0);
+    expect(getInitialTier('kid', 'early', 'numbers')).toBe(3);
   });
 
   it('leaves other children alone', () => {

@@ -3,7 +3,15 @@ import { evaluateEchoTap, generateEchoRound } from '../games/echo/engine';
 import { createMemoryDeck, isAllMatched } from '../games/memory/engine';
 import { checkCount, countHint, generateNumbersRound, MAX_TREATS } from '../games/numbers/engine';
 import { generatePatternRound, isCorrectPatternChoice } from '../games/patterns/engine';
-import { generateShapesRound, isMatchingShadow } from '../games/shapes/engine';
+import { CHIRAL_BLOCKS, generateShapesRound, isMatchingShadow, isSameTurn, orientCells } from '../games/shapes/engine';
+import {
+  areConfusable,
+  CLUE_WORDS,
+  generateLettersRound,
+  isNextLetter,
+  lettersNeeded,
+  PICTURE_WORDS,
+} from '../games/letters/engine';
 import { computeNextMastery } from '../shared/mastery';
 
 function makeSeededRng(seed = 42): () => number {
@@ -92,16 +100,50 @@ describe('Count & Balance engine', () => {
 });
 
 describe('Shadow & Shapes engine', () => {
-  it('keeps rotations at 0 for early tiers and enables rotation for tiers 3-4', () => {
+  it('never needs turning on the first two tiers', () => {
     const rng = makeSeededRng(303);
     const t1 = generateShapesRound(1, rng);
     expect(t1.shadows.length).toBe(3);
     expect(t1.shadows.every((s) => s.shadowRotation === 0 && s.pieceRotation === 0)).toBe(true);
     expect(isMatchingShadow(t1.shadows[0].id, t1.shadows[0].id)).toBe(true);
+    expect(generateShapesRound(2, rng).pieces.every((p) => p.pieceRotation === 0)).toBe(true);
+  });
 
-    const t4 = generateShapesRound(4, rng);
-    expect(t4.shadows.length).toBe(5);
-    expect(t4.pieces.length).toBe(5);
+  it('always starts tier 3 pieces turned the wrong way', () => {
+    const rng = makeSeededRng(304);
+    for (let i = 0; i < 200; i++) {
+      const round = generateShapesRound(3, rng);
+      expect(round.mode).toBe('turn');
+      expect(round.pieces.length).toBe(4);
+      for (const p of round.pieces) {
+        expect(p.id).not.toBe('hexagon');
+        expect(isSameTurn(p.pieceRotation, p.shadowRotation)).toBe(false);
+      }
+    }
+    expect(isSameTurn(450, 90)).toBe(true);
+  });
+
+  it('uses only blocks that can never be turned into their mirror image', () => {
+    for (const block of CHIRAL_BLOCKS) {
+      const turned = [0, 1, 2, 3].map((t) => JSON.stringify(orientCells(block, t)));
+      const mirrored = [0, 1, 2, 3].map((t) => JSON.stringify(orientCells(block, t, true)));
+      expect(new Set([...turned, ...mirrored]).size).toBe(8);
+    }
+  });
+
+  it('gives each tier 4 puzzle exactly one choice that is only turned', () => {
+    const rng = makeSeededRng(305);
+    for (let i = 0; i < 200; i++) {
+      const round = generateShapesRound(4, rng);
+      expect(round.puzzles.length).toBe(3);
+      for (const puzzle of round.puzzles) {
+        const turned = [1, 2, 3].map((t) => JSON.stringify(orientCells(puzzle.target, t)));
+        const looks = puzzle.choices.map((c) => JSON.stringify(c.cells));
+        expect(new Set([...looks, JSON.stringify(puzzle.target)]).size).toBe(5);
+        for (const c of puzzle.choices) expect(turned.includes(JSON.stringify(c.cells))).toBe(c.correct);
+        expect(puzzle.choices.filter((c) => c.correct).length).toBe(1);
+      }
+    }
   });
 });
 
@@ -131,5 +173,43 @@ describe('Sound & Echo engine', () => {
     const t4 = generateEchoRound(4, rng);
     expect(t4.barCount).toBe(6);
     expect(t4.sequence.length).toBe(6);
+  });
+});
+
+describe('Letters & Words engine', () => {
+  it('can always be solved, with one right choice on the first two tiers', () => {
+    const rng = makeSeededRng(606);
+    let last: string | undefined;
+    for (const tier of [1, 2, 3, 4]) {
+      for (let i = 0; i < 300; i++) {
+        const round = generateLettersRound(tier, last, rng);
+        expect(round.answer).not.toBe(last);
+        last = round.answer;
+
+        const left = [...round.tiles];
+        for (let n = 0; n < lettersNeeded(round); n++) {
+          const at = left.findIndex((l) => isNextLetter(round, n, l));
+          expect(at).toBeGreaterThanOrEqual(0);
+          left.splice(at, 1);
+        }
+        expect(left.length).toBe(tier === 4 ? 3 : 2);
+        expect(left.some((l) => round.answer.includes(l) && round.mode !== 'first')).toBe(false);
+
+        if (tier <= 2) {
+          const right = round.answer[0];
+          expect(round.tiles.filter((l) => l === right).length).toBe(1);
+          for (const l of left) expect(areConfusable(l, right, tier === 1 ? 'look' : 'sound')).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('keeps clues from giving the word away and lists each word once', () => {
+    for (const { word, clue } of CLUE_WORDS) expect(clue.toLowerCase()).not.toContain(word);
+    for (const list of [CLUE_WORDS, PICTURE_WORDS]) {
+      const words = list.map((w) => w.word);
+      expect(new Set(words).size).toBe(words.length);
+      expect(words.every((w) => /^[a-z]{3,9}$/.test(w))).toBe(true);
+    }
   });
 });

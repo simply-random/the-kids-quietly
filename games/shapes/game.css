@@ -49,6 +49,53 @@
   pointer-events: none;
 }
 
+.shapes-turn-btn {
+  min-width: 112px;
+  min-height: 68px;
+  border-radius: 24px;
+  border: 3px solid transparent;
+  background: var(--game-accent);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.shapes-turn-btn:disabled {
+  opacity: 0.35;
+}
+
+.shapes-steps {
+  display: flex;
+  gap: 8px;
+}
+
+.shapes-step {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.shapes-step.is-done {
+  background: var(--game-accent);
+}
+
+:root[data-theme='eink'] .shapes-step:not(.is-done) {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.mirror-target {
+  padding: 14px;
+  border-radius: 26px;
+  background: var(--bg-elevated);
+  border: 3px dashed var(--game-accent);
+  display: grid;
+  place-items: center;
+}
+
 :root[data-theme='eink'] .shape-slot:not(.shape-slot--matched) svg {
   opacity: 0.32;
 }
@@ -56,4 +103,34 @@
 :root[data-theme='eink'] .shape-piece--selected {
   outline: 4px solid #000000;
   outline-offset: 2px;
+}
+
+/* One row of shapes on phones, so a round fits without scrolling. */
+@media (max-width: 480px) {
+  .shapes-board {
+    gap: 14px;
+  }
+
+  .shapes-row {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 14px 8px;
+  }
+
+  .shape-slot,
+  .shape-piece {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 88px;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0;
+    border-radius: 18px;
+  }
+
+  .shape-slot svg,
+  .shape-piece svg {
+    width: 76%;
+    height: 76%;
+  }
 }

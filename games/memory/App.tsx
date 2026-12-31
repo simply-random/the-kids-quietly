@@ -10,7 +10,7 @@ import { createMemoryDeck, isAllMatched, type MemoryDeck } from './engine';
 export function MemoryApp() {
   const { active } = useProfiles();
   const [tier, setTier] = useState<number>(() =>
-    getInitialTier(active.id, active.stage, 'memory', active.tierOverrides.memory),
+    getInitialTier(active.id, active.stage, 'memory'),
   );
   const [deck, setDeck] = useState<MemoryDeck>(() => createMemoryDeck(tier));
   const [flipped, setFlipped] = useState<string[]>([]);

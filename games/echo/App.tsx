@@ -10,7 +10,7 @@ import { evaluateEchoTap, generateEchoRound, type EchoRound } from './engine';
 export function EchoApp() {
   const { active } = useProfiles();
   const [tier, setTier] = useState<number>(() =>
-    getInitialTier(active.id, active.stage, 'echo', active.tierOverrides.echo),
+    getInitialTier(active.id, active.stage, 'echo'),
   );
   const [mode, setMode] = useState<'echo' | 'free'>('echo');
   const [round, setRound] = useState<EchoRound>(() => generateEchoRound(tier));
@@ -51,22 +51,26 @@ export function EchoApp() {
   }, []);
 
   const startFresh = useCallback(
-    (nextTier: number) => {
+    (nextTier: number, play = mode === 'echo') => {
+      clearTimers();
       const next = generateEchoRound(nextTier);
       setRound(next);
       setProgress(0);
       setMisses(0);
       setHintBar(null);
       setSticker(null);
-      if (mode === 'echo') {
+      if (play) {
         playSequence(next.sequence);
       }
     },
     [mode, playSequence],
   );
 
+  const solved = progress >= round.sequence.length;
+
   const handleBarTap = (barIdx: number) => {
-    if (mode === 'echo' && playingDemo) return;
+    // Once solved, extra taps must not restart the melody or cancel the next round.
+    if (mode === 'echo' && (playingDemo || solved)) return;
 
     playMarimba(PENTATONIC_NOTES[barIdx].freq, 0.32, 0, 0.16);
     setLitBar(barIdx);
@@ -78,17 +82,17 @@ export function EchoApp() {
     if (outcome === 'completed') {
       setProgress(round.sequence.length);
       setHintBar(null);
-      window.setTimeout(() => {
+      const earned = awardSticker(active.id);
+      incrementSessionRound(active.id);
+      const res = recordRoundCompletion(active.id, active.stage, 'echo', misses);
+      setTier(res.next.tier);
+      const tCheer = window.setTimeout(() => {
         kidSfx.celebrate();
-        const earned = awardSticker(active.id);
         setSticker(earned);
-        incrementSessionRound(active.id);
         setSessionTick((t) => t + 1);
-        const res = recordRoundCompletion(active.id, active.stage, 'echo', misses);
-        setTier(res.next.tier);
-        const tNext = window.setTimeout(() => startFresh(res.next.tier), 1300);
-        timeoutsRef.current.push(tNext);
       }, 220);
+      const tNext = window.setTimeout(() => startFresh(res.next.tier), 1520);
+      timeoutsRef.current.push(tCheer, tNext);
     } else if (outcome === 'correct') {
       setProgress((p) => p + 1);
       setHintBar(null);
@@ -118,7 +122,7 @@ export function EchoApp() {
       }}
       onRestart={() => startFresh(tier)}
       onHint={() => {
-        if (mode === 'echo') {
+        if (mode === 'echo' && !solved) {
           setHintBar(round.sequence[progress] ?? round.sequence[0]);
           playSequence(round.sequence);
         }
@@ -131,8 +135,10 @@ export function EchoApp() {
           type="button"
           className={`echo-mode-btn${mode === 'echo' ? ' is-active' : ''}`}
           onClick={() => {
+            if (mode === 'echo' && solved) return;
             setMode('echo');
-            playSequence(round.sequence);
+            if (solved) startFresh(tier, true);
+            else playSequence(round.sequence);
           }}
         >
           <KidIcon name="music" size={18} />
@@ -143,6 +149,8 @@ export function EchoApp() {
           className={`echo-mode-btn${mode === 'free' ? ' is-active' : ''}`}
           onClick={() => {
             clearTimers();
+            setSticker(null);
+            setLitBar(null);
             setPlayingDemo(false);
             setMode('free');
           }}
@@ -155,7 +163,7 @@ export function EchoApp() {
             type="button"
             className="echo-mode-btn"
             onClick={() => playSequence(round.sequence)}
-            disabled={playingDemo}
+            disabled={playingDemo || solved}
           >
             <KidIcon name="play" size={16} />
             <span>Listen</span>

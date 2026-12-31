@@ -1,0 +1,129 @@
+.letters-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 22px 16px;
+  border-radius: 28px;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.letters-target {
+  font-size: 7rem;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--game-accent);
+}
+
+.letters-picture {
+  line-height: 0;
+}
+
+.letters-clue {
+  margin: 0;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.letters-word {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.letters-slot {
+  flex: 0 1 52px;
+  min-width: 0;
+  height: 58px;
+  border-radius: 12px;
+  border: 3px solid var(--border);
+  background: var(--bg-subtle);
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+.letters-slot--given {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  flex-basis: 34px;
+}
+
+.letters-slot.is-next {
+  border-style: dashed;
+  border-color: var(--game-accent);
+}
+
+.letters-listen {
+  min-width: 60px;
+  min-height: 48px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--bg-elevated);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.letters-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 560px;
+}
+
+.letters-tile {
+  width: 92px;
+  height: 92px;
+  border-radius: 24px;
+  border: 3px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 2.8rem;
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.14s ease, opacity 0.2s ease;
+}
+
+.letters-tile--small {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 1.8rem;
+}
+
+.letters-tile:active {
+  transform: scale(0.93);
+}
+
+.letters-tile.is-used {
+  opacity: 0.2;
+  cursor: default;
+}
+
+@media (max-width: 420px) {
+  .letters-tiles {
+    gap: 10px;
+  }
+
+  .letters-tile:not(.letters-tile--small) {
+    width: 82px;
+    height: 82px;
+  }
+
+  .letters-slot {
+    height: 48px;
+    font-size: 1.5rem;
+  }
+}

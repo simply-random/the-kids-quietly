@@ -60,6 +60,15 @@ function GameArt({ id }: { id: GameId }) {
           <text x="57" y="52" textAnchor="middle" fontSize="16" fill="#d9779b">★</text>
         </svg>
       );
+    case 'letters':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <rect x="8" y="24" width="32" height="32" rx="8" fill="#8a5fc4" />
+          <rect x="42" y="32" width="30" height="30" rx="8" fill="#eab308" />
+          <text x="24" y="48" textAnchor="middle" fontSize="22" fontWeight="800" fill="#fff">A</text>
+          <text x="57" y="54" textAnchor="middle" fontSize="22" fontWeight="800" fill="#2c2a29">b</text>
+        </svg>
+      );
     case 'echo':
       return (
         <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
@@ -80,6 +89,8 @@ export function HubApp() {
   const [gateOpen, setGateOpen] = useState(false);
   const [parentOpen, setParentOpen] = useState(false);
   const [jarOpen, setJarOpen] = useState(false);
+  // Levels live in the mastery store, so re-render after changing one.
+  const [, refreshLevels] = useState(0);
 
   const [newName, setNewName] = useState('');
   const [newAvatar, setNewAvatar] = useState<AvatarId>('bear');
@@ -89,7 +100,7 @@ export function HubApp() {
   const jarDialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
-    registerOfflineSW();
+    registerOfflineSW('hub');
   }, []);
 
   useEffect(() => {
@@ -135,16 +146,16 @@ export function HubApp() {
   const changeStage = (stage: StageId) => {
     if (stage === active.stage) return;
     resetTiersForStage(active.id, stage);
-    updateActive({ stage, tierOverrides: {} });
+    updateActive({ stage });
   };
 
-  const setTierOverride = (gameId: GameId, tier: number) => {
-    updateActive({ tierOverrides: { ...active.tierOverrides, [gameId]: tier } });
+  const changeLevel = (gameId: GameId, tier: number) => {
     setManualTier(active.id, gameId, tier);
+    refreshLevels((n) => n + 1);
   };
 
   const renderTile = (game: GameCatalogEntry) => {
-    const currentTier = getInitialTier(active.id, active.stage, game.id, active.tierOverrides[game.id]);
+    const currentTier = getInitialTier(active.id, active.stage, game.id);
     const tierLabel = game.tierLabels[currentTier - 1] ?? `Level ${currentTier}`;
     return (
       <a
@@ -174,7 +185,7 @@ export function HubApp() {
     );
   };
 
-  const domains: DomainId[] = ['logic', 'math', 'spatial', 'memory', 'music'];
+  const domains: DomainId[] = ['reading', 'logic', 'math', 'spatial', 'memory', 'music'];
 
   return (
     <main className="hub-page">
@@ -423,10 +434,10 @@ export function HubApp() {
 
           {/* Per-Game Controls */}
           <div className="parent-section">
-            <span className="parent-label">Games &amp; Starting Level</span>
+            <span className="parent-label">Games &amp; Current Level</span>
             {GAME_CATALOG.map((g) => {
               const isHidden = active.hiddenGames.includes(g.id);
-              const tier = getInitialTier(active.id, active.stage, g.id, active.tierOverrides[g.id]);
+              const tier = getInitialTier(active.id, active.stage, g.id);
               return (
                 <div key={g.id} className="parent-game-row">
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: '0.9rem' }}>
@@ -440,7 +451,7 @@ export function HubApp() {
                   <select
                     aria-label={`${g.name} level`}
                     value={tier}
-                    onChange={(e) => setTierOverride(g.id, Number(e.target.value))}
+                    onChange={(e) => changeLevel(g.id, Number(e.target.value))}
                     style={{
                       padding: '4px 8px',
                       borderRadius: 8,

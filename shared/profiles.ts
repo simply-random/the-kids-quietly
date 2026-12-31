@@ -23,8 +23,6 @@ export interface ChildProfile {
   speechEnabled: boolean;
   /** Optional parent-set soft limit in rounds per session (0 = unlimited). */
   sessionRoundLimit: number;
-  /** Per-game starting/override tier (1..4). */
-  tierOverrides: Partial<Record<GameId, number>>;
   /** Games explicitly hidden by a parent. */
   hiddenGames: GameId[];
   /** Collected sticker emojis earned from completing rounds. */
@@ -43,7 +41,6 @@ const DEFAULT_PROFILE: ChildProfile = {
   stage: 'early',
   speechEnabled: true,
   sessionRoundLimit: 0,
-  tierOverrides: {},
   hiddenGames: [],
   stickers: [],
 };
@@ -59,7 +56,6 @@ export function loadProfileStore(): ProfileStore {
     const profiles = parsed.profiles.map((p) => ({
       ...DEFAULT_PROFILE,
       ...p,
-      tierOverrides: p.tierOverrides ?? {},
       hiddenGames: Array.isArray(p.hiddenGames) ? p.hiddenGames : [],
       stickers: Array.isArray(p.stickers) ? p.stickers : [],
     }));

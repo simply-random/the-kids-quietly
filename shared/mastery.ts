@@ -32,12 +32,8 @@ export function getInitialTier(
   profileId: string,
   stage: StageId,
   gameId: GameId,
-  overrideTier?: number,
 ): number {
   const meta = getGameMeta(gameId);
-  if (overrideTier !== undefined && overrideTier >= 1 && overrideTier <= meta.maxTier) {
-    return overrideTier;
-  }
   const store = loadStore();
   const saved = store[profileId]?.[gameId];
   if (saved && saved.tier >= 1 && saved.tier <= meta.maxTier) {

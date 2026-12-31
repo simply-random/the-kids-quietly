@@ -54,7 +54,7 @@ export function PatternsApp() {
   const stageCfg = STAGES[active.stage];
 
   const [tier, setTier] = useState<number>(() =>
-    getInitialTier(active.id, active.stage, 'patterns', active.tierOverrides.patterns),
+    getInitialTier(active.id, active.stage, 'patterns'),
   );
   const [round, setRound] = useState<PatternRound>(() => generatePatternRound(tier));
   const [solved, setSolved] = useState(false);

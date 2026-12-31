@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
@@ -8,6 +9,9 @@ import { STAGES } from '../../shared/stages';
 import {
   generateShapesRound,
   isMatchingShadow,
+  isSameTurn,
+  type Cells,
+  type MirrorChoice,
   type ShapeKind,
   type ShapesRound,
 } from './engine';
@@ -51,7 +55,7 @@ function ShapeSvg({
         <path d="M8 32 C16 16 36 16 46 28 L56 18 V46 L46 36 C36 48 16 48 8 32 Z" fill={fill} />
       )}
       {kind === 'moon' && (
-        <path d="M42 10 A22 22 0 1 0 42 54 A16 16 0 1 1 42 10 Z" fill={fill} />
+        <path d="M43 9 A23 23 0 1 0 43 55 A29 29 0 0 1 43 9 Z" fill={fill} />
       )}
       {kind === 'heart' && (
         <path d="M32 54 C14 42 8 30 8 22 A12 12 0 0 1 32 18 A12 12 0 0 1 56 22 C56 30 50 42 32 54 Z" fill={fill} />
@@ -63,30 +67,67 @@ function ShapeSvg({
   );
 }
 
+function BlockSvg({ cells, fill, size = 72 }: { cells: Cells; fill: string; size?: number }) {
+  const cols = Math.max(...cells.map((c) => c[0])) + 1;
+  const rows = Math.max(...cells.map((c) => c[1])) + 1;
+  const left = (4 - cols) / 2;
+  const top = (4 - rows) / 2;
+  return (
+    <svg viewBox="-0.1 -0.1 4.2 4.2" width={size} height={size} aria-hidden="true">
+      {cells.map(([x, y]) => (
+        <rect
+          key={`${x}-${y}`}
+          x={left + x}
+          y={top + y}
+          width="1"
+          height="1"
+          rx="0.12"
+          fill={fill}
+          stroke="var(--bg-elevated)"
+          strokeWidth="0.08"
+        />
+      ))}
+    </svg>
+  );
+}
+
+const startTurns = (round: ShapesRound) =>
+  Object.fromEntries(round.pieces.map((p) => [p.id, p.pieceRotation])) as Partial<Record<ShapeKind, number>>;
+
 export function ShapesApp() {
   const { active } = useProfiles();
   const stageCfg = STAGES[active.stage];
 
   const [tier, setTier] = useState<number>(() =>
-    getInitialTier(active.id, active.stage, 'shapes', active.tierOverrides.shapes),
+    getInitialTier(active.id, active.stage, 'shapes'),
   );
   const [round, setRound] = useState<ShapesRound>(() => generateShapesRound(tier));
-  const [selectedPiece, setSelectedPiece] = useState<ShapeKind | null>(null);
+  const [selectedPiece, setSelectedPiece] = useState<ShapeKind | null>(() => round.pieces[0]?.id ?? null);
+  const [turns, setTurns] = useState(() => startTurns(round));
   const [matched, setMatched] = useState<ShapeKind[]>([]);
+  const [puzzleIndex, setPuzzleIndex] = useState(0);
+  const [puzzleSolved, setPuzzleSolved] = useState(false);
   const [misses, setMisses] = useState(0);
-  const [wobbleShadow, setWobbleShadow] = useState<ShapeKind | null>(null);
+  const [wobbleId, setWobbleId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
+  const nextTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
 
   const startFresh = useCallback(
     (nextTier: number) => {
+      window.clearTimeout(nextTimer.current);
       const next = generateShapesRound(nextTier);
       setRound(next);
       setSelectedPiece(next.pieces[0]?.id ?? null);
+      setTurns(startTurns(next));
       setMatched([]);
+      setPuzzleIndex(0);
+      setPuzzleSolved(false);
       setMisses(0);
-      setWobbleShadow(null);
+      setWobbleId(null);
       setShowHint(false);
       setSticker(null);
       speakCalm(next.spokenPrompt, active.speechEnabled);
@@ -95,43 +136,81 @@ export function ShapesApp() {
   );
 
   useEffect(() => {
-    setSelectedPiece(round.pieces[0]?.id ?? null);
     speakCalm(round.spokenPrompt, active.speechEnabled);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const completeRound = () => {
+    kidSfx.celebrate();
+    setSticker(awardSticker(active.id));
+    incrementSessionRound(active.id);
+    setSessionTick((t) => t + 1);
+    const res = recordRoundCompletion(active.id, active.stage, 'shapes', misses);
+    setTier(res.next.tier);
+    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier), 1250);
+  };
+
+  const recordMiss = (id: string) => {
+    kidSfx.gentleNudge();
+    const nextMisses = misses + 1;
+    setMisses(nextMisses);
+    setWobbleId(id);
+    if (nextMisses >= stageCfg.hintAfterMisses) setShowHint(true);
+    window.setTimeout(() => setWobbleId(null), 360);
+  };
+
+  const turnSelected = () => {
+    if (!selectedPiece) return;
+    kidSfx.tap();
+    setTurns((t) => ({ ...t, [selectedPiece]: (t[selectedPiece] ?? 0) + 90 }));
+  };
+
+  const handlePieceTap = (id: ShapeKind) => {
+    if (round.mode === 'turn' && selectedPiece === id) {
+      turnSelected();
+      return;
+    }
+    kidSfx.tap();
+    setSelectedPiece(id);
+  };
+
+  const selectedShadow = round.shadows.find((s) => s.id === selectedPiece);
+  const selectedFits =
+    !!selectedPiece && !!selectedShadow && isSameTurn(turns[selectedPiece] ?? 0, selectedShadow.shadowRotation);
+
   const handleShadowTap = (shadowId: ShapeKind) => {
     if (matched.includes(shadowId) || !selectedPiece) return;
-
-    if (isMatchingShadow(selectedPiece, shadowId)) {
-      const nextMatched = [...matched, shadowId];
-      setMatched(nextMatched);
-      setShowHint(false);
-      kidSfx.step(nextMatched.length - 1);
-
-      const remaining = round.pieces.find((p) => !nextMatched.includes(p.id));
-      setSelectedPiece(remaining?.id ?? null);
-
-      if (nextMatched.length === round.shadows.length) {
-        kidSfx.celebrate();
-        const earned = awardSticker(active.id);
-        setSticker(earned);
-        incrementSessionRound(active.id);
-        setSessionTick((t) => t + 1);
-        const res = recordRoundCompletion(active.id, active.stage, 'shapes', misses);
-        setTier(res.next.tier);
-        window.setTimeout(() => startFresh(res.next.tier), 1250);
-      }
-    } else {
-      kidSfx.gentleNudge();
-      const nextMisses = misses + 1;
-      setMisses(nextMisses);
-      setWobbleShadow(shadowId);
-      if (nextMisses >= stageCfg.hintAfterMisses) {
-        setShowHint(true);
-      }
-      window.setTimeout(() => setWobbleShadow(null), 360);
+    if (!isMatchingShadow(selectedPiece, shadowId) || !selectedFits) {
+      recordMiss(shadowId);
+      return;
     }
+    const nextMatched = [...matched, shadowId];
+    setMatched(nextMatched);
+    setShowHint(false);
+    kidSfx.step(nextMatched.length - 1);
+    setSelectedPiece(round.pieces.find((p) => !nextMatched.includes(p.id))?.id ?? null);
+    if (nextMatched.length === round.shadows.length) completeRound();
+  };
+
+  const puzzle = round.puzzles[puzzleIndex];
+
+  const handleMirrorChoice = (choice: MirrorChoice) => {
+    if (puzzleSolved) return;
+    if (!choice.correct) {
+      recordMiss(choice.id);
+      return;
+    }
+    setPuzzleSolved(true);
+    setShowHint(false);
+    if (puzzleIndex + 1 >= round.puzzles.length) {
+      completeRound();
+      return;
+    }
+    kidSfx.step(puzzleIndex);
+    nextTimer.current = window.setTimeout(() => {
+      setPuzzleIndex((i) => i + 1);
+      setPuzzleSolved(false);
+    }, 750);
   };
 
   return (
@@ -148,54 +227,95 @@ export function ShapesApp() {
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >
-      <div className="shapes-board">
-        {/* Shadows */}
-        <div className="shapes-row" role="group" aria-label="Shadows">
-          {round.shadows.map((sh) => {
-            const isDone = matched.includes(sh.id);
-            const isHinted = showHint && selectedPiece === sh.id;
-            const isWobbling = wobbleShadow === sh.id;
-            return (
-              <button
-                key={sh.id}
-                type="button"
-                className={`shape-slot${isDone ? ' shape-slot--matched' : ''}${isWobbling ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
-                onClick={() => handleShadowTap(sh.id)}
-                aria-label={`${sh.label} shadow`}
-              >
-                <ShapeSvg
-                  kind={sh.id}
-                  fill={isDone ? sh.color : 'var(--ink-muted)'}
-                  rotation={sh.shadowRotation}
-                />
-              </button>
-            );
-          })}
-        </div>
+      {stageCfg.showTextLabels && <p className="kid-prompt">{round.spokenPrompt}</p>}
 
-        {/* Pieces */}
-        <div className="shapes-row" role="group" aria-label="Shapes to place">
-          {round.pieces.map((p) => {
-            const isDone = matched.includes(p.id);
-            const isSelected = selectedPiece === p.id;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                className={`shape-piece${isSelected ? ' shape-piece--selected' : ''}${isDone ? ' shape-piece--done' : ''}`}
-                onClick={() => {
-                  kidSfx.tap();
-                  setSelectedPiece(p.id);
-                }}
-                aria-label={p.label}
-                aria-pressed={isSelected}
-              >
-                <ShapeSvg kind={p.id} fill={p.color} rotation={p.pieceRotation} />
-              </button>
-            );
-          })}
+      {puzzle ? (
+        <div className="shapes-board">
+          <div className="shapes-steps" aria-label={`Puzzle ${puzzleIndex + 1} of ${round.puzzles.length}`}>
+            {round.puzzles.map((_, i) => (
+              <span
+                key={i}
+                className={`shapes-step${i < puzzleIndex || (i === puzzleIndex && puzzleSolved) ? ' is-done' : ''}`}
+              />
+            ))}
+          </div>
+          <div className="mirror-target" role="img" aria-label="Shape to find">
+            <BlockSvg cells={puzzle.target} fill="var(--ink-muted)" size={104} />
+          </div>
+          <div className="shapes-row shapes-row--choices" role="group" aria-label="Choices">
+            {puzzle.choices.map((choice, i) => {
+              const isRight = puzzleSolved && choice.correct;
+              const isHinted = showHint && choice.correct;
+              return (
+                <button
+                  key={`${puzzleIndex}-${choice.id}`}
+                  type="button"
+                  className={`shape-piece${isRight ? ' shape-slot--matched' : ''}${wobbleId === choice.id ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
+                  onClick={() => handleMirrorChoice(choice)}
+                  aria-label={`Choice ${i + 1}`}
+                >
+                  <BlockSvg cells={choice.cells} fill={puzzle.color} />
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="shapes-board">
+          <div className="shapes-row" role="group" aria-label="Shadows">
+            {round.shadows.map((sh) => {
+              const isDone = matched.includes(sh.id);
+              const isHinted = showHint && selectedPiece === sh.id && selectedFits;
+              return (
+                <button
+                  key={sh.id}
+                  type="button"
+                  className={`shape-slot${isDone ? ' shape-slot--matched' : ''}${wobbleId === sh.id ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
+                  onClick={() => handleShadowTap(sh.id)}
+                  aria-label={`${sh.label} shadow`}
+                >
+                  <ShapeSvg
+                    kind={sh.id}
+                    fill={isDone ? sh.color : 'var(--ink-muted)'}
+                    rotation={sh.shadowRotation}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="shapes-row" role="group" aria-label="Shapes to place">
+            {round.pieces.map((p) => {
+              const isDone = matched.includes(p.id);
+              const isSelected = selectedPiece === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`shape-piece${isSelected ? ' shape-piece--selected' : ''}${isDone ? ' shape-piece--done' : ''}`}
+                  onClick={() => handlePieceTap(p.id)}
+                  aria-label={p.label}
+                  aria-pressed={isSelected}
+                >
+                  <ShapeSvg kind={p.id} fill={p.color} rotation={turns[p.id] ?? p.pieceRotation} />
+                </button>
+              );
+            })}
+          </div>
+
+          {round.mode === 'turn' && (
+            <button
+              type="button"
+              className={`shapes-turn-btn${showHint && selectedPiece && !selectedFits ? ' is-hint-pulse' : ''}`}
+              onClick={turnSelected}
+              disabled={!selectedPiece}
+              aria-label="Turn the shape"
+            >
+              <KidIcon name="turn" size={34} />
+            </button>
+          )}
+        </div>
+      )}
     </KidShell>
   );
 }

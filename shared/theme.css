@@ -188,6 +188,42 @@ select {
   width: 100%;
 }
 
+/* Fit four buttons and the title on the narrowest phones. */
+@media (max-width: 420px) {
+  .kid-topbar,
+  .kid-topbar-left {
+    gap: 8px;
+  }
+
+  .kid-topbar-right {
+    gap: 6px;
+  }
+
+  .kid-topbar-left {
+    min-width: 0;
+  }
+
+  .kid-topbar .kid-icon-btn {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .kid-title {
+    font-size: 0.95rem;
+    line-height: 1.15;
+  }
+}
+
+.kid-prompt {
+  margin: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
 /* Gentle celebration & wind-down */
 .kid-celebrate-banner {
   display: flex;
