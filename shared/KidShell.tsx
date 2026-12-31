@@ -26,6 +26,29 @@ interface KidShellProps {
 
 export const SOUND_LABELS = { on: 'Sound: on', soft: 'Sound: soft', off: 'Sound: off' } as const;
 
+/** The home page, from a game's own page. */
+export const getHubHref = (): string =>
+  import.meta.env.BASE_URL === '/' && import.meta.env.DEV ? 'http://localhost:5290/' : '../';
+
+export function SoundButton({ mode, onChange }: { mode: SoundMode; onChange: (next: SoundMode) => void }) {
+  return (
+    <button
+      type="button"
+      className="kid-icon-btn"
+      onClick={() => {
+        const next: SoundMode = mode === 'on' ? 'soft' : mode === 'soft' ? 'off' : 'on';
+        setSoundMode(next);
+        onChange(next);
+        if (next !== 'off') kidSfx.tap();
+      }}
+      aria-label={t(SOUND_LABELS[mode])}
+      title={t(SOUND_LABELS[mode])}
+    >
+      <KidIcon name={mode === 'off' ? 'soundOff' : mode === 'soft' ? 'soundSoft' : 'soundOn'} size={24} />
+    </button>
+  );
+}
+
 export function KidShell({
   gameId,
   tier,
@@ -64,17 +87,7 @@ export function KidShell({
     setQuiet(limitReached);
   }, [limitReached]);
 
-  const isSubpath = import.meta.env.BASE_URL !== '/';
-  const hubHref = isSubpath ? '../' : import.meta.env.DEV ? 'http://localhost:5290/' : '../';
-
-  const cycleSound = () => {
-    const next: SoundMode = soundMode === 'on' ? 'soft' : soundMode === 'soft' ? 'off' : 'on';
-    setSoundMode(next);
-    setSoundState(next);
-    if (next !== 'off') kidSfx.tap();
-  };
-
-  const soundIconName = soundMode === 'off' ? 'soundOff' : soundMode === 'soft' ? 'soundSoft' : 'soundOn';
+  const hubHref = getHubHref();
 
   return (
     <div className="kid-shell" style={{ '--game-accent': meta.accent } as CSSProperties}>
@@ -117,17 +130,7 @@ export function KidShell({
             </button>
           )}
 
-          {stageCfg.order >= 2 && (
-            <button
-              type="button"
-              className="kid-icon-btn"
-              onClick={cycleSound}
-              aria-label={t(SOUND_LABELS[soundMode])}
-              title={t(SOUND_LABELS[soundMode])}
-            >
-              <KidIcon name={soundIconName} size={24} />
-            </button>
-          )}
+          {stageCfg.order >= 2 && <SoundButton mode={soundMode} onChange={setSoundState} />}
 
           <button
             type="button"

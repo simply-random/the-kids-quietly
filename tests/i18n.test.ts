@@ -39,7 +39,7 @@ describe('Languages', () => {
 
   it('covers text that comes from lists', () => {
     const fromLists = [
-      ...GAME_CATALOG.flatMap((g) => [g.name, g.shortName, g.tagline, ...g.tierLabels, ...g.skills]),
+      ...GAME_CATALOG.flatMap((g) => [g.name, g.shortName, g.intro, ...g.tierLabels, ...g.skills]),
       ...STAGE_LIST.flatMap((s) => [s.label, s.description]),
       ...Object.values(OFF_SCREEN_IDEAS).flat(),
       ...AVATARS.map((a) => a.label),

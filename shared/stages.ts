@@ -77,7 +77,8 @@ export interface GameCatalogEntry {
   id: GameId;
   name: string;
   shortName: string;
-  tagline: string;
+  /** Under the picture on the home page: what a parent needs to know, in a few words. */
+  intro: string;
   accent: string;
   softBg: string;
   devPort: number;
@@ -94,7 +95,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'patterns',
     name: 'Pattern Train',
     shortName: 'Patterns',
-    tagline: 'Complete the train cars—from color rhythms to number sequences.',
+    intro: 'Spot the pattern and find what comes next',
     accent: '#e07a5f',
     softBg: '#fdf2ee',
     devPort: 5291,
@@ -113,7 +114,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'numbers',
     name: 'Count & Balance',
     shortName: 'Numbers',
-    tagline: 'From counting treats to times tables, fractions, and story problems.',
+    intro: 'Count, add, multiply, and solve problems',
     accent: '#3d9970',
     softBg: '#eef8f3',
     devPort: 5292,
@@ -151,7 +152,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'shapes',
     name: 'Shadow & Shapes',
     shortName: 'Shapes',
-    tagline: 'Match silhouettes, turn pieces to fit, and spot mirror images.',
+    intro: 'Match, turn, and flip shapes',
     accent: '#5b8def',
     softBg: '#eff4fe',
     devPort: 5293,
@@ -170,7 +171,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'memory',
     name: 'Little Memory',
     shortName: 'Memory',
-    tagline: 'Flip warm illustrated tiles to find matching pairs.',
+    intro: 'Flip cards and remember the pairs',
     accent: '#d9779b',
     softBg: '#fcf1f5',
     devPort: 5294,
@@ -189,7 +190,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'echo',
     name: 'Sound & Echo',
     shortName: 'Music',
-    tagline: 'Play a warm pentatonic xylophone or echo gentle melodies.',
+    intro: 'Play music and copy short tunes',
     accent: '#eab308',
     softBg: '#fefae8',
     devPort: 5295,
@@ -208,7 +209,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'letters',
     name: 'Letters & Words',
     shortName: 'Letters',
-    tagline: 'From first letters and rhymes to reading sentences and spelling.',
+    intro: 'Learn letters, then read and spell',
     accent: '#8a5fc4',
     softBg: '#f5f0fb',
     devPort: 5296,
@@ -242,7 +243,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'clock',
     name: 'Tick Tock',
     shortName: 'Clock',
-    tagline: 'Match clocks, read the time, and work out what comes later.',
+    intro: 'Learn to tell the time',
     accent: '#2f8582',
     softBg: '#ecf6f5',
     devPort: 5297,
@@ -261,7 +262,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'chinese',
     name: 'Chinese Words',
     shortName: 'Chinese',
-    tagline: 'Hear Mandarin words, read characters, and build new words.',
+    intro: 'Learn to hear and read Chinese words',
     accent: '#c0392b',
     softBg: '#fbeeec',
     devPort: 5298,
@@ -280,7 +281,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'sorting',
     name: 'Sort & Solve',
     shortName: 'Sorting',
-    tagline: 'Sort things that belong together, finish tables, and solve clues.',
+    intro: 'Group things and solve logic puzzles',
     accent: '#a0672c',
     softBg: '#f8f1e8',
     devPort: 5299,
@@ -301,7 +302,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'talk',
     name: 'Say It with Pictures',
     shortName: 'Say It',
-    tagline: 'Find words, share feelings, and build messages with pictures.',
+    intro: 'Name feelings and learn what to say',
     accent: '#4f7f3a',
     softBg: '#eff5ec',
     devPort: 5300,
@@ -318,6 +319,9 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     ],
   },
 ];
+
+/** The talking board has a page like the games, but no levels, rounds or progress. */
+export const TALK_BOARD = { id: 'board', accent: '#2f6f9f', softBg: '#eaf2f8', devPort: 5301 } as const;
 
 export function getGameMeta(id: GameId): GameCatalogEntry {
   const found = GAME_CATALOG.find((g) => g.id === id);

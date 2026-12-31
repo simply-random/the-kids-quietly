@@ -1,0 +1,157 @@
+/* Stays in view while the pictures below scroll. */
+.board-strip {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  padding: 10px;
+  border-radius: 22px;
+  border: 2px solid var(--game-accent);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.board-message {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.board-empty,
+.board-note {
+  margin: 0;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.board-empty {
+  width: 100%;
+  font-weight: 700;
+}
+
+.board-note {
+  font-size: 0.88rem;
+}
+
+.board-word {
+  flex: 0 0 auto;
+  min-width: 60px;
+  max-width: 96px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.board-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.board-say {
+  flex: 1;
+  gap: 8px;
+  font-size: 1.05rem;
+}
+
+.board-actions .kid-icon-btn {
+  min-height: 52px;
+  box-shadow: none;
+}
+
+.board-actions .kid-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.board-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.board-tab {
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.board-tab.is-active {
+  background: var(--game-accent);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+
+.board-tile {
+  min-height: 100px;
+  padding: 10px 4px;
+  border-radius: 20px;
+  border: 3px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.14s ease;
+}
+
+.board-tile:active {
+  transform: scale(0.94);
+}
+
+/* Four across, so the first page fits with little scrolling. */
+@media (max-width: 480px) {
+  .board {
+    padding: 10px 12px 20px;
+    gap: 10px;
+  }
+
+  .board-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .board-tile {
+    min-height: 80px;
+    padding: 6px 1px;
+    border-width: 2px;
+    border-radius: 16px;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+
+  .board-tab {
+    font-size: 0.78rem;
+  }
+}

@@ -50,6 +50,10 @@ export const TALK_WORDS = {
   ball: { label: 'Ball', emoji: '⚽' },
   bird: { label: 'Bird', emoji: '🐦' },
   sun: { label: 'Sun', emoji: '☀️' },
+  milk: { label: 'Milk', emoji: '🥛' },
+  snack: { label: 'Snack', emoji: '🍪' },
+  book: { label: 'Book', emoji: '📕' },
+  music: { label: 'Music', emoji: '🎵' },
   swing: { label: 'Swing' },
   slide: { label: 'Slide' },
   seesaw: { label: 'Seesaw' },
@@ -65,6 +69,8 @@ export const TALK_WORDS = {
   night: { label: 'Night', emoji: '🌙' },
   summer: { label: 'Summer', emoji: '🌻' },
   winter: { label: 'Winter', emoji: '❄️' },
+  now: { label: 'Now', emoji: '⏰' },
+  later: { label: 'Later', emoji: '⏳' },
   // Feelings
   happy: { label: 'Happy', emoji: '😊' },
   sad: { label: 'Sad', emoji: '😢' },
@@ -77,6 +83,8 @@ export const TALK_WORDS = {
   cold: { label: 'Cold', emoji: '🥶' },
   scared: { label: 'Scared', emoji: '😨' },
   excited: { label: 'Excited', emoji: '🤩' },
+  sick: { label: 'Sick', emoji: '🤒' },
+  loud: { label: 'Too loud', emoji: '🙉' },
   // Things to say
   hi: { label: 'Hi!', emoji: '👋' },
   bye: { label: 'Bye!', emoji: '👋', corner: '🏠' },
@@ -89,6 +97,18 @@ export const TALK_WORDS = {
   turn: { label: 'Can I have a turn?', emoji: '🔄' },
   wait: { label: 'Wait for me!', emoji: '✋' },
   excuse: { label: 'Excuse me', emoji: '🙋' },
+  please: { label: 'Please', emoji: '🙏' },
+  yes: { label: 'Yes', emoji: '✅' },
+  no: { label: 'No', emoji: '❌' },
+  more: { label: 'More', emoji: '➕' },
+  done: { label: 'All done', emoji: '🏁' },
+  // Questions
+  who: { label: 'Who', emoji: '👤', corner: '❓' },
+  what: { label: 'What', emoji: '📦', corner: '❓' },
+  where: { label: 'Where', emoji: '📍', corner: '❓' },
+  when: { label: 'When', emoji: '🕐', corner: '❓' },
+  why: { label: 'Why', emoji: '🤔', corner: '❓' },
+  how: { label: 'How', emoji: '🔧', corner: '❓' },
 } as const satisfies Record<string, TalkWord>;
 
 export type TalkWordId = keyof typeof TALK_WORDS;

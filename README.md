@@ -30,6 +30,7 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 | **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Read Characters → Sounds & Tones → Make Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
 | **Sort & Solve** (`games/sorting/`) | Sorting & Logic | What Belongs → Odd One Out → Small Tables → Big Tables → Clues → In Order | `/sorting/` | `npm run dev:sorting` (`:5299`) |
 | **Say It with Pictures** (`games/talk/`) | Communication & Feelings | Hear & Find → Feelings → What to Say → Build a Message → Who, What, Where | `/talk/` | `npm run dev:talk` (`:5300`) |
+| **Talking Board** (`games/board/`) | Communication tool, not a game | No levels | `/board/` | `npm run dev:board` (`:5301`) |
 
 ## Bringing Missed Items Back
 
@@ -42,6 +43,10 @@ Spoken by the device's own Mandarin voice, so nothing is downloaded. A device wi
 ## Say It with Pictures
 
 Everyday words, feelings and polite phrases, as on a playground communication board. The words and pictures are in `shared/TalkPictures.tsx`: the device's own emoji, or drawings of our own where no emoji is clear. Do not copy symbols from a published board; those sets are copyrighted. Messages in level 4 must have the same picture order in every language.
+
+## Talking Board
+
+Tap pictures to build a message, then hear it. It has no rounds, stickers or session limit, speaks even when reading aloud is off for the games, and never saves messages. Words keep their places in `games/board/groups.ts`, so children can learn where they are: add new ones at the end. It is a simple aid, not a replacement for a communication app or a speech therapist.
 
 ## Levels and Skills
 
@@ -64,6 +69,6 @@ Wrap visible text in `t('English text')` from `shared/i18n.ts`; the type check f
 ```bash
 npm install
 npm test                    # Run Vitest unit tests across all game engines & shared core
-npm run build:hub:all       # Build unified Hub + all 10 games + offline sw.js into dist-hub/
+npm run build:hub:all       # Build unified Hub + all 10 games + the talking board + offline sw.js into dist-hub/
 npm run preview:hub         # Preview the unified dist-hub/ bundle locally
 ```

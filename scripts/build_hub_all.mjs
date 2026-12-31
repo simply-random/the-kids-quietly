@@ -16,6 +16,7 @@ const GAMES = [
   { id: 'chinese', config: 'vite.chinese.config.ts' },
   { id: 'sorting', config: 'vite.sorting.config.ts' },
   { id: 'talk', config: 'vite.talk.config.ts' },
+  { id: 'board', config: 'vite.board.config.ts' },
 ];
 
 // Run Vite's own script with Node: Windows refuses to spawn npx.cmd without a shell.

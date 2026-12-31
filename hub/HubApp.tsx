@@ -12,6 +12,7 @@ import {
   GAME_CATALOG,
   STAGE_LIST,
   STAGES,
+  TALK_BOARD,
   type GameCatalogEntry,
   type GameId,
   type StageId,
@@ -165,7 +166,7 @@ export function HubApp() {
   const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`;
-  const getHref = (game: GameCatalogEntry) =>
+  const getHref = (game: { id: string; devPort: number }) =>
     import.meta.env.DEV ? `http://localhost:${game.devPort}/` : `${baseUrl}${game.id}/`;
 
   const visibleGames = GAME_CATALOG.filter((g) => !active.hiddenGames.includes(g.id));
@@ -210,18 +211,13 @@ export function HubApp() {
             '--tile-soft': game.softBg,
           } as CSSProperties
         }
-        aria-label={tx(game.name)}
         onClick={() => kidSfx.tap()}
       >
         <div className="hub-tile-art">
           <GameArt id={game.id} />
         </div>
-        {stageCfg.showTextLabels && (
-          <h2 className="hub-tile-name">
-            {tx(stageCfg.order === 2 ? game.shortName : game.name)}
-          </h2>
-        )}
-        {stageCfg.order >= 3 && <p className="hub-tile-tagline">{tx(game.tagline)}</p>}
+        <h2 className="hub-tile-name">{tx(stageCfg.order <= 2 ? game.shortName : game.name)}</h2>
+        <p className="hub-tile-intro">{tx(game.intro)}</p>
         {stageCfg.order >= 3 && <span className="hub-tile-tier">{tierLabel}</span>}
       </a>
     );
@@ -276,6 +272,27 @@ export function HubApp() {
           <p className="hub-empty">{t('All games are hidden. A grown-up can turn them back on.')}</p>
         )}
       </section>
+
+      <a
+        href={getHref(TALK_BOARD)}
+        className="hub-tile hub-tile--wide"
+        style={{ '--tile-accent': TALK_BOARD.accent, '--tile-soft': TALK_BOARD.softBg } as CSSProperties}
+        onClick={() => kidSfx.tap()}
+      >
+        <div className="hub-tile-art">
+          <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+            <rect x="10" y="14" width="60" height="52" rx="10" fill="#2f6f9f" />
+            <rect x="17" y="21" width="20" height="17" rx="4" fill="#f6d77a" />
+            <rect x="43" y="21" width="20" height="17" rx="4" fill="#9fd3a8" />
+            <rect x="17" y="43" width="20" height="17" rx="4" fill="#f3b5a5" />
+            <rect x="43" y="43" width="20" height="17" rx="4" fill="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <h2 className="hub-tile-name">{t('Talking Board')}</h2>
+          <p className="hub-tile-intro">{t('Tap pictures to say something')}</p>
+        </div>
+      </a>
 
       <footer className="hub-footer">© 2026 simply-random. All rights reserved.</footer>
 
