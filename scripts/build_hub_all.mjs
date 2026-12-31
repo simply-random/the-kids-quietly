@@ -35,13 +35,12 @@ execFileSync(process.execPath, [viteBin, 'build', '--config', 'vite.hub.config.t
 const waiting = [...GAMES];
 async function buildNext() {
   for (let game = waiting.shift(); game; game = waiting.shift()) {
-    const gameBase = `${hubBase}${game.id}/`;
     const { stdout, stderr } = await promisify(execFile)(
       process.execPath,
       [viteBin, 'build', '--config', game.config],
-      { env: { ...process.env, VITE_BASE_PATH: gameBase, VITE_OUT_DIR: `dist-hub/${game.id}` } },
+      { env: { ...process.env, VITE_HUB_BASE_PATH: hubBase } },
     );
-    console.log(`Built ${gameBase} -> dist-hub/${game.id}/\n${stdout}${stderr}`);
+    console.log(`Built ${hubBase}${game.id}/ -> dist-hub/${game.id}/\n${stdout}${stderr}`);
   }
 }
 await Promise.all(Array.from({ length: 4 }, buildNext));
@@ -70,6 +69,11 @@ const precacheUrls = [
   ...GAMES.map((g) => `${hubBase}${g.id}/`),
   ...relFiles.map((f) => `${hubBase}${f}`),
 ];
+// All pages should load one copy of React; two would mean the builds have drifted apart.
+const reactFiles = relFiles.filter((f) => f.includes('react-vendor-'));
+if (reactFiles.length !== 1) {
+  throw new Error(`Expected one shared copy of React, found: ${reactFiles.join(', ') || 'none'}`);
+}
 const uniqueUrls = [...new Set(precacheUrls)];
 const versionHash = crypto
   .createHash('sha256')

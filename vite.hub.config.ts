@@ -2,7 +2,7 @@ import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { flexGapFallback, oldBrowsers } from './vite.compat';
-import { earlyTheme } from './vite.shared';
+import { earlyTheme, pageOutput } from './vite.shared';
 
 export default defineConfig({
   base: process.env.VITE_HUB_BASE_PATH || '/',
@@ -13,6 +13,7 @@ export default defineConfig({
   build: {
     outDir: path.resolve(process.cwd(), 'dist-hub'),
     emptyOutDir: true,
+    rollupOptions: { output: pageOutput() },
   },
   server: {
     port: 5290,
