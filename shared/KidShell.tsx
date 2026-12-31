@@ -1,9 +1,10 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { getSoundMode, kidSfx, setQuiet, setSoundMode, speakCalm, type SoundMode } from './audio';
 import { pickIdea } from './endings';
+import { t, tx, useLang } from './i18n';
 import { KidIcon, StickerSvg } from './Icons';
 import { ParentGate } from './ParentGate';
-import { useProfiles } from './profiles';
+import { childName, useProfiles } from './profiles';
 import { registerOfflineSW, reloadWhenRestored } from './pwa';
 import { isSessionLimitReached, loadSession, resetSession } from './session';
 import { getGameMeta, STAGES, type GameId } from './stages';
@@ -23,6 +24,8 @@ interface KidShellProps {
   children: ReactNode;
 }
 
+export const SOUND_LABELS = { on: 'Sound: on', soft: 'Sound: soft', off: 'Sound: off' } as const;
+
 export function KidShell({
   gameId,
   tier,
@@ -34,6 +37,7 @@ export function KidShell({
   children,
 }: KidShellProps) {
   useTheme();
+  useLang();
   const { active } = useProfiles();
   const stageCfg = STAGES[active.stage];
   const meta = getGameMeta(gameId);
@@ -46,7 +50,7 @@ export function KidShell({
     registerOfflineSW('game');
     reloadWhenRestored();
     if (typeof document !== 'undefined') {
-      document.title = `${meta.name} — The Kids, Quietly`;
+      document.title = `${tx(meta.name)} — The Kids, Quietly`;
     }
   }, [meta.name]);
 
@@ -76,12 +80,12 @@ export function KidShell({
     <div className="kid-shell" style={{ '--game-accent': meta.accent } as CSSProperties}>
       <header className="kid-topbar">
         <div className="kid-topbar-left">
-          <a href={hubHref} className="kid-icon-btn" aria-label="Home" title="Home">
+          <a href={hubHref} className="kid-icon-btn" aria-label={t('Home')} title={t('Home')}>
             <KidIcon name="home" size={26} />
           </a>
           {stageCfg.showTextLabels && (
             <div className="kid-title-group">
-              <h1 className="kid-title">{meta.name}</h1>
+              <h1 className="kid-title">{tx(meta.name)}</h1>
             </div>
           )}
         </div>
@@ -92,8 +96,8 @@ export function KidShell({
               type="button"
               className="kid-icon-btn"
               onClick={() => speakCalm(spokenPrompt, true)}
-              aria-label="Listen again"
-              title="Listen again"
+              aria-label={t('Listen again')}
+              title={t('Listen again')}
             >
               <KidIcon name="soundOn" size={24} />
             </button>
@@ -106,8 +110,8 @@ export function KidShell({
                 kidSfx.tap();
                 onHint();
               }}
-              aria-label="Hint"
-              title="Hint"
+              aria-label={t('Hint')}
+              title={t('Hint')}
             >
               <KidIcon name="hint" size={24} />
             </button>
@@ -118,8 +122,8 @@ export function KidShell({
               type="button"
               className="kid-icon-btn"
               onClick={cycleSound}
-              aria-label={`Sound: ${soundMode}`}
-              title={`Sound: ${soundMode}`}
+              aria-label={t(SOUND_LABELS[soundMode])}
+              title={t(SOUND_LABELS[soundMode])}
             >
               <KidIcon name={soundIconName} size={24} />
             </button>
@@ -132,8 +136,8 @@ export function KidShell({
               kidSfx.tap();
               onRestart();
             }}
-            aria-label="New round"
-            title="New round"
+            aria-label={t('New round')}
+            title={t('New round')}
           >
             <KidIcon name="replay" size={24} />
           </button>
@@ -141,14 +145,14 @@ export function KidShell({
       </header>
 
       {stageCfg.showTierPicker && onTierChange && (
-        <div className="kid-tier-bar" role="group" aria-label="Challenge level">
+        <div className="kid-tier-bar" role="group" aria-label={t('Challenge level')}>
           {([-1, 1] as const).map((step) => (
             <button
               key={step}
               type="button"
               className="kid-tier-step"
               style={{ order: step }}
-              aria-label={step < 0 ? 'Easier level' : 'Harder level'}
+              aria-label={step < 0 ? t('Easier level') : t('Harder level')}
               disabled={tier + step < 1 || tier + step > meta.maxTier}
               onClick={() => {
                 kidSfx.tap();
@@ -159,16 +163,14 @@ export function KidShell({
             </button>
           ))}
           <span className="kid-tier-label" aria-live="polite">
-            {meta.tierLabels[tier - 1]}
-            <small>
-              Level {tier} of {meta.maxTier}
-            </small>
+            {tx(meta.tierLabels[tier - 1])}
+            <small>{t('Level {n} of {total}', { n: tier, total: meta.maxTier })}</small>
           </span>
         </div>
       )}
 
       {limit > 0 && (
-        <div className="kid-session-dots" aria-label={`${sessionState.roundsPlayed} of ${limit} rounds`}>
+        <div className="kid-session-dots" aria-label={t('{n} of {total} rounds', { n: sessionState.roundsPlayed, total: limit })}>
           {Array.from({ length: limit }, (_, i) => (
             <span
               key={i}
@@ -182,26 +184,28 @@ export function KidShell({
         {celebrationSticker && (
           <div className="kid-celebrate-banner" role="status" aria-live="polite">
             <StickerSvg id={celebrationSticker} size={34} />
-            <span>{stageCfg.showTextLabels ? 'Nice work!' : <KidIcon name="sparkle" size={22} />}</span>
+            <span>{stageCfg.showTextLabels ? t('Nice work!') : <KidIcon name="sparkle" size={22} />}</span>
           </div>
         )}
         {children}
       </main>
 
       {limitReached && (
-        <div className="kid-winddown" role="dialog" aria-modal="true" aria-label="All done for now">
+        <div className="kid-winddown" role="dialog" aria-modal="true" aria-label={t('All done for now')}>
           <div className="kid-winddown-card">
             <KidIcon name="moon" size={60} />
-            <h2>All done for now</h2>
+            <h2>{t('All done for now')}</h2>
             <p>
-              {active.name} played {limit} calm {limit === 1 ? 'round' : 'rounds'}. Time for a little break.
+              {limit === 1
+                ? t('{name} played 1 calm round. Time for a little break.', { name: childName(active) })
+                : t('{name} played {n} calm rounds. Time for a little break.', { name: childName(active), n: limit })}
             </p>
             <p className="kid-winddown-idea">
-              <strong>Something to try next</strong>
-              {idea}
+              <strong>{t('Something to try next')}</strong>
+              {tx(idea)}
             </p>
             <a href={hubHref} className="tkq-btn tkq-btn--primary" style={{ width: '100%', textDecoration: 'none' }}>
-              Back to Home
+              {t('Back to Home')}
             </a>
             <button
               type="button"
@@ -209,7 +213,7 @@ export function KidShell({
               style={{ width: '100%' }}
               onClick={() => setGateOpen(true)}
             >
-              Grown-up: Add more rounds
+              {t('Grown-up: Add more rounds')}
             </button>
           </div>
         </div>

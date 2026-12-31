@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n';
 import { compareQuiz, fractionQuiz, storyQuiz, timesQuiz, twoDigitQuiz, within20Quiz, type Quiz } from './quiz';
 import type { AvatarId } from '../../shared/profiles';
 
@@ -76,7 +77,10 @@ function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
       starting: 0,
       treatKind,
       animalId,
-      spokenPrompt: `Tap ${target} ${target === 1 ? 'treat' : 'treats'}, then the check mark!`,
+      spokenPrompt: 
+        target === 1
+          ? t('Tap 1 treat, then the check mark!')
+          : t('Tap {n} treats, then the check mark!', { n: target }),
       key: String(target),
     };
   }
@@ -90,7 +94,7 @@ function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
       starting: 0,
       treatKind,
       animalId,
-      spokenPrompt: `Count out ${target} treats!`,
+      spokenPrompt: t('Count out {n} treats!', { n: target }),
       key: String(target),
     };
   }
@@ -104,7 +108,7 @@ function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
       starting,
       treatKind,
       animalId,
-      spokenPrompt: `You have ${starting}. Add more to make 10!`,
+      spokenPrompt: t('You have {n}. Add more to make 10!', { n: starting }),
       key: String(starting),
     };
   }
@@ -122,7 +126,7 @@ function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
     leftSumLabel: `${a} + ${b}`,
     treatKind,
     animalId,
-    spokenPrompt: `Balance the scale to match ${a} plus ${b}!`,
+    spokenPrompt: t('Balance the scale to match {a} plus {b}!', { a, b }),
     key: `${a}+${b}`,
   };
 }
@@ -149,7 +153,7 @@ export function checkCount(round: NumbersRound, currentCount: number): CountChec
 
 export function countHint(round: NumbersRound, currentCount: number): string {
   const diff = round.target - currentCount;
-  if (diff > 0) return `${diff} more to go`;
-  if (diff < 0) return `${-diff} too many`;
-  return 'That looks right! Tap the check mark';
+  if (diff > 0) return t('{n} more to go', { n: diff });
+  if (diff < 0) return t('{n} too many', { n: -diff });
+  return t('That looks right! Tap the check mark');
 }

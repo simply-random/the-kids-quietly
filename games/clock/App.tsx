@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { t } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -100,7 +101,7 @@ export function ClockApp() {
     speakCalm(sayTime(round.answer), active.speechEnabled);
     setSticker(awardSticker(active.id));
     incrementSessionRound(active.id);
-    setSessionTick((t) => t + 1);
+    setSessionTick((n) => n + 1);
     const res = recordRoundCompletion(active.id, active.stage, 'clock', misses, {
       tier: round.tier,
       key: round.key,
@@ -134,17 +135,17 @@ export function ClockApp() {
     >
       {stageCfg.showTextLabels && <p className="kid-prompt">{round.prompt}</p>}
 
-      <div className="clock-big" role="img" aria-label="Clock">
+      <div className="clock-big" role="img" aria-label={t('Clock')}>
         <ClockFace time={bigTime} />
         {/* Shown at every stage: without it a "later" round cannot be solved. */}
         {round.mode === 'later' && (
           <span className="clock-later">
-            <KidIcon name="turn" size={20} />+{round.minutesLater} min
+            <KidIcon name="turn" size={20} />{t('+{n} min', { n: round.minutesLater })}
           </span>
         )}
       </div>
 
-      <div className="clock-choices" role="group" aria-label="Choices">
+      <div className="clock-choices" role="group" aria-label={t('Choices')}>
         {round.choices.map((choice, i) => {
           const key = timeKey(choice);
           const isAnswer = isSameTime(choice, round.answer);
@@ -154,7 +155,7 @@ export function ClockApp() {
               type="button"
               className={`clock-choice${round.mode === 'match' ? ' clock-choice--face' : ''}${solved && isAnswer ? ' is-right' : ''}${wobbleKey === key ? ' is-wobble' : ''}${showHint && isAnswer ? ' is-hint-pulse' : ''}`}
               onClick={() => handleChoice(choice)}
-              aria-label={round.mode === 'match' ? `Clock ${i + 1}` : key}
+              aria-label={round.mode === 'match' ? t('Clock {n}', { n: i + 1 }) : key}
             >
               {round.mode === 'match' ? <ClockFace time={choice} /> : key}
             </button>

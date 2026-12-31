@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, MANDARIN, speakCalm, useMandarinVoiceMissing } from '../../shared/audio';
+import { t } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -66,7 +67,7 @@ export function ChineseApp() {
     speakCalm(round.key, active.speechEnabled, MANDARIN);
     setSticker(awardSticker(active.id));
     incrementSessionRound(active.id);
-    setSessionTick((t) => t + 1);
+    setSessionTick((n) => n + 1);
     const res = recordRoundCompletion(active.id, active.stage, 'chinese', misses, {
       tier: round.tier,
       key: round.key,
@@ -126,7 +127,7 @@ export function ChineseApp() {
         {round.clue && <p className="chinese-clue">{round.clue}</p>}
 
         {round.mode === 'build' && (
-          <div className="chinese-slots" role="img" aria-label={`${placed} of ${tapsNeeded(round)} characters placed`}>
+          <div className="chinese-slots" role="img" aria-label={t('{n} of {total} characters placed', { n: placed, total: tapsNeeded(round) })}>
             {[...round.key].map((c, i) => (
               <span key={i} lang="zh-CN" className={`chinese-slot${i === placed && !solved ? ' is-next' : ''}`}>
                 {i < placed ? c : ''}
@@ -149,13 +150,13 @@ export function ChineseApp() {
           className="chinese-listen"
           onClick={() => speakCalm(round.spokenPrompt, true, MANDARIN)}
           disabled={voiceMissing}
-          aria-label="Listen again"
+          aria-label={t('Listen again')}
         >
           <KidIcon name="soundOn" size={28} />
         </button>
       </div>
 
-      <div className={`chinese-choices chinese-choices--${round.mode}`} role="group" aria-label="Choices">
+      <div className={`chinese-choices chinese-choices--${round.mode}`} role="group" aria-label={t('Choices')}>
         {round.choices.map((choice, i) => {
           const picture = round.mode === 'find' ? pictureOf(choice) : undefined;
           return (
@@ -165,7 +166,7 @@ export function ChineseApp() {
               lang="zh-CN"
               className={`chinese-choice${round.mode === 'build' && used.includes(i) ? ' is-used' : ''}${round.mode !== 'build' && used.includes(i) ? ' is-right' : ''}${wobbleIndex === i ? ' is-wobble' : ''}${hintIndex === i ? ' is-hint-pulse' : ''}`}
               onClick={() => handleChoice(i)}
-              aria-label={picture ? `Picture ${i + 1}` : choice}
+              aria-label={picture ? t('Picture {n}', { n: i + 1 }) : choice}
             >
               {picture ? <WordPictureSvg picture={picture} size={72} /> : choice}
             </button>
@@ -175,8 +176,7 @@ export function ChineseApp() {
 
       {voiceMissing && (
         <p className="chinese-note">
-          Grown-ups: this device has no Chinese voice. You can read the word aloud, or add Chinese (Mandarin) under
-          text-to-speech in the device&rsquo;s settings.
+          {t('Grown-ups: this device has no Chinese voice. You can read the word aloud, or add Chinese (Mandarin) under text-to-speech in the device’s settings.')}
         </p>
       )}
     </KidShell>

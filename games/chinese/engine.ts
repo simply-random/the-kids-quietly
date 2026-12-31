@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n';
 import type { WordPicture } from '../../shared/WordPictures';
 
 export interface PictureWord {
@@ -196,7 +197,7 @@ export function generateChineseRound(
       picture: entry.picture,
       choices: shuffle(choices, rng),
       spokenPrompt: clamped === 1 ? `${entry.word}，${entry.word}在哪里？` : `哪个字是${entry.word}？`,
-      textPrompt: clamped === 1 ? 'Find the picture' : 'Find the character',
+      textPrompt: clamped === 1 ? t('Find the picture') : t('Find the character'),
     };
   }
 
@@ -211,7 +212,7 @@ export function generateChineseRound(
       pinyin: entry.pinyin,
       choices: shuffle([...group, ...others].slice(0, 4).map((w) => w.word), rng),
       spokenPrompt: `${entry.word}，${entry.context}。`,
-      textPrompt: 'Which character do you hear?',
+      textPrompt: t('Which character do you hear?'),
     };
   }
 
@@ -225,7 +226,7 @@ export function generateChineseRound(
     clue: entry.clue,
     choices: shuffle([...entry.word, ...shuffle(spare, rng).slice(0, 3)], rng),
     spokenPrompt: entry.word,
-    textPrompt: 'Build the word',
+    textPrompt: t('Build the word'),
   };
 }
 

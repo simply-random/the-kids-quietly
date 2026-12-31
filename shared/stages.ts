@@ -266,7 +266,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minStage: 'early',
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
-    tierLabels: ['Hear & Find', 'Read Characters', 'Sounds & Tones', 'Build Words'],
+    tierLabels: ['Hear & Find', 'Read Characters', 'Sounds & Tones', 'Make Words'],
     skills: [
       'understanding spoken Mandarin words',
       'reading single characters',

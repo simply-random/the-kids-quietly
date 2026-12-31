@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { t, tx } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -105,7 +106,7 @@ export function PatternsApp() {
       const earned = awardSticker(active.id);
       setSticker(earned);
       incrementSessionRound(active.id);
-      setSessionTick((t) => t + 1);
+      setSessionTick((n) => n + 1);
       const res = recordRoundCompletion(active.id, active.stage, 'patterns', misses, {
         tier: round.tier,
         key: round.key,
@@ -146,7 +147,7 @@ export function PatternsApp() {
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >
-      <div className="train-track" aria-label="Pattern sequence">
+      <div className="train-track" aria-label={t('Pattern sequence')}>
         <span style={{ display: 'inline-flex', alignItems: 'center' }} aria-hidden="true">
           <KidIcon name="train" size={38} />
         </span>
@@ -164,7 +165,7 @@ export function PatternsApp() {
         </div>
       </div>
 
-      <div className="train-choices" role="group" aria-label="Choices">
+      <div className="train-choices" role="group" aria-label={t('Choices')}>
         {round.choices.map((choice) => {
           const isHinted = showHint && choice.id === round.answer.id;
           const isWobbling = wobbleId === choice.id;
@@ -174,7 +175,7 @@ export function PatternsApp() {
               type="button"
               className={`pattern-choice-btn${isWobbling ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
               onClick={() => handleChoice(choice)}
-              aria-label={choice.label ? `Number ${choice.label}` : choice.shape}
+              aria-label={choice.label ? t('Number {n}', { n: choice.label }) : tx(choice.shape)}
             >
               <TokenGlyph token={choice} size={56} />
             </button>

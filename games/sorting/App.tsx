@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { t, tx } from '../../shared/i18n';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
@@ -39,7 +40,8 @@ function OptionSvg({ option, size }: { option: Option; size: number }) {
   return option.card ? <CardSvg card={option.card} size={size} /> : <WordPictureSvg picture={option.picture} size={size} />;
 }
 
-const optionName = (o: Option) => o.id.replace(/-/g, ' ');
+/** "cat", or "big striped circle". */
+const optionName = (o: Option) => (o.card ? o.id.split('-').map(tx).join(t(' ')) : tx(o.id));
 const spokenFor = (round: SortingRound) => [...(round.clues ?? []), round.prompt].join(' ');
 
 /** Something due to come back if there is any, otherwise a fresh round. */
@@ -103,7 +105,7 @@ export function SortingApp() {
     kidSfx.celebrate();
     setSticker(awardSticker(active.id));
     incrementSessionRound(active.id);
-    setSessionTick((t) => t + 1);
+    setSessionTick((n) => n + 1);
     const res = recordRoundCompletion(active.id, active.stage, 'sorting', misses, {
       tier: round.tier,
       key: round.key,
@@ -137,7 +139,7 @@ export function SortingApp() {
       {stageCfg.showTextLabels && <p className="kid-prompt">{round.prompt}</p>}
 
       {round.group && (
-        <div className="sorting-card sorting-group" aria-label="Group">
+        <div className="sorting-card sorting-group" aria-label={t('Group')}>
           {round.group.map((o) => (
             <OptionSvg key={o.id} option={o} size={72} />
           ))}
@@ -149,7 +151,7 @@ export function SortingApp() {
         <div
           className="sorting-card sorting-grid"
           style={{ gridTemplateColumns: `repeat(${round.columns}, auto)` }}
-          aria-label="Table with a gap"
+          aria-label={t('Table with a gap')}
         >
           {round.grid.map((card, i) =>
             card ? (
@@ -171,7 +173,7 @@ export function SortingApp() {
         </ul>
       )}
 
-      <div className={`sorting-choices sorting-choices--${round.mode}`} role="group" aria-label="Choices">
+      <div className={`sorting-choices sorting-choices--${round.mode}`} role="group" aria-label={t('Choices')}>
         {round.choices.map((choice) => {
           const right = choice.id === round.answer;
           return (

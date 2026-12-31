@@ -1,4 +1,5 @@
 import { getProgress, lastPlayedLabel, skillSummary, STATUS_LABELS } from '../shared/progress';
+import { joinList, t, tx } from '../shared/i18n';
 import { reviewLabels } from '../shared/review';
 
 export function ProgressSection({ profileId, name }: { profileId: string; name: string }) {
@@ -6,14 +7,13 @@ export function ProgressSection({ profileId, name }: { profileId: string; name: 
   const total = progress.reduce((sum, p) => sum + p.record.roundsCompleted, 0);
   return (
     <div className="parent-section">
-      <span className="parent-label">How {name} is doing</span>
+      <span className="parent-label">{t('How {name} is doing', { name })}</span>
       {progress.length === 0 ? (
-        <p className="parent-note">Finish a round in any game and it will show up here.</p>
+        <p className="parent-note">{t('Finish a round in any game and it will show up here.')}</p>
       ) : (
         <>
           <p className="parent-note">
-            {total} {total === 1 ? 'round' : 'rounds'} finished across {progress.length}{' '}
-            {progress.length === 1 ? 'game' : 'games'}
+            {t('Rounds finished: {n}. Games played: {games}.', { n: total, games: progress.length })}
           </p>
           {progress.map(({ game, record, status }) => {
             const played = lastPlayedLabel(record.lastPlayed);
@@ -22,28 +22,27 @@ export function ProgressSection({ profileId, name }: { profileId: string; name: 
             return (
               <div key={game.id} className="parent-game-row progress-row">
                 <div>
-                  <strong>{game.name}</strong>
+                  <strong>{tx(game.name)}</strong>
                   <small>
-                    {record.roundsCompleted}{' '}
-                    {record.roundsCompleted === 1 ? 'round' : 'rounds'}
+                    {record.roundsCompleted === 1 ? t('1 round') : t('{n} rounds', { n: record.roundsCompleted })}
                     {played && ` · ${played}`}
                   </small>
                 </div>
-                <span className={`progress-status progress-status--${status}`}>{STATUS_LABELS[status]}</span>
+                <span className={`progress-status progress-status--${status}`}>{t(STATUS_LABELS[status])}</span>
                 {now && (
                   <small className="progress-learning">
-                    <strong>Working on:</strong> {now}
+                    <strong>{t('Working on:')}</strong> {tx(now)}
                   </small>
                 )}
                 {done.length > 0 && (
                   <small className="progress-learning">
-                    <strong>Doing well with:</strong> {done.slice(0, 3).join('; ')}
+                    <strong>{t('Doing well with:')}</strong> {done.slice(0, 3).map(tx).join(t('; '))}
                   </small>
                 )}
                 {learning.length > 0 && (
                   <small className="progress-learning">
-                    <strong>Coming back for practice:</strong> {learning.slice(0, 5).join(', ')}
-                    {learning.length > 5 && ` and ${learning.length - 5} more`}
+                    <strong>{t('Coming back for practice:')}</strong> {joinList(learning.slice(0, 5))}
+                    {learning.length > 5 && t(' and {n} more', { n: learning.length - 5 })}
                   </small>
                 )}
               </div>

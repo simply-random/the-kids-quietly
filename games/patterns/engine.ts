@@ -1,3 +1,5 @@
+import { t } from '../../shared/i18n';
+
 export type PatternShape = 'circle' | 'square' | 'triangle' | 'star' | 'diamond';
 
 export interface PatternToken {
@@ -76,7 +78,7 @@ function makePatternRound(tier: number, rng: () => number): PatternRound {
       sequence,
       answer,
       choices,
-      spokenPrompt: 'Which train car comes next?',
+      spokenPrompt: t('Which train car comes next?'),
     };
   }
 
@@ -93,7 +95,7 @@ function makePatternRound(tier: number, rng: () => number): PatternRound {
       sequence,
       answer,
       choices,
-      spokenPrompt: 'Find the next piece in the pattern!',
+      spokenPrompt: t('Find the next piece in the pattern!'),
       key: isABC ? 'ABC' : 'AABB',
     };
   }
@@ -115,7 +117,7 @@ function makePatternRound(tier: number, rng: () => number): PatternRound {
       sequence: nums.map((n) => makeNumberToken(n, color)),
       answer,
       choices: shuffle([answer, ...uniqueDistractors], rng),
-      spokenPrompt: 'What number comes next?',
+      spokenPrompt: t('What number comes next?'),
       key: `+${step}`,
     };
   }
@@ -146,7 +148,7 @@ function makePatternRound(tier: number, rng: () => number): PatternRound {
     sequence: nums.map((n) => makeNumberToken(n, color)),
     answer,
     choices: shuffle([answer, d1, d2], rng),
-    spokenPrompt: 'What number completes the sequence?',
+    spokenPrompt: t('What number completes the sequence?'),
     key,
   };
 }

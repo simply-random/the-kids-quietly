@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { t, tx } from '../../shared/i18n';
 import { KidIcon, StickerSvg } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -7,7 +8,7 @@ import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { createMemoryDeck, isAllMatched, isForgottenPair, memoryMisses, type MemoryDeck } from './engine';
 
-const PROMPT = 'Find the matching pairs!';
+const prompt = () => t('Find the matching pairs!');
 
 export function MemoryApp() {
   const { active } = useProfiles();
@@ -38,13 +39,13 @@ export function MemoryApp() {
       setMisses(0);
       setHintUid(null);
       setSticker(null);
-      speakCalm(PROMPT, active.speechEnabled);
+      speakCalm(prompt(), active.speechEnabled);
     },
     [active.speechEnabled],
   );
 
   useEffect(() => {
-    speakCalm(PROMPT, active.speechEnabled);
+    speakCalm(prompt(), active.speechEnabled);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -77,7 +78,7 @@ export function MemoryApp() {
           const earned = awardSticker(active.id);
           setSticker(earned);
           incrementSessionRound(active.id);
-          setSessionTick((t) => t + 1);
+          setSessionTick((n) => n + 1);
           const res = recordRoundCompletion(active.id, active.stage, 'memory', memoryMisses(misses, nextCards.length / 2));
           setTier(res.next.tier);
           nextTimer.current = window.setTimeout(() => startFresh(res.next.tier), 1300);
@@ -116,7 +117,7 @@ export function MemoryApp() {
       }}
       onRestart={() => startFresh(tier)}
       onHint={triggerHint}
-      spokenPrompt={PROMPT}
+      spokenPrompt={prompt()}
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >
@@ -133,7 +134,7 @@ export function MemoryApp() {
               type="button"
               className={`memory-card${isOpen ? ' is-open' : ''}${card.matched ? ' is-matched' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
               onClick={() => handleCardTap(card.uid)}
-              aria-label={isOpen ? card.label : 'Hidden card'}
+              aria-label={isOpen ? tx(card.label) : t('Hidden card')}
             >
               {isOpen ? (
                 <StickerSvg id={card.pairId} size={56} />

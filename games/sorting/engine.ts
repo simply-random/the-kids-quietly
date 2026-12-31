@@ -1,3 +1,4 @@
+import { t, tx, type TextKey } from '../../shared/i18n';
 import type { WordPicture } from '../../shared/WordPictures';
 
 export interface Card {
@@ -67,33 +68,33 @@ export const cardId = (c: Card) => `${c.big ? 'big' : 'small'}-${c.fill}-${c.sha
 const cardOption = (card: Card): Option => ({ id: cardId(card), card });
 
 interface Clue {
-  text: string;
+  text: TextKey;
   type: 'is' | 'not' | 'or';
   fits: (c: Card) => boolean;
 }
 
-const FILL_CLUE = { solid: 'It is filled in.', striped: 'It has stripes.', open: 'It is empty inside.' };
+const FILL_CLUE = { solid: 'It is filled in.', striped: 'It has stripes.', open: 'It is empty inside.' } as const;
 const NOT_FILL_CLUE = {
   solid: 'It is not filled in.',
   striped: 'It does not have stripes.',
   open: 'It is not empty inside.',
-};
+} as const;
 
 /** Every clue that is true of this card. */
 function trueClues(card: Card): Clue[] {
   const otherShapes = SHAPES.filter((s) => s !== card.shape);
   return [
-    { type: 'is', text: `It is a ${card.shape}.`, fits: (c) => c.shape === card.shape },
+    { type: 'is', text: `It is a ${card.shape}.` as const, fits: (c) => c.shape === card.shape },
     { type: 'is', text: FILL_CLUE[card.fill], fits: (c) => c.fill === card.fill },
     { type: 'is', text: card.big ? 'It is big.' : 'It is small.', fits: (c) => c.big === card.big },
-    ...otherShapes.map((s): Clue => ({ type: 'not', text: `It is not a ${s}.`, fits: (c) => c.shape !== s })),
+    ...otherShapes.map((s): Clue => ({ type: 'not', text: `It is not a ${s}.` as const, fits: (c) => c.shape !== s })),
     ...FILLS.filter((f) => f !== card.fill).map(
       (f): Clue => ({ type: 'not', text: NOT_FILL_CLUE[f], fits: (c) => c.fill !== f }),
     ),
     ...otherShapes.map(
       (s): Clue => ({
         type: 'or',
-        text: `It is a ${SHAPES.filter((x) => x === s || x === card.shape).join(' or a ')}.`,
+        text: `It is a ${SHAPES.filter((x) => x === s || x === card.shape).join(' or a ')}.` as TextKey,
         fits: (c) => c.shape === s || c.shape === card.shape,
       }),
     ),
@@ -110,7 +111,7 @@ function groupRound(tier: number, rng: Rng, want?: string): SortingRound {
       tier: 1,
       mode: 'belong',
       key: kind,
-      prompt: 'Which one goes with these?',
+      prompt: t('Which one goes with these?'),
       group: members.slice(0, 2),
       choices: shuffle([members[2], any(KINDS[others[0]], rng), any(KINDS[others[1]], rng)], rng),
       answer: members[2].id,
@@ -121,7 +122,7 @@ function groupRound(tier: number, rng: Rng, want?: string): SortingRound {
     tier: 2,
     mode: 'odd',
     key: kind,
-    prompt: 'Which one does not belong?',
+    prompt: t('Which one does not belong?'),
     choices: shuffle([...members.slice(0, 3), odd], rng),
     answer: odd.id,
   };
@@ -140,7 +141,7 @@ function gridRound(tier: number, rng: Rng): SortingRound {
     tier,
     mode: 'grid',
     key: 'grid',
-    prompt: 'What goes in the gap?',
+    prompt: t('What goes in the gap?'),
     grid: cells.map((c, i) => (i === gap ? null : c)),
     columns: size,
     choices: shuffle([missing, ...wrong], rng).map(cardOption),
@@ -173,15 +174,15 @@ function cluesRound(rng: Rng, want?: string): SortingRound {
       tier: 5,
       mode: 'clues',
       key,
-      prompt: 'Which one am I?',
-      clues: chosen.map((c) => c.text),
+      prompt: t('Which one am I?'),
+      clues: chosen.map((c) => t(c.text)),
       choices: shuffle(cards, rng).map(cardOption),
       answer: cardId(target),
     };
   }
 }
 
-const ORDER_QUESTIONS = { oldest: 'Who is the oldest?', youngest: 'Who is the youngest?', second: 'Who is the second oldest?' };
+const ORDER_QUESTIONS = { oldest: 'Who is the oldest?', youngest: 'Who is the youngest?', second: 'Who is the second oldest?' } as const;
 
 function orderRound(rng: Rng, want?: string): SortingRound {
   const keys = Object.keys(ORDER_QUESTIONS) as (keyof typeof ORDER_QUESTIONS)[];
@@ -189,14 +190,14 @@ function orderRound(rng: Rng, want?: string): SortingRound {
   const line = shuffle(KINDS.animals, rng).slice(0, 4);
   const clues = [0, 1, 2].map((i) =>
     rng() < 0.5
-      ? `The ${line[i].id} is older than the ${line[i + 1].id}.`
-      : `The ${line[i + 1].id} is younger than the ${line[i].id}.`,
+      ? t('The {a} is older than the {b}.', { a: tx(line[i].id), b: tx(line[i + 1].id) })
+      : t('The {a} is younger than the {b}.', { a: tx(line[i + 1].id), b: tx(line[i].id) }),
   );
   return {
     tier: 6,
     mode: 'order',
     key,
-    prompt: ORDER_QUESTIONS[key],
+    prompt: t(ORDER_QUESTIONS[key]),
     clues: shuffle(clues, rng),
     choices: shuffle(line, rng),
     answer: line[key === 'oldest' ? 0 : key === 'second' ? 1 : 3].id,

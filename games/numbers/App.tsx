@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { t } from '../../shared/i18n';
 import { AvatarSvg, KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -107,7 +108,7 @@ export function NumbersApp() {
     const earned = awardSticker(active.id);
     setSticker(earned);
     incrementSessionRound(active.id);
-    setSessionTick((t) => t + 1);
+    setSessionTick((n) => n + 1);
     const res = recordRoundCompletion(active.id, active.stage, 'numbers', finalMisses, {
       tier: round.tier,
       key: round.key,
@@ -227,9 +228,9 @@ export function NumbersApp() {
           </div>
         </div>
 
-        <div className="numbers-bowl" aria-label={`${count} treats in the bowl`}>
+        <div className="numbers-bowl" aria-label={t('{n} treats in the bowl', { n: count })}>
           {count === 0 ? (
-            <span style={{ color: 'var(--ink-muted)', fontWeight: 700 }}>Tap + below</span>
+            <span style={{ color: 'var(--ink-muted)', fontWeight: 700 }}>{t('Tap + below')}</span>
           ) : (
             Array.from({ length: count }, (_, i) => (
               <span key={i} className="numbers-berry" aria-hidden="true">
@@ -245,7 +246,7 @@ export function NumbersApp() {
               type="button"
               className={`numbers-minus-btn${hintTarget === 'over' ? ' is-hint-pulse' : ''}`}
               onClick={removeOne}
-              aria-label="Remove one treat"
+              aria-label={t('Remove one treat')}
             >
               −
             </button>
@@ -254,7 +255,7 @@ export function NumbersApp() {
             type="button"
             className={`numbers-tap-btn${hintTarget === 'under' ? ' is-hint-pulse' : ''}`}
             onClick={addOne}
-            aria-label="Add one treat"
+            aria-label={t('Add one treat')}
           >
             <span>+</span>
             <TreatSvg kind={round.treatKind} size={30} />
@@ -264,7 +265,7 @@ export function NumbersApp() {
             className={`numbers-done-btn${hintTarget === 'match' ? ' is-hint-pulse' : ''}`}
             onClick={submitCount}
             disabled={count === round.starting}
-            aria-label="Done"
+            aria-label={t('Done')}
           >
             <KidIcon name="check" size={34} />
           </button>

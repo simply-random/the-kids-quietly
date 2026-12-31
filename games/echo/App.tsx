@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, PENTATONIC_NOTES, playMarimba, speakCalm } from '../../shared/audio';
+import { t } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -31,7 +32,7 @@ export function EchoApp() {
   useEffect(() => clearTimers, []);
 
   useEffect(() => {
-    speakCalm('Tap Listen, then play it back!', active.speechEnabled);
+    speakCalm(t('Tap Listen, then play it back!'), active.speechEnabled);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -94,7 +95,7 @@ export function EchoApp() {
       const tCheer = window.setTimeout(() => {
         kidSfx.celebrate();
         setSticker(earned);
-        setSessionTick((t) => t + 1);
+        setSessionTick((n) => n + 1);
       }, 220);
       const tNext = window.setTimeout(() => startFresh(res.next.tier), 1520);
       timeoutsRef.current.push(tCheer, tNext);
@@ -135,7 +136,7 @@ export function EchoApp() {
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >
-      <div className="echo-mode-row" role="group" aria-label="Play mode">
+      <div className="echo-mode-row" role="group" aria-label={t('Play mode')}>
         <button
           type="button"
           className={`echo-mode-btn${mode === 'echo' ? ' is-active' : ''}`}
@@ -147,7 +148,7 @@ export function EchoApp() {
           }}
         >
           <KidIcon name="music" size={18} />
-          <span>Echo</span>
+          <span>{t('Echo')}</span>
         </button>
         <button
           type="button"
@@ -161,7 +162,7 @@ export function EchoApp() {
           }}
         >
           <KidIcon name="piano" size={18} />
-          <span>Free Play</span>
+          <span>{t('Free Play')}</span>
         </button>
         {mode === 'echo' && (
           <button
@@ -171,20 +172,20 @@ export function EchoApp() {
             disabled={playingDemo || solved}
           >
             <KidIcon name="play" size={16} />
-            <span>Listen</span>
+            <span>{t('Listen')}</span>
           </button>
         )}
       </div>
 
       {mode === 'echo' && (
-        <div className="echo-progress" aria-label={`${progress} of ${round.sequence.length} notes`}>
+        <div className="echo-progress" aria-label={t('{n} of {total} notes', { n: progress, total: round.sequence.length })}>
           {round.sequence.map((_, i) => (
             <span key={i} className={`echo-dot${i < progress ? ' is-done' : ''}`} />
           ))}
         </div>
       )}
 
-      <div className="xylo-stage" role="group" aria-label="Xylophone">
+      <div className="xylo-stage" role="group" aria-label={t('Xylophone')}>
         {bars.map((note, idx) => {
           const height = 220 - idx * 18;
           const isLit = litBar === idx;

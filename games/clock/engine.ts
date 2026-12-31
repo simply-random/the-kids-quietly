@@ -1,3 +1,5 @@
+import { t as text } from '../../shared/i18n';
+
 export interface ClockTime {
   /** 1 to 12 */
   hour: number;
@@ -34,11 +36,11 @@ export function handAngles(t: ClockTime): { hour: number; minute: number } {
 }
 
 export function sayTime(t: ClockTime): string {
-  if (t.minute === 0) return `${t.hour} o'clock`;
-  if (t.minute === 15) return `quarter past ${t.hour}`;
-  if (t.minute === 30) return `half past ${t.hour}`;
-  if (t.minute === 45) return `quarter to ${addMinutes(t, 60).hour}`;
-  return t.minute < 10 ? `${t.hour} oh ${t.minute}` : `${t.hour} ${t.minute}`;
+  if (t.minute === 0) return text("{h} o'clock", { h: t.hour });
+  if (t.minute === 15) return text('quarter past {h}', { h: t.hour });
+  if (t.minute === 30) return text('half past {h}', { h: t.hour });
+  if (t.minute === 45) return text('quarter to {h}', { h: addMinutes(t, 60).hour });
+  return text(t.minute < 10 ? '{h} oh {m}' : '{h} {m}', { h: t.hour, m: t.minute });
 }
 
 /** What a child reads when they mix up the two hands. */
@@ -105,7 +107,7 @@ function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => n
       minutesLater: 0,
       answer: shown,
       choices: withChoices(shown, wrong, 3, rng),
-      prompt: clamped === 1 ? 'Find the clock that looks the same!' : 'What time is it?',
+      prompt: clamped === 1 ? text('Find the clock that looks the same!') : text('What time is it?'),
       key: timeKey(shown),
     };
   }
@@ -122,7 +124,7 @@ function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => n
       minutesLater: 0,
       answer: shown,
       choices: withChoices(shown, wrong, 4, rng),
-      prompt: 'What time is it?',
+      prompt: text('What time is it?'),
       key: `:${shown.minute}`,
     };
   }
@@ -141,7 +143,7 @@ function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => n
     minutesLater,
     answer,
     choices: withChoices(answer, wrong, 4, rng, shown),
-    prompt: `What time will it be in ${minutesLater} minutes?`,
+    prompt: text('What time will it be in {n} minutes?', { n: minutesLater }),
     key: answer.hour === shown.hour ? 'within' : 'cross',
   };
 }

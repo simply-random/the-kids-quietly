@@ -14,6 +14,11 @@
   --font-sans: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Quicksand', system-ui, -apple-system, sans-serif;
 }
 
+/* The usual list has a Japanese font, which draws some characters differently from Chinese. */
+:root:lang(zh-CN) {
+  --font-sans: ui-rounded, 'SF Pro Rounded', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+}
+
 :root[data-theme='bedtime'] {
   color-scheme: dark;
   --bg: #1b1d24;

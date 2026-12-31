@@ -1,3 +1,5 @@
+import { t } from '../../shared/i18n';
+
 export type ShapeKind =
   | 'house'
   | 'tree'
@@ -120,7 +122,7 @@ export function generateShapesRound(tier: number, rng: () => number = Math.rando
       puzzles: Array.from({ length: MIRROR_PUZZLES_PER_ROUND }, (_, i) =>
         makeMirrorPuzzle(blocks[i], blocks[i + 1], colors[i], rng),
       ),
-      spokenPrompt: 'Find the same shape, turned but not flipped!',
+      spokenPrompt: t('Find the same shape, turned but not flipped!'),
     };
   }
 
@@ -143,8 +145,8 @@ export function generateShapesRound(tier: number, rng: () => number = Math.rando
     pieces: shuffle(shadows, rng),
     puzzles: [],
     spokenPrompt: turning
-      ? 'Turn each shape to fit its shadow!'
-      : 'Match each shape to its shadow!',
+      ? t('Turn each shape to fit its shadow!')
+      : t('Match each shape to its shadow!'),
   };
 }
 

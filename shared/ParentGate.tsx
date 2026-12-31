@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from './i18n';
 import { KidIcon } from './Icons';
 
 interface ParentGateProps {
@@ -82,15 +83,15 @@ export function ParentGate({ open, onUnlock, onClose }: ParentGateProps) {
       <div className="tkq-dialog-head">
         <h2>
           <KidIcon name="lock" size={20} />
-          Grown-Ups Only
+          {t('Grown-Ups Only')}
         </h2>
-        <button type="button" className="tkq-btn" onClick={onClose} aria-label="Close">
+        <button type="button" className="tkq-btn" onClick={onClose} aria-label={t('Close')}>
           <KidIcon name="close" size={18} />
         </button>
       </div>
       <div className="tkq-dialog-body">
         <p style={{ margin: 0, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
-          Tap the answer to <strong>{math.a} + {math.b}</strong> (great for Kindle &amp; stylus):
+          {t('Tap the answer to {sum}:', { sum: `${math.a} + ${math.b}` })}
         </p>
         <div className="gate-math-row">
           {math.options.map((opt) => (
@@ -111,7 +112,7 @@ export function ParentGate({ open, onUnlock, onClose }: ParentGateProps) {
           ))}
         </div>
 
-        <div className="gate-divider">or</div>
+        <div className="gate-divider">{t('or')}</div>
 
         <button
           type="button"
@@ -124,7 +125,7 @@ export function ParentGate({ open, onUnlock, onClose }: ParentGateProps) {
         >
           <span className="gate-hold-fill" style={{ width: `${progress}%` }} />
           <span className="gate-hold-label">
-            {progress > 0 ? 'Keep holding…' : 'Hold to Unlock'}
+            {progress > 0 ? t('Keep holding…') : t('Hold to Unlock')}
           </span>
         </button>
       </div>

@@ -1,6 +1,7 @@
 import type { ItemId, WordPicture } from '../../shared/WordPictures';
 import type { StickerId } from '../../shared/Icons';
 import type { AvatarId } from '../../shared/profiles';
+import { t } from '../../shared/i18n';
 import { makeSentence, RHYMES, SOUND_OUT_WORDS, WORD_PARTS, type Scene } from './reading';
 
 export interface LettersRound {
@@ -176,7 +177,7 @@ export function generateLettersRound(
       key: answer,
       tiles: shuffle([answer, ...others], rng),
       spokenPrompt: `Find the letter ${answer}!`,
-      textPrompt: 'Find the same letter',
+      textPrompt: t('Find the same letter'),
     };
   }
 
@@ -195,7 +196,7 @@ export function generateLettersRound(
       shown: capital,
       tiles: shuffle([answer, ...others], rng),
       spokenPrompt: `This is big ${capital}. Find the small ${capital}!`,
-      textPrompt: 'Find the small letter',
+      textPrompt: t('Find the small letter'),
     };
   }
 
@@ -216,7 +217,7 @@ export function generateLettersRound(
       tiles: shuffle([answer, ...others], rng),
       spokenPrompt: `Which picture rhymes with ${word}?`,
       spokenAnswer: `${word}, ${answer}`,
-      textPrompt: 'Which one rhymes?',
+      textPrompt: t('Which one rhymes?'),
     };
   }
 
@@ -232,7 +233,7 @@ export function generateLettersRound(
       // Never says the word: reading it is the point.
       spokenPrompt: 'Sound out the word. Which picture is it?',
       spokenAnswer: answer,
-      textPrompt: 'Read the word',
+      textPrompt: t('Read the word'),
     };
   }
 
@@ -250,7 +251,7 @@ export function generateLettersRound(
       scenes,
       spokenPrompt: 'Read the sentence. Which picture matches?',
       spokenAnswer: made.sentence,
-      textPrompt: 'Read, then find the picture',
+      textPrompt: t('Read, then find the picture'),
     };
   }
 
@@ -265,7 +266,7 @@ export function generateLettersRound(
       tiles: shuffle([entry.answer, ...entry.wrong], rng),
       spokenPrompt: `Which word means: ${entry.clue}?`,
       spokenAnswer: entry.answer,
-      textPrompt: 'Which word means this?',
+      textPrompt: t('Which word means this?'),
     };
   }
 
@@ -287,7 +288,7 @@ export function generateLettersRound(
       picture: entry.picture,
       tiles: shuffle([first, ...others], rng),
       spokenPrompt: `What letter does ${entry.word} start with?`,
-      textPrompt: 'Which letter comes first?',
+      textPrompt: t('Which letter comes first?'),
     };
   }
 
@@ -304,7 +305,7 @@ export function generateLettersRound(
       picture: entry.picture,
       tiles: shuffle([...entry.word, ...extraLetters(entry.word, 2, rng)], rng),
       spokenPrompt: `Build the word ${entry.word}!`,
-      textPrompt: 'Build the word',
+      textPrompt: t('Build the word'),
     };
   }
 
@@ -317,7 +318,7 @@ export function generateLettersRound(
     clue: entry.clue,
     tiles: shuffle([...entry.word, ...extraLetters(entry.word, 3, rng)], rng),
     spokenPrompt: `Spell ${entry.word}. ${entry.clue}.`,
-    textPrompt: 'Spell the word',
+    textPrompt: t('Spell the word'),
   };
 }
 

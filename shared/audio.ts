@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { langTag } from './i18n';
 
 export const SOUND_KEY = 'the-kids-quietly-sound';
 
@@ -135,8 +136,8 @@ export const kidSfx = {
   },
 };
 
-/** The app's own language, unless a game asks for another. */
-const ENGLISH = 'en-US';
+/** For games that teach a language, whatever language the app is in. */
+export const ENGLISH = 'en-US';
 export const MANDARIN = 'zh-CN';
 
 type Voice = Pick<SpeechSynthesisVoice, 'lang' | 'localService'>;
@@ -186,7 +187,7 @@ function dropFirstTap(): void {
  * Browsers may block speech until the page is touched, so a prompt that could not
  * start when a game opened is spoken on the first tap instead.
  */
-export function speakCalm(text: string, enabled: boolean, lang: string = ENGLISH): void {
+export function speakCalm(text: string, enabled: boolean, lang: string = langTag()): void {
   if (!enabled || quiet || getSoundMode() === 'off') return;
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {

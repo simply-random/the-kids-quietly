@@ -1,4 +1,5 @@
 import { SOUND_KEY, type SoundMode } from './audio';
+import { getLang, LANGUAGES, type Lang } from './i18n';
 import { loadStore, MASTERY_KEY, migrateFromV1, RECENT_ROUNDS_KEPT, type MasteryRecord, type MasteryStore } from './mastery';
 import { AVATARS, loadProfileStore, MAX_STICKERS, PROFILES_KEY, type ChildProfile, type ProfileStore } from './profiles';
 import { MAX_REVIEW_ITEMS, REVIEW_GAPS, REVIEW_KEY_PATTERN } from './review';
@@ -17,6 +18,7 @@ export interface Backup {
   mastery: MasteryStore;
   theme?: ThemeMode;
   sound?: SoundMode;
+  language?: Lang;
 }
 
 export function createBackup(): Backup {
@@ -28,6 +30,7 @@ export function createBackup(): Backup {
     mastery: loadStore(),
     theme: THEMES.find((t) => t === localStorage.getItem(THEME_KEY)),
     sound: SOUNDS.find((s) => s === localStorage.getItem(SOUND_KEY)),
+    language: getLang(),
   };
 }
 
@@ -76,6 +79,7 @@ function readProfile(raw: unknown): ChildProfile | null {
     stage: known.id,
     speechEnabled: raw.speechEnabled !== false,
     sessionRoundLimit: wholeNumber(raw.sessionRoundLimit, 100),
+    ...(raw.limitChosen === true && { limitChosen: true }),
     hiddenGames: GAME_CATALOG.map((g) => g.id).filter((g) => Array.isArray(raw.hiddenGames) && raw.hiddenGames.includes(g)),
     stickers: Array.isArray(raw.stickers)
       ? raw.stickers.filter((s): s is string => typeof s === 'string').slice(-MAX_STICKERS)
@@ -158,6 +162,7 @@ export function parseBackup(text: string): Backup | null {
     mastery: raw.version === 1 ? migrateFromV1(mastery) : mastery,
     theme: THEMES.find((t) => t === raw.theme),
     sound: SOUNDS.find((s) => s === raw.sound),
+    language: LANGUAGES.find((l) => l.id === raw.language)?.id,
   };
 }
 

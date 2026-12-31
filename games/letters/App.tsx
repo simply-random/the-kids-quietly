@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { kidSfx, speakCalm } from '../../shared/audio';
+import { ENGLISH, kidSfx, speakCalm } from '../../shared/audio';
+import { t } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -62,24 +63,24 @@ export function LettersApp() {
       setWobbleTile(null);
       setShowHint(false);
       setSticker(null);
-      speakCalm(next.spokenPrompt, active.speechEnabled);
+      speakCalm(next.spokenPrompt, active.speechEnabled, ENGLISH);
     },
     [active.id, active.speechEnabled],
   );
 
   useEffect(() => {
-    speakCalm(round.spokenPrompt, active.speechEnabled);
+    speakCalm(round.spokenPrompt, active.speechEnabled, ENGLISH);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const completeRound = () => {
     kidSfx.celebrate();
     if (round.mode !== 'match' && round.mode !== 'case') {
-      speakCalm(round.spokenAnswer ?? round.answer, active.speechEnabled);
+      speakCalm(round.spokenAnswer ?? round.answer, active.speechEnabled, ENGLISH);
     }
     setSticker(awardSticker(active.id));
     incrementSessionRound(active.id);
-    setSessionTick((t) => t + 1);
+    setSessionTick((n) => n + 1);
     const res = recordRoundCompletion(active.id, active.stage, 'letters', misses, {
       tier: round.tier,
       key: round.key,
@@ -151,7 +152,7 @@ export function LettersApp() {
           <div
             className="letters-word"
             role="img"
-            aria-label={`${placed} of ${lettersNeeded(round)} letters placed`}
+            aria-label={t('{n} of {total} letters placed', { n: placed, total: lettersNeeded(round) })}
           >
             {[...round.answer].map((letter, i) => {
               // First-letter rounds show the rest of the word, so the picture is never ambiguous.
@@ -173,15 +174,15 @@ export function LettersApp() {
           <button
             type="button"
             className="letters-listen"
-            onClick={() => speakCalm(round.spokenPrompt, true)}
-            aria-label="Listen again"
+            onClick={() => speakCalm(round.spokenPrompt, true, ENGLISH)}
+            aria-label={t('Listen again')}
           >
             <KidIcon name="soundOn" size={26} />
           </button>
         ) : null}
       </div>
 
-      <div className={`letters-tiles letters-tiles--${round.mode}`} role="group" aria-label="Choices">
+      <div className={`letters-tiles letters-tiles--${round.mode}`} role="group" aria-label={t('Choices')}>
         {round.tiles.map((letter, i) => {
           const picture = round.mode === 'rhyme' || round.mode === 'read' ? pictureOf(letter) : undefined;
           const scene = round.scenes?.[i];
@@ -192,7 +193,7 @@ export function LettersApp() {
             className={`letters-tile${round.mode === 'build' ? ' letters-tile--small' : ''}${used.includes(i) ? (round.mode === 'build' ? ' is-used' : ' is-right') : ''}${wobbleTile === i ? ' is-wobble' : ''}${hintTile === i ? ' is-hint-pulse' : ''}`}
             onClick={() => handleTile(i)}
             disabled={used.includes(i)}
-            aria-label={picture || scene ? `Picture ${i + 1}` : round.mode === 'parts' ? letter : `Letter ${letter}`}
+            aria-label={picture || scene ? t('Picture {n}', { n: i + 1 }) : round.mode === 'parts' ? letter : t('Letter {letter}', { letter })}
           >
             {scene ? <SceneView scene={scene} /> : picture ? <WordPictureSvg picture={picture} size={64} /> : letter}
           </button>

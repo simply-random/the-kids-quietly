@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { getSoundMode, kidSfx, setSoundMode, type SoundMode } from '../shared/audio';
+import { getSoundMode, kidSfx, setSoundMode, useMandarinVoiceMissing, type SoundMode } from '../shared/audio';
+import { LANGUAGES, setLang, t, tx, useLang } from '../shared/i18n';
 import { AvatarSvg, KidIcon, StickerSvg } from '../shared/Icons';
 import { forgetProfile, getInitialTier, resetTiersForStage, setManualTier } from '../shared/mastery';
 import { ParentGate } from '../shared/ParentGate';
-import { AVATARS, useProfiles, type AvatarId } from '../shared/profiles';
+import { SOUND_LABELS } from '../shared/KidShell';
+import { AVATARS, childName, useProfiles, type AvatarId } from '../shared/profiles';
 import { registerOfflineSW, reloadWhenRestored } from '../shared/pwa';
 import { resetSession } from '../shared/session';
 import {
@@ -109,6 +111,8 @@ function GameArt({ id }: { id: GameId }) {
 
 export function HubApp() {
   const [theme, setTheme] = useTheme();
+  const lang = useLang();
+  const voiceMissing = useMandarinVoiceMissing();
   const { store, active, updateActive, switchProfile, addProfile, deleteProfile } = useProfiles();
   const [soundMode, setSoundState] = useState<SoundMode>(() => getSoundMode());
 
@@ -185,7 +189,7 @@ export function HubApp() {
 
   const renderTile = (game: GameCatalogEntry) => {
     const currentTier = getInitialTier(active.id, active.stage, game.id);
-    const tierLabel = game.tierLabels[currentTier - 1] ?? `Level ${currentTier}`;
+    const tierLabel = tx(game.tierLabels[currentTier - 1]);
     return (
       <a
         key={game.id}
@@ -197,7 +201,7 @@ export function HubApp() {
             '--tile-soft': game.softBg,
           } as CSSProperties
         }
-        aria-label={game.name}
+        aria-label={tx(game.name)}
         onClick={() => kidSfx.tap()}
       >
         <div className="hub-tile-art">
@@ -205,10 +209,10 @@ export function HubApp() {
         </div>
         {stageCfg.showTextLabels && (
           <h2 className="hub-tile-name">
-            {stageCfg.order === 2 ? game.shortName : game.name}
+            {tx(stageCfg.order === 2 ? game.shortName : game.name)}
           </h2>
         )}
-        {stageCfg.order >= 3 && <p className="hub-tile-tagline">{game.tagline}</p>}
+        {stageCfg.order >= 3 && <p className="hub-tile-tagline">{tx(game.tagline)}</p>}
         {stageCfg.order >= 3 && <span className="hub-tile-tier">{tierLabel}</span>}
       </a>
     );
@@ -222,10 +226,10 @@ export function HubApp() {
             <AvatarSvg id={avatarInfo.id} size={32} />
           </span>
           <div className="hub-brand-text">
-            <h1>{stageCfg.showTextLabels ? 'The Kids, Quietly' : active.name}</h1>
+            <h1>{stageCfg.showTextLabels ? 'The Kids, Quietly' : childName(active)}</h1>
             {stageCfg.showTextLabels && (
               <p>
-                {active.name} · {stageCfg.label} ({stageCfg.ageRange})
+                {childName(active)} · {tx(stageCfg.label)} ({stageCfg.ageRange})
               </p>
             )}
           </div>
@@ -239,7 +243,7 @@ export function HubApp() {
               kidSfx.tap();
               setJarOpen(true);
             }}
-            aria-label={`Sticker jar: ${active.stickers.length} stickers`}
+            aria-label={t('Sticker jar: {n} stickers', { n: active.stickers.length })}
           >
             <KidIcon name="jar" size={22} />
             <span>{active.stickers.length}</span>
@@ -249,18 +253,18 @@ export function HubApp() {
             type="button"
             className="hub-parent-btn"
             onClick={openParentCorner}
-            aria-label="Parent Corner"
+            aria-label={t('Parent Corner')}
           >
             <KidIcon name="lock" size={16} />
-            <span>Grown-Ups</span>
+            <span>{t('Grown-Ups')}</span>
           </button>
         </div>
       </header>
 
-      <section aria-label="Games">
+      <section aria-label={t('Games')}>
         <div className="hub-grid">{visibleGames.map(renderTile)}</div>
         {visibleGames.length === 0 && (
-          <p className="hub-empty">All games are hidden. A grown-up can turn them back on.</p>
+          <p className="hub-empty">{t('All games are hidden. A grown-up can turn them back on.')}</p>
         )}
       </section>
 
@@ -281,16 +285,16 @@ export function HubApp() {
         <div className="tkq-dialog-head">
           <h2>
             <KidIcon name="jar" size={20} />
-            {active.name}&rsquo;s Sticker Jar
+            {t('{name}’s Sticker Jar', { name: childName(active) })}
           </h2>
-          <button type="button" className="tkq-btn" onClick={() => setJarOpen(false)} aria-label="Close">
+          <button type="button" className="tkq-btn" onClick={() => setJarOpen(false)} aria-label={t('Close')}>
             <KidIcon name="close" size={18} />
           </button>
         </div>
         <div className="tkq-dialog-body">
           {active.stickers.length === 0 ? (
             <p style={{ margin: 0, color: 'var(--ink-muted)' }}>
-              Finish a round in any game to drop a sticker into the jar.
+              {t('Finish a round in any game to drop a sticker into the jar.')}
             </p>
           ) : (
             <div className="sticker-jar-grid">
@@ -327,15 +331,38 @@ export function HubApp() {
         }}
       >
         <div className="tkq-dialog-head">
-          <h2>Parent Corner</h2>
-          <button type="button" className="tkq-btn" onClick={() => setParentOpen(false)} aria-label="Close">
+          <h2>{t('Parent Corner')}</h2>
+          <button type="button" className="tkq-btn" onClick={() => setParentOpen(false)} aria-label={t('Close')}>
             <KidIcon name="close" size={18} />
           </button>
         </div>
         <div className="tkq-dialog-body">
+          {/* Named in every language, so it can be found from any of them */}
+          <div className="parent-section">
+            <span className="parent-label">Language · 语言</span>
+            <div className="parent-pill-row">
+              {LANGUAGES.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  lang={l.tag}
+                  className={`parent-chip${lang === l.id ? ' is-active' : ''}`}
+                  onClick={() => setLang(l.id)}
+                >
+                  {l.name}
+                </button>
+              ))}
+            </div>
+            {lang === 'zh' && voiceMissing && (
+              <p className="parent-note">
+                {t('This device has no Chinese voice, so the games will not speak. You can add Chinese (Mandarin) under text-to-speech in the device’s settings.')}
+              </p>
+            )}
+          </div>
+
           {/* Child profiles */}
           <div className="parent-section">
-            <span className="parent-label">Child Profile</span>
+            <span className="parent-label">{t('Child Profile')}</span>
             <div className="parent-pill-row">
               {store.profiles.map((p) => (
                 <button
@@ -345,7 +372,7 @@ export function HubApp() {
                   onClick={() => switchProfile(p.id)}
                 >
                   <AvatarSvg id={p.avatar} size={20} />
-                  <span>{p.name}</span>
+                  <span>{childName(p)}</span>
                 </button>
               ))}
             </div>
@@ -356,13 +383,15 @@ export function HubApp() {
                 style={{ alignSelf: 'flex-start', padding: '6px 12px', fontSize: '0.82rem' }}
                 onClick={() => setRemovingId(active.id)}
               >
-                Remove {active.name}
+                {t('Remove {name}', { name: childName(active) })}
               </button>
             )}
             {removingId === active.id && store.profiles.length > 1 && (
               <div className="backup-confirm" role="alert">
                 <p className="parent-note">
-                  Remove {active.name}, with all their stickers and levels? This cannot be undone.
+                  {t('Remove {name}, with all their stickers and levels? This cannot be undone.', {
+                    name: childName(active),
+                  })}
                 </p>
                 <div className="parent-pill-row">
                   <button
@@ -374,10 +403,10 @@ export function HubApp() {
                       setRemovingId(null);
                     }}
                   >
-                    Remove
+                    {t('Remove')}
                   </button>
                   <button type="button" className="tkq-btn" onClick={() => setRemovingId(null)}>
-                    Keep
+                    {t('Keep')}
                   </button>
                 </div>
               </div>
@@ -386,7 +415,7 @@ export function HubApp() {
 
           {/* Growth Stage */}
           <div className="parent-section">
-            <span className="parent-label">Growth Stage for {active.name}</span>
+            <span className="parent-label">{t('Growth Stage for {name}', { name: childName(active) })}</span>
             <div className="parent-pill-row">
               {STAGE_LIST.map((st) => (
                 <button
@@ -395,40 +424,43 @@ export function HubApp() {
                   className={`parent-chip${active.stage === st.id ? ' is-active' : ''}`}
                   onClick={() => changeStage(st.id)}
                 >
-                  {st.label} ({st.ageRange})
+                  {tx(st.label)} ({st.ageRange})
                 </button>
               ))}
             </div>
             <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
-              {STAGES[active.stage].description}
+              {tx(STAGES[active.stage].description)}
             </p>
           </div>
 
-          <ProgressSection profileId={active.id} name={active.name} />
+          <ProgressSection profileId={active.id} name={childName(active)} />
 
           {/* Session limit ("Quietly" timer) */}
           <div className="parent-section">
-            <span className="parent-label">Calm Session Limit</span>
+            <span className="parent-label">{t('Calm Session Limit')}</span>
             <div className="parent-pill-row">
-              {[0, 3, 5, 8].map((lim) => (
+              {[3, 5, 8, 0].map((lim) => (
                 <button
                   key={lim}
                   type="button"
                   className={`parent-chip${active.sessionRoundLimit === lim ? ' is-active' : ''}`}
                   onClick={() => {
-                    updateActive({ sessionRoundLimit: lim });
+                    updateActive({ sessionRoundLimit: lim, limitChosen: true });
                     resetSession(active.id);
                   }}
                 >
-                  {lim === 0 ? 'Unlimited' : `${lim} rounds`}
+                  {lim === 0 ? t('Unlimited') : t('{n} rounds', { n: lim })}
                 </button>
               ))}
             </div>
+            <p className="parent-note">
+              {t('Then the game says “All done for now” and suggests something to do away from the screen. An hour’s break starts a new session.')}
+            </p>
           </div>
 
           {/* Theme, Sound & Speech */}
           <div className="parent-section">
-            <span className="parent-label">Look &amp; Sound</span>
+            <span className="parent-label">{t('Look & Sound')}</span>
             <div className="parent-pill-row">
               {(['paper', 'bedtime', 'eink', 'auto'] as ThemeMode[]).map((m) => (
                 <button
@@ -438,12 +470,12 @@ export function HubApp() {
                   onClick={() => setTheme(m)}
                 >
                   {m === 'paper'
-                    ? 'Paper Light'
+                    ? t('Paper Light')
                     : m === 'bedtime'
-                      ? 'Bedtime Dark'
+                      ? t('Bedtime Dark')
                       : m === 'eink'
-                        ? 'E-Ink / Kindle'
-                        : 'Auto'}
+                        ? t('E-Ink / Kindle')
+                        : t('Auto')}
                 </button>
               ))}
             </div>
@@ -459,7 +491,7 @@ export function HubApp() {
                     if (m !== 'off') kidSfx.tap();
                   }}
                 >
-                  Sound: {m}
+                  {t(SOUND_LABELS[m])}
                 </button>
               ))}
               <button
@@ -467,14 +499,14 @@ export function HubApp() {
                 className={`parent-chip${active.speechEnabled ? ' is-active' : ''}`}
                 onClick={() => updateActive({ speechEnabled: !active.speechEnabled })}
               >
-                Spoken Cues: {active.speechEnabled ? 'On' : 'Off'}
+                {active.speechEnabled ? t('Spoken Cues: On') : t('Spoken Cues: Off')}
               </button>
             </div>
           </div>
 
           {/* Per-Game Controls */}
           <div className="parent-section">
-            <span className="parent-label">Games &amp; Current Level</span>
+            <span className="parent-label">{t('Games & Current Level')}</span>
             {GAME_CATALOG.map((g) => {
               const isHidden = active.hiddenGames.includes(g.id);
               const tier = getInitialTier(active.id, active.stage, g.id);
@@ -486,10 +518,10 @@ export function HubApp() {
                       checked={!isHidden}
                       onChange={() => toggleGameHidden(g.id)}
                     />
-                    {g.name}
+                    {tx(g.name)}
                   </label>
                   <select
-                    aria-label={`${g.name} level`}
+                    aria-label={t('{game} level', { game: tx(g.name) })}
                     value={tier}
                     onChange={(e) => changeLevel(g.id, Number(e.target.value))}
                     style={{
@@ -501,7 +533,7 @@ export function HubApp() {
                   >
                     {g.tierLabels.map((lbl, idx) => (
                       <option key={lbl} value={idx + 1}>
-                        T{idx + 1}: {lbl}
+                        {idx + 1}. {tx(lbl)}
                       </option>
                     ))}
                   </select>
@@ -512,11 +544,11 @@ export function HubApp() {
 
           {/* Add another child */}
           <div className="parent-section">
-            <span className="parent-label">Add Another Child</span>
+            <span className="parent-label">{t('Add Another Child')}</span>
             <input
               type="text"
               className="parent-input"
-              placeholder="Child's name (e.g. Maya)"
+              placeholder={t('Child’s name (e.g. Maya)')}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
             />
@@ -527,7 +559,7 @@ export function HubApp() {
                   type="button"
                   className={`parent-chip${newAvatar === a.id ? ' is-active' : ''}`}
                   onClick={() => setNewAvatar(a.id)}
-                  aria-label={a.label}
+                  aria-label={tx(a.label)}
                 >
                   <AvatarSvg id={a.id} size={24} />
                 </button>
@@ -541,7 +573,7 @@ export function HubApp() {
                   className={`parent-chip${newStage === st.id ? ' is-active' : ''}`}
                   onClick={() => setNewStage(st.id)}
                 >
-                  {st.label}
+                  {tx(st.label)}
                 </button>
               ))}
             </div>
@@ -553,7 +585,7 @@ export function HubApp() {
                 setNewName('');
               }}
             >
-              Add Profile
+              {t('Add Profile')}
             </button>
           </div>
 
@@ -561,6 +593,7 @@ export function HubApp() {
             onRestored={(backup) => {
               if (backup.theme) setTheme(backup.theme);
               if (backup.sound) setSoundState(backup.sound);
+              if (backup.language) setLang(backup.language);
             }}
           />
         </div>

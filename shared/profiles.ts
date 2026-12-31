@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { STICKER_IDS } from './Icons';
+import { t } from './i18n';
 import type { GameId, StageId } from './stages';
 
 export const PROFILES_KEY = 'the-kids-quietly-profiles-v1';
@@ -21,8 +22,10 @@ export interface ChildProfile {
   avatar: AvatarId;
   stage: StageId;
   speechEnabled: boolean;
-  /** Optional parent-set soft limit in rounds per session (0 = unlimited). */
+  /** Rounds before a session ends calmly (0 = unlimited). */
   sessionRoundLimit: number;
+  /** A grown-up picked the limit. Without this, 0 is only the old default, not a choice. */
+  limitChosen?: boolean;
   /** Games explicitly hidden by a parent. */
   hiddenGames: GameId[];
   /** Collected sticker emojis earned from completing rounds. */
@@ -35,6 +38,7 @@ export interface ProfileStore {
 }
 
 export const MAX_STICKERS = 500;
+export const DEFAULT_ROUND_LIMIT = 5;
 
 const DEFAULT_PROFILE: ChildProfile = {
   id: 'child-1',
@@ -42,10 +46,18 @@ const DEFAULT_PROFILE: ChildProfile = {
   avatar: 'fox',
   stage: 'early',
   speechEnabled: true,
-  sessionRoundLimit: 0,
+  sessionRoundLimit: DEFAULT_ROUND_LIMIT,
   hiddenGames: [],
   stickers: [],
 };
+
+const DEFAULT_NAMES = ['Little Explorer', 'New Explorer'] as const;
+
+/** A child who was never named goes by the default name in the app's language. */
+export function childName(profile: ChildProfile): string {
+  const unnamed = DEFAULT_NAMES.find((n) => n === profile.name);
+  return unnamed ? t(unnamed) : profile.name;
+}
 
 export function loadProfileStore(): ProfileStore {
   try {
@@ -58,6 +70,7 @@ export function loadProfileStore(): ProfileStore {
     const profiles = parsed.profiles.map((p) => ({
       ...DEFAULT_PROFILE,
       ...p,
+      sessionRoundLimit: p.limitChosen || p.sessionRoundLimit ? p.sessionRoundLimit : DEFAULT_ROUND_LIMIT,
       hiddenGames: Array.isArray(p.hiddenGames) ? p.hiddenGames : [],
       stickers: Array.isArray(p.stickers) ? p.stickers : [],
     }));

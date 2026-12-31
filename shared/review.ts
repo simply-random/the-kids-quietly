@@ -1,3 +1,4 @@
+import { t, type TextKey } from './i18n';
 import type { GameId } from './stages';
 
 /** Something a child stumbled on, waiting to come back. */
@@ -65,63 +66,74 @@ export function pickReview(
     .sort((a, b) => dueAt(a) - dueAt(b))[0];
 }
 
+/** Kinds of question that have a name rather than being shown as they are. */
+export const KIND_NAMES = {
+  numbers: {
+    most: 'which has the most',
+    fewest: 'which has the fewest',
+    add: 'adding tens and ones',
+    carry: 'adding with carrying',
+    subtract: 'taking away tens and ones',
+    borrow: 'taking away with borrowing',
+    shaded: 'naming a fraction',
+    biggest: 'comparing fractions',
+    equal: 'equal fractions',
+    decimal: 'fractions as decimals',
+    'times-minus': 'multiply, then take away',
+    'times-plus': 'multiply, then add',
+    'share-plus': 'share, then add',
+    'minus-plus': 'take away, then add',
+  },
+  sorting: {
+    animals: 'animals',
+    sky: 'things in the sky',
+    vehicles: 'things that go',
+    plants: 'plants',
+    toys: 'toys',
+    grid: 'two rules at once',
+    not: 'clues with “not”',
+    or: 'clues with “or”',
+    oldest: 'who is oldest',
+    youngest: 'who is youngest',
+    second: 'second in line',
+  },
+  clock: {
+    ':15': 'quarter past',
+    ':30': 'half past',
+    ':45': 'quarter to',
+    cross: 'going past the hour',
+    within: 'minutes in the same hour',
+  },
+} as const satisfies Record<string, Record<string, TextKey>>;
+
+const kindName = (names: Record<string, TextKey>, key: string): string | undefined =>
+  Object.hasOwn(names, key) ? t(names[key]) : undefined;
+
 const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
   letters: (tier, key) => {
-    if (tier === 2) return `${key.toUpperCase()} and ${key}`;
-    if (tier === 3) return `“${key}” sound`;
-    if (tier === 4) return `rhymes with ${key}`;
-    if (tier === 7) return key === 'has' ? 'reading how many' : `reading “${key.replace('-', ' ')}”`;
+    if (tier === 2) return t('{big} and {small}', { big: key.toUpperCase(), small: key });
+    if (tier === 3) return t('“{letter}” sound', { letter: key });
+    if (tier === 4) return t('rhymes with {word}', { word: key });
+    if (tier === 7) {
+      return key === 'has' ? t('reading how many') : t('reading “{word}”', { word: key.replace('-', ' ') });
+    }
     return key;
   },
   chinese: (_tier, key) => key,
   numbers: (tier, key) => {
-    if (tier <= 2) return `counting ${key}`;
+    if (tier <= 2) return t('counting {n}', { n: key });
     if (tier === 4) return `${key} + ${10 - Number(key)}`;
-    const names: Record<string, string> = {
-      most: 'which has the most',
-      fewest: 'which has the fewest',
-      add: 'adding tens and ones',
-      carry: 'adding with carrying',
-      subtract: 'taking away tens and ones',
-      borrow: 'taking away with borrowing',
-      shaded: 'naming a fraction',
-      biggest: 'comparing fractions',
-      equal: 'equal fractions',
-      decimal: 'fractions as decimals',
-      'times-minus': 'multiply, then take away',
-      'times-plus': 'multiply, then add',
-      'share-plus': 'share, then add',
-      'minus-plus': 'take away, then add',
-    };
-    return names[key] ?? key.replace('+', ' + ').replace('-', ' − ').replace('x', ' × ');
+    return kindName(KIND_NAMES.numbers, key) ?? key.replace('+', ' + ').replace('-', ' − ').replace('x', ' × ');
   },
-  sorting: (_tier, key) => {
-    const names: Record<string, string> = {
-      sky: 'things in the sky',
-      vehicles: 'things that go',
-      grid: 'two rules at once',
-      not: 'clues with “not”',
-      or: 'clues with “or”',
-      second: 'second in line',
-    };
-    return names[key] ?? key;
-  },
+  sorting: (_tier, key) => kindName(KIND_NAMES.sorting, key) ?? key,
   patterns: (tier, key) => {
-    if (tier === 2) return `${key} pattern`;
-    if (key === 'growing') return 'growing steps';
-    return key.startsWith('-') ? `counting down by ${key.slice(1)}` : `counting by ${key.slice(1)}s`;
+    if (tier === 2) return t('{kind} pattern', { kind: key });
+    if (key === 'growing') return t('growing steps');
+    const n = key.slice(1);
+    return key.startsWith('-') ? t('counting down by {n}', { n }) : t('counting by {n}s', { n });
   },
-  clock: (tier, key) => {
-    if (tier <= 2) return key.replace(':00', " o'clock");
-    const names: Record<string, string> = {
-      ':15': 'quarter past',
-      ':30': 'half past',
-      ':45': 'quarter to',
-      cross: 'going past the hour',
-      within: 'minutes in the same hour',
-    };
-    return names[key] ?? key;
-  },
+  clock: (tier, key) =>
+    tier <= 2 ? t("{h} o'clock", { h: key.split(':')[0] }) : (kindName(KIND_NAMES.clock, key) ?? key),
 };
 
 /** Plain words for a parent, newest stumble first. */

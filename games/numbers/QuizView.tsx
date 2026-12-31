@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { t } from '../../shared/i18n';
 import type { Quiz } from './quiz';
 
 function Dots({ count, crossed = 0, pale = 0 }: { count: number; crossed?: number; pale?: number }) {
@@ -82,7 +83,7 @@ export function QuizView({ quiz, treat, solved, showHint, wobble, onChoose }: Qu
         )}
         <Picture quiz={quiz} helped={showHint || solved} />
       </div>
-      <div className={`quiz-choices${quiz.groups ? ' quiz-choices--groups' : ''}`} role="group" aria-label="Choices">
+      <div className={`quiz-choices${quiz.groups ? ' quiz-choices--groups' : ''}`} role="group" aria-label={t('Choices')}>
         {quiz.choices.map((choice) => {
           const right = choice === quiz.answer;
           return (
@@ -91,7 +92,7 @@ export function QuizView({ quiz, treat, solved, showHint, wobble, onChoose }: Qu
               type="button"
               className={`quiz-choice${solved && right ? ' is-right' : ''}${wobble === choice ? ' is-wobble' : ''}${showHint && right && !solved ? ' is-hint-pulse' : ''}`}
               onClick={() => onChoose(choice)}
-              aria-label={quiz.groups ? `Group of ${choice}` : choice}
+              aria-label={quiz.groups ? t('Group of {n}', { n: choice }) : choice}
             >
               {quiz.groups ? (
                 Array.from({ length: Number(choice) }, (_, i) => <span key={i}>{treat}</span>)

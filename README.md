@@ -27,7 +27,7 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
 | **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → Big & Small → First Sounds → Rhymes → Read Words → Build Words → Read Sentences → Spell from Clues → Word Parts (9 levels) | `/letters/` | `npm run dev:letters` (`:5296`) |
 | **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → O'Clock → Half & Quarter → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
-| **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Read Characters → Sounds & Tones → Build Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
+| **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Read Characters → Sounds & Tones → Make Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
 | **Sort & Solve** (`games/sorting/`) | Sorting & Logic | What Belongs → Odd One Out → Small Tables → Big Tables → Clues → In Order | `/sorting/` | `npm run dev:sorting` (`:5299`) |
 
 ## Bringing Missed Items Back
@@ -43,6 +43,16 @@ Spoken by the device's own Mandarin voice, so nothing is downloaded. A device wi
 Each level practices one named skill (`skills` in `shared/stages.ts`), and the Parent Corner shows what a child is working on and doing well with. A stage only sets the starting level. Three smooth rounds in a row move up; struggling moves down. In pick-one games only a first-try answer counts as smooth.
 
 Adding a level in the middle renumbers saved progress: bump the storage key and add a map, as `migrateFromV1` does in `shared/mastery.ts`.
+
+## Calm Endings
+
+A session ends after 5 rounds unless a parent picks 3, 8 or unlimited, and suggests something to do off-screen (`shared/endings.ts`). A new session starts after an hour's break.
+
+## Languages
+
+English and Simplified Chinese, chosen under Grown-Ups (a new device follows its own language). Letters & Words always teaches English and Chinese Words always teaches Mandarin; only their instructions change.
+
+Wrap visible text in `t('English text')` from `shared/i18n.ts`; the type check fails until `shared/locales/zh.ts` has it. To add a language, copy `zh.ts`, type it as `Record<TextKey, string>`, and list it in `LANGUAGES` and `TEXTS`.
 
 ## Run & Build Locally
 

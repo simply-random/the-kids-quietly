@@ -1,4 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
+import { joinList, langTag, t } from '../shared/i18n';
+import { childName } from '../shared/profiles';
 import { parseBackup, restoreBackup, saveBackup, type Backup } from '../shared/backup';
 
 export function BackupSection({ onRestored }: { onRestored: (backup: Backup) => void }) {
@@ -12,7 +14,7 @@ export function BackupSection({ onRestored }: { onRestored: (backup: Backup) => 
     if (!file) return;
     const backup = parseBackup(await file.text().catch(() => ''));
     setPending(backup);
-    setMessage(backup ? '' : 'That file is not a The Kids, Quietly backup.');
+    setMessage(backup ? '' : t('That file is not a The Kids, Quietly backup.'));
   };
 
   const confirmRestore = () => {
@@ -20,16 +22,18 @@ export function BackupSection({ onRestored }: { onRestored: (backup: Backup) => 
     const ok = restoreBackup(pending);
     if (ok) onRestored(pending);
     setPending(null);
-    setMessage(ok ? 'Backup restored.' : 'The backup could not be saved here. Nothing was changed.');
+    setMessage(ok ? t('Backup restored.') : t('The backup could not be saved here. Nothing was changed.'));
   };
 
   const madeOn = pending ? new Date(pending.exportedAt) : null;
+  const date = madeOn && !Number.isNaN(madeOn.getTime()) ? madeOn.toLocaleDateString(langTag()) : null;
+  const names = pending ? joinList(pending.profiles.profiles.map(childName)) : '';
 
   return (
     <div className="parent-section">
-      <span className="parent-label">Backup</span>
+      <span className="parent-label">{t('Backup')}</span>
       <p className="parent-note">
-        Profiles, stickers and levels are kept only on this device. Save a copy, or use one to move to another device.
+        {t('Profiles, stickers and levels are kept only on this device. Save a copy, or use one to move to another device.')}
       </p>
       <div className="parent-pill-row">
         <button
@@ -40,26 +44,26 @@ export function BackupSection({ onRestored }: { onRestored: (backup: Backup) => 
             setMessage('');
           }}
         >
-          Save backup
+          {t('Save backup')}
         </button>
         <button type="button" className="parent-chip" onClick={() => fileRef.current?.click()}>
-          Restore backup
+          {t('Restore backup')}
         </button>
-        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={readFile} aria-label="Backup file" />
+        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={readFile} aria-label={t('Backup file')} />
       </div>
       {pending && (
         <div className="backup-confirm" role="alert">
           <p className="parent-note">
-            Replace everything on this device with the backup
-            {madeOn && !Number.isNaN(madeOn.getTime()) && ` from ${madeOn.toLocaleDateString()}`}? It has{' '}
-            {pending.profiles.profiles.map((p) => p.name).join(', ')}.
+            {date
+              ? t('Replace everything on this device with the backup from {date}? It has {names}.', { date, names })
+              : t('Replace everything on this device with the backup? It has {names}.', { names })}
           </p>
           <div className="parent-pill-row">
             <button type="button" className="tkq-btn tkq-btn--danger" onClick={confirmRestore}>
-              Replace
+              {t('Replace')}
             </button>
             <button type="button" className="tkq-btn" onClick={() => setPending(null)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>

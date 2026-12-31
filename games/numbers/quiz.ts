@@ -1,3 +1,5 @@
+import { t, tx } from '../../shared/i18n';
+
 /** Pick-the-answer questions. Counting, making 10 and balancing use the bowl instead (engine.ts). */
 export interface Quiz {
   /** What to work out, large on the card. Empty when the prompt says it all. */
@@ -56,7 +58,7 @@ function fractionChoices(answer: string, wrong: string[], rng: Rng): string[] {
 export function compareQuiz(rng: Rng): Quiz {
   const most = rng() < 0.5;
   const counts = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng).slice(0, 3);
-  const prompt = most ? 'Which group has the most?' : 'Which group has the fewest?';
+  const prompt = most ? t('Which group has the most?') : t('Which group has the fewest?');
   return {
     question: '',
     prompt,
@@ -71,8 +73,8 @@ export function compareQuiz(rng: Rng): Quiz {
 function sumQuiz(a: number, b: number, op: '+' | '-', key: string, slips: number[], rng: Rng): Quiz {
   return {
     question: `${a} ${op === '+' ? '+' : '−'} ${b}`,
-    prompt: op === '+' ? 'Add them up' : 'Take away',
-    spoken: `What is ${a} ${op === '+' ? 'plus' : 'minus'} ${b}?`,
+    prompt: op === '+' ? t('Add them up') : t('Take away'),
+    spoken: op === '+' ? t('What is {a} plus {b}?', { a, b }) : t('What is {a} minus {b}?', { a, b }),
     choices: numberChoices(op === '+' ? a + b : a - b, slips, rng),
     answer: String(op === '+' ? a + b : a - b),
     key,
@@ -115,8 +117,8 @@ export function timesQuiz(rng: Rng): Quiz {
   const answer = rows * cols;
   return {
     question: `${rows} × ${cols}`,
-    prompt: `${rows} rows of ${cols}`,
-    spoken: `What is ${rows} times ${cols}?`,
+    prompt: t('{rows} rows of {cols}', { rows, cols }),
+    spoken: t('What is {a} times {b}?', { a: rows, b: cols }),
     choices: numberChoices(answer, shuffle([answer + cols, answer - cols, answer + rows, rows + cols], rng), rng),
     answer: String(answer),
     key: `${rows}x${cols}`,
@@ -140,7 +142,7 @@ export function fractionQuiz(rng: Rng): Quiz {
     const d = pick([2, 3, 4, 5, 6, 8], rng);
     const n = between(1, d - 1, rng);
     const answer = `${n}/${d}`;
-    const prompt = 'How much is shaded?';
+    const prompt = t('How much is shaded?');
     return {
       question: '',
       prompt,
@@ -157,7 +159,7 @@ export function fractionQuiz(rng: Rng): Quiz {
     const all = [2, 3, 4, 5, 6, 8].flatMap((d) => Array.from({ length: d - 1 }, (_, i) => `${i + 1}/${d}`));
     const [first, ...rest] = shuffle(all, rng);
     const choices = fractionChoices(first, rest, rng);
-    const prompt = 'Which is the biggest?';
+    const prompt = t('Which is the biggest?');
     return {
       question: '',
       prompt,
@@ -175,8 +177,8 @@ export function fractionQuiz(rng: Rng): Quiz {
     const wrong = [`${n * m + 1}/${d * m}`, `${n}/${d * m}`, `${n + m}/${d + m}`];
     return {
       question: `${n}/${d}`,
-      prompt: 'Which is worth the same?',
-      spoken: 'Which one is worth the same?',
+      prompt: t('Which is worth the same?'),
+      spoken: t('Which one is worth the same?'),
       choices: fractionChoices(answer, wrong.filter((f) => fractionValue(f) < 1), rng),
       answer,
       key: kind,
@@ -186,8 +188,8 @@ export function fractionQuiz(rng: Rng): Quiz {
   const [decimal, answer] = pick(DECIMALS, rng);
   return {
     question: decimal,
-    prompt: 'Which is worth the same?',
-    spoken: `Which fraction is worth the same as ${decimal}?`,
+    prompt: t('Which is worth the same?'),
+    spoken: t('Which fraction is worth the same as {n}?', { n: decimal }),
     choices: fractionChoices(answer, shuffle(DECIMALS.map(([, f]) => f), rng), rng),
     answer,
     key: kind,
@@ -204,24 +206,24 @@ export function storyQuiz(rng: Rng): Quiz {
   let answer: number;
   let slips: number[];
   if (kind === 'times-minus') {
-    const thing = pick(['apples', 'plums', 'shells'], rng);
-    prompt = `There are ${a} bags with ${b} ${thing} in each. ${c} ${thing} are given away. How many are left?`;
+    const thing = tx(pick(['apples', 'plums', 'shells'], rng));
+    prompt = t('There are {a} bags with {b} {thing} in each. {c} {thing} are given away. How many {thing} are left?', { a, b, c, thing });
     answer = a * b - c;
     slips = [a * b, a * b + c, a + b - c];
   } else if (kind === 'times-plus') {
-    const thing = pick(['books', 'jars', 'toys'], rng);
-    prompt = `A shelf has ${a} rows of ${b} ${thing}, and ${c} more on top. How many ${thing} are there?`;
+    const thing = tx(pick(['books', 'jars', 'toy cars'], rng));
+    prompt = t('A shelf has {a} rows of {b} {thing}, and {c} more on top. How many {thing} are there?', { a, b, c, thing });
     answer = a * b + c;
     slips = [a * b, a + b + c, a * b - c];
   } else if (kind === 'share-plus') {
-    const thing = pick(['stickers', 'marbles', 'cards'], rng);
-    prompt = `${a} children share ${a * b} ${thing} equally. Then each child gets ${c} more. How many does each child have?`;
+    const thing = tx(pick(['stickers', 'marbles', 'cards'], rng));
+    prompt = t('{a} children share {total} {thing} equally. Then each child gets {c} more. How many {thing} does each child have?', { a, total: a * b, c, thing });
     answer = b + c;
     slips = [b, a * b + c, a + c];
   } else {
     const start = between(30, 70, rng);
     const away = between(11, 25, rng);
-    prompt = `${start} birds sit in a tree. ${away} fly away, then ${c} come back. How many birds are in the tree?`;
+    prompt = t('{start} birds sit in a tree. {away} fly away, then {c} come back. How many birds are in the tree?', { start, away, c });
     answer = start - away + c;
     slips = [start - away, start - away - c, start + away + c];
   }

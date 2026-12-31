@@ -1,9 +1,10 @@
+import { t, type TextKey } from './i18n';
 import { loadStore, type MasteryRecord } from './mastery';
 import { GAME_CATALOG, type GameCatalogEntry } from './stages';
 
 export type ProgressStatus = 'few' | 'smooth' | 'practicing' | 'tricky';
 
-export const STATUS_LABELS: Record<ProgressStatus, string> = {
+export const STATUS_LABELS: Record<ProgressStatus, TextKey> = {
   few: 'New to this level',
   smooth: 'Going smoothly',
   practicing: 'Practicing',
@@ -23,8 +24,8 @@ export function lastPlayedLabel(lastPlayed: number | undefined, now = Date.now()
   if (!lastPlayed) return '';
   const midnight = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
   const days = Math.round((midnight(now) - midnight(lastPlayed)) / 86_400_000);
-  if (days <= 0) return 'today';
-  return days === 1 ? 'yesterday' : `${days} days ago`;
+  if (days <= 0) return t('today');
+  return days === 1 ? t('yesterday') : t('{n} days ago', { n: days });
 }
 
 /** What a child is practicing now, and what they have moved on from (newest first). */

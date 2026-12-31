@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { t, tx } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -144,7 +145,7 @@ export function ShapesApp() {
     kidSfx.celebrate();
     setSticker(awardSticker(active.id));
     incrementSessionRound(active.id);
-    setSessionTick((t) => t + 1);
+    setSessionTick((n) => n + 1);
     const res = recordRoundCompletion(active.id, active.stage, 'shapes', misses);
     setTier(res.next.tier);
     nextTimer.current = window.setTimeout(() => startFresh(res.next.tier), 1250);
@@ -232,7 +233,7 @@ export function ShapesApp() {
 
       {puzzle ? (
         <div className="shapes-board">
-          <div className="shapes-steps" aria-label={`Puzzle ${puzzleIndex + 1} of ${round.puzzles.length}`}>
+          <div className="shapes-steps" aria-label={t('Puzzle {n} of {total}', { n: puzzleIndex + 1, total: round.puzzles.length })}>
             {round.puzzles.map((_, i) => (
               <span
                 key={i}
@@ -240,10 +241,10 @@ export function ShapesApp() {
               />
             ))}
           </div>
-          <div className="mirror-target" role="img" aria-label="Shape to find">
+          <div className="mirror-target" role="img" aria-label={t('Shape to find')}>
             <BlockSvg cells={puzzle.target} fill="var(--ink-muted)" size={104} />
           </div>
-          <div className="shapes-row shapes-row--choices" role="group" aria-label="Choices">
+          <div className="shapes-row shapes-row--choices" role="group" aria-label={t('Choices')}>
             {puzzle.choices.map((choice, i) => {
               const isRight = puzzleSolved && choice.correct;
               const isHinted = showHint && choice.correct;
@@ -253,7 +254,7 @@ export function ShapesApp() {
                   type="button"
                   className={`shape-piece${isRight ? ' shape-slot--matched' : ''}${wobbleId === choice.id ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
                   onClick={() => handleMirrorChoice(choice)}
-                  aria-label={`Choice ${i + 1}`}
+                  aria-label={t('Choice {n}', { n: i + 1 })}
                 >
                   <BlockSvg cells={choice.cells} fill={puzzle.color} />
                 </button>
@@ -263,7 +264,7 @@ export function ShapesApp() {
         </div>
       ) : (
         <div className="shapes-board">
-          <div className="shapes-row" role="group" aria-label="Shadows">
+          <div className="shapes-row" role="group" aria-label={t('Shadows')}>
             {round.shadows.map((sh) => {
               const isDone = matched.includes(sh.id);
               const isHinted = showHint && selectedPiece === sh.id && selectedFits;
@@ -273,7 +274,7 @@ export function ShapesApp() {
                   type="button"
                   className={`shape-slot${isDone ? ' shape-slot--matched' : ''}${wobbleId === sh.id ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
                   onClick={() => handleShadowTap(sh.id)}
-                  aria-label={`${sh.label} shadow`}
+                  aria-label={t('{shape} shadow', { shape: tx(sh.label) })}
                 >
                   <ShapeSvg
                     kind={sh.id}
@@ -285,7 +286,7 @@ export function ShapesApp() {
             })}
           </div>
 
-          <div className="shapes-row" role="group" aria-label="Shapes to place">
+          <div className="shapes-row" role="group" aria-label={t('Shapes to place')}>
             {round.pieces.map((p) => {
               const isDone = matched.includes(p.id);
               const isSelected = selectedPiece === p.id;
@@ -295,7 +296,7 @@ export function ShapesApp() {
                   type="button"
                   className={`shape-piece${isSelected ? ' shape-piece--selected' : ''}${isDone ? ' shape-piece--done' : ''}`}
                   onClick={() => handlePieceTap(p.id)}
-                  aria-label={p.label}
+                  aria-label={tx(p.label)}
                   aria-pressed={isSelected}
                 >
                   <ShapeSvg kind={p.id} fill={p.color} rotation={turns[p.id] ?? p.pieceRotation} />
@@ -310,7 +311,7 @@ export function ShapesApp() {
               className={`shapes-turn-btn${showHint && selectedPiece && !selectedFits ? ' is-hint-pulse' : ''}`}
               onClick={turnSelected}
               disabled={!selectedPiece}
-              aria-label="Turn the shape"
+              aria-label={t('Turn the shape')}
             >
               <KidIcon name="turn" size={34} />
             </button>
