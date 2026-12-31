@@ -15,7 +15,8 @@ export type UiIconName =
   | 'piano'
   | 'play'
   | 'train'
-  | 'close';
+  | 'close'
+  | 'check';
 
 export function KidIcon({ name, size = 24 }: { name: UiIconName; size?: number }) {
   const common = {
@@ -137,6 +138,12 @@ export function KidIcon({ name, size = 24 }: { name: UiIconName; size?: number }
           <path d="M7 7V4h4v3" />
           <circle cx="7" cy="19" r="2" />
           <circle cx="15" cy="19" r="2" />
+        </svg>
+      );
+    case 'check':
+      return (
+        <svg {...common} strokeWidth={3}>
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       );
     case 'close':

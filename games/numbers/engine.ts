@@ -36,7 +36,7 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
       starting: 0,
       treatKind,
       animalId,
-      spokenPrompt: `Tap ${target} ${target === 1 ? 'treat' : 'treats'}!`,
+      spokenPrompt: `Tap ${target} ${target === 1 ? 'treat' : 'treats'}, then the check mark!`,
     };
   }
 
@@ -83,6 +83,20 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
   };
 }
 
-export function isRoundBalanced(round: NumbersRound, currentCount: number): boolean {
-  return currentCount === round.target;
+/** Most treats the bowl holds: above every target, so running out of room never gives the answer away. */
+export const MAX_TREATS = 20;
+
+export type CountCheck = 'match' | 'under' | 'over';
+
+/** Judges the child's count once they say they are done. */
+export function checkCount(round: NumbersRound, currentCount: number): CountCheck {
+  if (currentCount === round.target) return 'match';
+  return currentCount < round.target ? 'under' : 'over';
+}
+
+export function countHint(round: NumbersRound, currentCount: number): string {
+  const diff = round.target - currentCount;
+  if (diff > 0) return `${diff} more to go`;
+  if (diff < 0) return `${-diff} too many`;
+  return 'That looks right! Tap the check mark';
 }

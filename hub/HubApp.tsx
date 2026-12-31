@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getSoundMode, kidSfx, setSoundMode, type SoundMode } from '../shared/audio';
 import { AvatarSvg, KidIcon, StickerSvg } from '../shared/Icons';
-import { getInitialTier, setManualTier } from '../shared/mastery';
+import { getInitialTier, resetTiersForStage, setManualTier } from '../shared/mastery';
 import { ParentGate } from '../shared/ParentGate';
 import { AVATARS, useProfiles, type AvatarId } from '../shared/profiles';
 import { registerOfflineSW } from '../shared/pwa';
@@ -130,6 +130,12 @@ export function HubApp() {
       ? active.hiddenGames.filter((id) => id !== gameId)
       : [...active.hiddenGames, gameId];
     updateActive({ hiddenGames: hidden });
+  };
+
+  const changeStage = (stage: StageId) => {
+    if (stage === active.stage) return;
+    resetTiersForStage(active.id, stage);
+    updateActive({ stage, tierOverrides: {} });
   };
 
   const setTierOverride = (gameId: GameId, tier: number) => {
@@ -338,7 +344,7 @@ export function HubApp() {
                   key={st.id}
                   type="button"
                   className={`parent-chip${active.stage === st.id ? ' is-active' : ''}`}
-                  onClick={() => updateActive({ stage: st.id, tierOverrides: {} })}
+                  onClick={() => changeStage(st.id)}
                 >
                   {st.label} ({st.ageRange})
                 </button>

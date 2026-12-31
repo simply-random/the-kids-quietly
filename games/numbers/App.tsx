@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
-import { AvatarSvg } from '../../shared/Icons';
+import { AvatarSvg, KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
-import { generateNumbersRound, isRoundBalanced, type NumbersRound, type TreatKind } from './engine';
+import { STAGES } from '../../shared/stages';
+import {
+  checkCount,
+  countHint,
+  generateNumbersRound,
+  MAX_TREATS,
+  type NumbersRound,
+  type TreatKind,
+} from './engine';
 
 function TreatSvg({ kind, size = 34 }: { kind: TreatKind; size?: number }) {
   return (
@@ -43,6 +51,7 @@ function TreatSvg({ kind, size = 34 }: { kind: TreatKind; size?: number }) {
 
 export function NumbersApp() {
   const { active } = useProfiles();
+  const stageCfg = STAGES[active.stage];
   const [tier, setTier] = useState<number>(() =>
     getInitialTier(active.id, active.stage, 'numbers', active.tierOverrides.numbers),
   );
@@ -51,6 +60,7 @@ export function NumbersApp() {
   const [solved, setSolved] = useState(false);
   const [misses, setMisses] = useState(0);
   const [wobble, setWobble] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
 
@@ -62,6 +72,7 @@ export function NumbersApp() {
       setSolved(false);
       setMisses(0);
       setWobble(false);
+      setShowHint(false);
       setSticker(null);
       speakCalm(next.spokenPrompt, active.speechEnabled);
     },
@@ -88,28 +99,45 @@ export function NumbersApp() {
   const addOne = () => {
     if (solved) return;
     const nextCount = count + 1;
-    if (nextCount > round.target) {
+    if (nextCount > MAX_TREATS) {
       kidSfx.gentleNudge();
-      setMisses((m) => m + 1);
-      setWobble(true);
-      window.setTimeout(() => setWobble(false), 360);
       return;
     }
     setCount(nextCount);
+    setShowHint(false);
     kidSfx.step(nextCount - 1);
     if (round.mode === 'count') {
       speakCalm(String(nextCount), active.speechEnabled);
-    }
-    if (isRoundBalanced(round, nextCount)) {
-      completeRound(misses);
     }
   };
 
   const removeOne = () => {
     if (solved || count <= round.starting) return;
     setCount((c) => c - 1);
+    setShowHint(false);
     kidSfx.tap();
   };
+
+  const giveHint = () => {
+    setShowHint(true);
+    speakCalm(countHint(round, count), active.speechEnabled);
+  };
+
+  const submitCount = () => {
+    if (solved || count === round.starting) return;
+    if (checkCount(round, count) === 'match') {
+      completeRound(misses);
+      return;
+    }
+    kidSfx.gentleNudge();
+    const nextMisses = misses + 1;
+    setMisses(nextMisses);
+    setWobble(true);
+    window.setTimeout(() => setWobble(false), 360);
+    if (nextMisses >= stageCfg.hintAfterMisses) giveHint();
+  };
+
+  const hintTarget = showHint && !solved ? checkCount(round, count) : null;
 
   return (
     <KidShell
@@ -121,12 +149,7 @@ export function NumbersApp() {
         startFresh(nextTier);
       }}
       onRestart={() => startFresh(tier)}
-      onHint={() => {
-        const remaining = round.target - count;
-        if (remaining > 0) {
-          speakCalm(`${remaining} more to go`, active.speechEnabled);
-        }
-      }}
+      onHint={giveHint}
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >
@@ -170,7 +193,7 @@ export function NumbersApp() {
           {count > round.starting && (
             <button
               type="button"
-              className="numbers-minus-btn"
+              className={`numbers-minus-btn${hintTarget === 'over' ? ' is-hint-pulse' : ''}`}
               onClick={removeOne}
               aria-label="Remove one treat"
             >
@@ -179,12 +202,21 @@ export function NumbersApp() {
           )}
           <button
             type="button"
-            className="numbers-tap-btn"
+            className={`numbers-tap-btn${hintTarget === 'under' ? ' is-hint-pulse' : ''}`}
             onClick={addOne}
             aria-label="Add one treat"
           >
             <span>+</span>
             <TreatSvg kind={round.treatKind} size={30} />
+          </button>
+          <button
+            type="button"
+            className={`numbers-done-btn${hintTarget === 'match' ? ' is-hint-pulse' : ''}`}
+            onClick={submitCount}
+            disabled={count === round.starting}
+            aria-label="Done"
+          >
+            <KidIcon name="check" size={34} />
           </button>
         </div>
       </div>

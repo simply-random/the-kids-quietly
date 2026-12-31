@@ -118,6 +118,23 @@ export function recordRoundCompletion(
   return result;
 }
 
+/** Moves every game a child has played to the new stage's default tier, keeping their round counts. */
+export function resetTiersForStage(profileId: string, stage: StageId): void {
+  const store = loadStore();
+  const played = store[profileId];
+  if (!played) return;
+  const next: Partial<Record<GameId, MasteryRecord>> = {};
+  for (const [id, record] of Object.entries(played) as [GameId, MasteryRecord][]) {
+    next[id] = {
+      tier: getGameMeta(id).defaultTierByStage[stage],
+      smoothStreak: 0,
+      roundsCompleted: record.roundsCompleted,
+    };
+  }
+  store[profileId] = next;
+  saveStore(store);
+}
+
 export function setManualTier(profileId: string, gameId: GameId, tier: number): void {
   const meta = getGameMeta(gameId);
   const clamped = Math.max(1, Math.min(meta.maxTier, tier));

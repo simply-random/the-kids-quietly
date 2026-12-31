@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildServiceWorkerSource } from './sw_template.mjs';
 
 const GAMES = [
   { id: 'patterns', config: 'vite.patterns.config.ts' },
@@ -11,12 +13,13 @@ const GAMES = [
   { id: 'echo', config: 'vite.echo.config.ts' },
 ];
 
-const viteBin = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+// Run Vite's own script with Node: Windows refuses to spawn npx.cmd without a shell.
+const viteBin = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
 const rawBase = process.env.VITE_HUB_BASE_PATH || '/';
 const hubBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
 console.log(`Building The Kids, Quietly Hub root (base=${hubBase}) -> dist-hub/`);
-execFileSync(viteBin, ['vite', 'build', '--config', 'vite.hub.config.ts'], {
+execFileSync(process.execPath, [viteBin, 'build', '--config', 'vite.hub.config.ts'], {
   stdio: 'inherit',
   env: { ...process.env, VITE_HUB_BASE_PATH: hubBase },
 });
@@ -24,7 +27,7 @@ execFileSync(viteBin, ['vite', 'build', '--config', 'vite.hub.config.ts'], {
 for (const game of GAMES) {
   const gameBase = `${hubBase}${game.id}/`;
   console.log(`Building ${gameBase} -> dist-hub/${game.id}/`);
-  execFileSync(viteBin, ['vite', 'build', '--config', game.config], {
+  execFileSync(process.execPath, [viteBin, 'build', '--config', game.config], {
     stdio: 'inherit',
     env: {
       ...process.env,
@@ -62,51 +65,7 @@ const versionHash = crypto
   .digest('hex')
   .slice(0, 10);
 
-const swSource = `// Auto-generated offline Service Worker for The Kids, Quietly
-const CACHE_NAME = 'the-kids-quietly-${versionHash}';
-const PRECACHE_URLS = ${JSON.stringify(uniqueUrls, null, 2)};
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      if (cached) return cached;
-      if (event.request.mode === 'navigate') {
-        const dirUrl = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname + '/index.html';
-        return fetchPromise.then((res) => res || caches.match(dirUrl) || caches.match('${hubBase}index.html'));
-      }
-      return fetchPromise;
-    })
-  );
-});
-`;
+const swSource = buildServiceWorkerSource({ version: versionHash, precacheUrls: uniqueUrls, hubBase });
 
 fs.writeFileSync(path.join(distRoot, 'sw.js'), swSource);
 console.log(`Generated offline Service Worker dist-hub/sw.js (${uniqueUrls.length} cached URLs, cache=${versionHash})`);

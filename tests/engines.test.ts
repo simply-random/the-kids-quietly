@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateEchoTap, generateEchoRound } from '../games/echo/engine';
 import { createMemoryDeck, isAllMatched } from '../games/memory/engine';
-import { generateNumbersRound, isRoundBalanced } from '../games/numbers/engine';
+import { checkCount, countHint, generateNumbersRound, MAX_TREATS } from '../games/numbers/engine';
 import { generatePatternRound, isCorrectPatternChoice } from '../games/patterns/engine';
 import { generateShapesRound, isMatchingShadow } from '../games/shapes/engine';
 import { computeNextMastery } from '../shared/mastery';
@@ -61,7 +61,7 @@ describe('Count & Balance engine', () => {
     expect(t1.mode).toBe('count');
     expect(t1.target).toBeGreaterThanOrEqual(1);
     expect(t1.target).toBeLessThanOrEqual(5);
-    expect(isRoundBalanced(t1, t1.target)).toBe(true);
+    expect(checkCount(t1, t1.target)).toBe('match');
 
     const t3 = generateNumbersRound(3, rng);
     expect(t3.mode).toBe('make10');
@@ -73,6 +73,21 @@ describe('Count & Balance engine', () => {
     expect(t4.mode).toBe('balance');
     expect(t4.leftSumLabel).toBeTruthy();
     expect(t4.target).toBeGreaterThan(t4.starting);
+  });
+
+  it('can be answered wrong in both directions on every tier', () => {
+    const rng = makeSeededRng(203);
+    for (const tier of [1, 2, 3, 4]) {
+      for (let i = 0; i < 200; i++) {
+        const round = generateNumbersRound(tier, rng);
+        expect(round.starting).toBeLessThan(round.target);
+        expect(round.target).toBeLessThan(MAX_TREATS);
+        expect(checkCount(round, round.target - 1)).toBe('under');
+        expect(checkCount(round, round.target + 1)).toBe('over');
+        expect(countHint(round, round.target - 1)).toBe('1 more to go');
+        expect(countHint(round, round.target + 1)).toBe('1 too many');
+      }
+    }
   });
 });
 
