@@ -64,6 +64,10 @@ English and Simplified Chinese, chosen under Grown-Ups (a new device follows its
 
 Wrap visible text in `t('English text')` from `shared/i18n.ts`; the type check fails until `shared/locales/zh.ts` has it. To add a language, copy `zh.ts`, type it as `Record<TextKey, string>`, and list it in `LANGUAGES` and `TEXTS`.
 
+## Older Browsers and Kindle
+
+`vite.compat.ts` keeps the app working in older browsers, such as a Kindle's: the main code runs from Chrome 64 on, a separate copy loads only in browsers older than that, and flex spacing gets a margin fallback. If a page still cannot start, it says so after 20 seconds and shows the error and the browser's name, which is what to look at first. A Kindle gets the E-Ink theme by itself.
+
 ## Run & Build Locally
 
 ```bash

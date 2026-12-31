@@ -1,8 +1,9 @@
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { buildServiceWorkerSource } from './sw_template.mjs';
 
 const GAMES = [
@@ -30,18 +31,20 @@ execFileSync(process.execPath, [viteBin, 'build', '--config', 'vite.hub.config.t
   env: { ...process.env, VITE_HUB_BASE_PATH: hubBase },
 });
 
-for (const game of GAMES) {
-  const gameBase = `${hubBase}${game.id}/`;
-  console.log(`Building ${gameBase} -> dist-hub/${game.id}/`);
-  execFileSync(process.execPath, [viteBin, 'build', '--config', game.config], {
-    stdio: 'inherit',
-    env: {
-      ...process.env,
-      VITE_BASE_PATH: gameBase,
-      VITE_OUT_DIR: `dist-hub/${game.id}`,
-    },
-  });
+// A few at a time: each one also makes a copy for old browsers, which is slow.
+const waiting = [...GAMES];
+async function buildNext() {
+  for (let game = waiting.shift(); game; game = waiting.shift()) {
+    const gameBase = `${hubBase}${game.id}/`;
+    const { stdout, stderr } = await promisify(execFile)(
+      process.execPath,
+      [viteBin, 'build', '--config', game.config],
+      { env: { ...process.env, VITE_BASE_PATH: gameBase, VITE_OUT_DIR: `dist-hub/${game.id}` } },
+    );
+    console.log(`Built ${gameBase} -> dist-hub/${game.id}/\n${stdout}${stderr}`);
+  }
 }
+await Promise.all(Array.from({ length: 4 }, buildNext));
 
 function walkFiles(dir, rootDir) {
   const out = [];
@@ -58,7 +61,10 @@ function walkFiles(dir, rootDir) {
 }
 
 const distRoot = path.resolve(process.cwd(), 'dist-hub');
-const relFiles = walkFiles(distRoot, distRoot).sort();
+// The copy for old browsers stays out: every device would download it, and hardly any would use it.
+const relFiles = walkFiles(distRoot, distRoot)
+  .filter((f) => !/-legacy-[^/]*\.js$/.test(f))
+  .sort();
 const precacheUrls = [
   hubBase,
   ...GAMES.map((g) => `${hubBase}${g.id}/`),

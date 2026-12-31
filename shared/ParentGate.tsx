@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { closeDialog, openDialog } from './dialog';
 import { t } from './i18n';
 import { KidIcon } from './Icons';
 
@@ -39,9 +40,9 @@ export function ParentGate({ open, onUnlock, onClose }: ParentGateProps) {
     if (open && !dialog.open) {
       setProgress(0);
       setMath(makeMathChallenge());
-      dialog.showModal();
+      openDialog(dialog);
     } else if (!open && dialog.open) {
-      dialog.close();
+      closeDialog(dialog);
     }
   }, [open]);
 

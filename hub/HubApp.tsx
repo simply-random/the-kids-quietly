@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getSoundMode, kidSfx, setSoundMode, useMandarinVoiceMissing, type SoundMode } from '../shared/audio';
+import { closeDialog, openDialog } from '../shared/dialog';
 import { LANGUAGES, setLang, t, tx, useLang } from '../shared/i18n';
 import { AvatarSvg, KidIcon, StickerSvg } from '../shared/Icons';
 import { forgetProfile, getInitialTier, resetTiersForStage, setManualTier } from '../shared/mastery';
@@ -150,15 +151,15 @@ export function HubApp() {
   useEffect(() => {
     const dlg = parentDialogRef.current;
     if (!dlg) return;
-    if (parentOpen && !dlg.open) dlg.showModal();
-    else if (!parentOpen && dlg.open) dlg.close();
+    if (parentOpen && !dlg.open) openDialog(dlg);
+    else if (!parentOpen && dlg.open) closeDialog(dlg);
   }, [parentOpen]);
 
   useEffect(() => {
     const dlg = jarDialogRef.current;
     if (!dlg) return;
-    if (jarOpen && !dlg.open) dlg.showModal();
-    else if (!jarOpen && dlg.open) dlg.close();
+    if (jarOpen && !dlg.open) openDialog(dlg);
+    else if (!jarOpen && dlg.open) closeDialog(dlg);
   }, [jarOpen]);
 
   const stageCfg = STAGES[active.stage];

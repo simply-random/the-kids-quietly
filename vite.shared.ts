@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { flexGapFallback, oldBrowsers } from './vite.compat';
 
 /** Sets the dark theme before the first paint, so bedtime pages never flash white. theme.ts does the rest. */
 export function earlyTheme(): Plugin {
@@ -21,9 +22,9 @@ export function createGameViteConfig(gameId: string, port: number) {
     base: process.env.VITE_BASE_PATH || '/',
     root: path.resolve(process.cwd(), `games/${gameId}`),
     publicDir: path.resolve(process.cwd(), `games/${gameId}/public`),
-    plugins: [react(), earlyTheme()],
+    plugins: [react(), earlyTheme(), oldBrowsers()],
+    css: { postcss: { plugins: [flexGapFallback] } },
     build: {
-      target: 'es2020',
       outDir: process.env.VITE_OUT_DIR
         ? path.resolve(process.cwd(), process.env.VITE_OUT_DIR)
         : path.resolve(process.cwd(), `dist-${gameId}`),
