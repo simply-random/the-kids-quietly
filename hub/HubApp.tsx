@@ -231,9 +231,7 @@ export function HubApp() {
         </section>
       )}
 
-      <footer className="hub-footer">
-        The Kids, Quietly · 100% offline · zero ads · grows from ages 3 to 10+
-      </footer>
+      <footer className="hub-footer">© 2026 simply-random. All rights reserved.</footer>
 
       {/* Sticker Jar Dialog */}
       <dialog
