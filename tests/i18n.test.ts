@@ -7,6 +7,7 @@ import { generateNumbersRound } from '../games/numbers/engine';
 import { generatePatternRound } from '../games/patterns/engine';
 import { generateShapesRound } from '../games/shapes/engine';
 import { generateSortingRound, KINDS } from '../games/sorting/engine';
+import { generateTalkRound } from '../games/talk/engine';
 import { OFF_SCREEN_IDEAS } from '../shared/endings';
 import { getLang, setLang, t, tx } from '../shared/i18n';
 import { zh } from '../shared/locales/zh';
@@ -68,6 +69,8 @@ describe('Languages', () => {
           generateShapesRound(Math.min(tier, 4)).spokenPrompt,
           generateSortingRound(Math.min(tier, 6)).prompt,
           ...(generateSortingRound(Math.min(tier, 6)).clues ?? []),
+          generateTalkRound(Math.min(tier, 5)).spokenPrompt,
+          generateTalkRound(Math.min(tier, 5)).spokenAnswer,
         ];
         for (const s of said) expect(s).not.toMatch(english);
       }

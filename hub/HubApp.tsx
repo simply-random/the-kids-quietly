@@ -98,6 +98,14 @@ function GameArt({ id }: { id: GameId }) {
           <rect x="45" y="44" width="22" height="22" rx="3" fill="none" stroke="#a0672c" strokeWidth="3" strokeDasharray="5 4" />
         </svg>
       );
+    case 'talk':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <path d="M18 12h44a8 8 0 0 1 8 8v28a8 8 0 0 1-8 8H38L24 69V56h-6a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8z" fill="#4f7f3a" />
+          <circle cx="40" cy="34" r="16" fill="#f6d77a" />
+          <path d="M34 30v2M46 30v2M32 38c4 6 12 6 16 0" fill="none" stroke="#2c2a29" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
     case 'echo':
       return (
         <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">

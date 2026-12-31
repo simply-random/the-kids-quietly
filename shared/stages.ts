@@ -1,6 +1,6 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk';
 
 export interface StageConfig {
   id: StageId;
@@ -295,6 +295,26 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'finishing a table with two rules',
       'using clues with “not” and “or”',
       'putting things in order from clues',
+    ],
+  },
+  {
+    id: 'talk',
+    name: 'Say It with Pictures',
+    shortName: 'Say It',
+    tagline: 'Find words, share feelings, and build messages with pictures.',
+    accent: '#4f7f3a',
+    softBg: '#eff5ec',
+    devPort: 5300,
+    minStage: 'early',
+    maxTier: 5,
+    defaultTierByStage: { early: 1, emerging: 2, independent: 4, sharp: 5 },
+    tierLabels: ['Hear & Find', 'Feelings', 'What to Say', 'Build a Message', 'Who, What, Where'],
+    skills: [
+      'matching everyday words to pictures',
+      'naming how someone feels',
+      'choosing kind and useful words',
+      'putting a message together in order',
+      'answering who, what, where, when and how',
     ],
   },
 ];

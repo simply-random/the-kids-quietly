@@ -4,6 +4,7 @@ import { generateClockRound } from '../games/clock/engine';
 import { generateLettersRound } from '../games/letters/engine';
 import { generateNumbersRound } from '../games/numbers/engine';
 import { generateSortingRound } from '../games/sorting/engine';
+import { generateTalkRound } from '../games/talk/engine';
 import { generatePatternRound } from '../games/patterns/engine';
 import { createBackup, parseBackup } from '../shared/backup';
 import { loadStore, nextReview, recordRoundCompletion, resetTiersForStage, setManualTier } from '../shared/mastery';
@@ -111,6 +112,7 @@ describe('Asking for something again', () => {
     clock: (tier: number, want?: string) => generateClockRound(tier, undefined, Math.random, want),
     numbers: (tier: number, want?: string) => generateNumbersRound(tier, Math.random, want),
     sorting: (tier: number, want?: string) => generateSortingRound(tier, Math.random, want),
+    talk: (tier: number, want?: string) => generateTalkRound(tier, undefined, Math.random, want),
     patterns: (tier: number, want?: string) => generatePatternRound(tier, Math.random, want),
   };
 

@@ -1,0 +1,186 @@
+.talk-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 18px 16px;
+  border-radius: 28px;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.talk-word,
+.talk-scene,
+.talk-said {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.talk-word {
+  font-size: 2.2rem;
+  color: var(--game-accent);
+}
+
+.talk-scene {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.talk-said {
+  min-height: 1.4em;
+  line-height: 1.4;
+  color: var(--game-accent);
+}
+
+/* In the bedtime theme the accent alone is too dark for text. */
+:root[data-theme='bedtime'] .talk-word,
+:root[data-theme='bedtime'] .talk-said {
+  color: var(--ink);
+}
+
+.talk-slots {
+  display: flex;
+  gap: 8px;
+}
+
+.talk-slot {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  border: 3px solid var(--border);
+  background: var(--bg-subtle);
+  display: grid;
+  place-items: center;
+}
+
+.talk-slot.is-next {
+  border-style: dashed;
+  border-color: var(--game-accent);
+}
+
+.talk-listen {
+  min-width: 72px;
+  min-height: 48px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.talk-emoji {
+  position: relative;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+.talk-emoji-corner {
+  position: absolute;
+  right: -10%;
+  bottom: -6%;
+  font-size: 0.5em;
+}
+
+.talk-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.talk-choice {
+  width: 118px;
+  min-height: 112px;
+  padding: 10px 6px;
+  border-radius: 24px;
+  border: 3px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.14s ease, opacity 0.2s ease;
+}
+
+.talk-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Two by two reads better than three and one. */
+.talk-choices--answer {
+  max-width: 260px;
+}
+
+.talk-choices--build {
+  max-width: 380px;
+  gap: 8px;
+}
+
+.talk-choices--build .talk-choice {
+  width: 84px;
+  min-height: 84px;
+  padding: 8px 2px;
+  border-radius: 18px;
+  gap: 5px;
+}
+
+.talk-choice:active {
+  transform: scale(0.94);
+}
+
+.talk-choice.is-right {
+  border-color: var(--game-accent);
+}
+
+.talk-choice.is-used {
+  opacity: 0.2;
+  cursor: default;
+}
+
+@media (max-width: 420px) {
+  .talk-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .talk-scene {
+    font-size: 1.1rem;
+  }
+
+  .talk-choices {
+    gap: 8px;
+  }
+
+  .talk-choice {
+    width: 90px;
+  }
+
+  .talk-choices--answer .talk-choice {
+    width: 116px;
+    min-height: 100px;
+  }
+
+  .talk-choices--build .talk-choice {
+    width: 66px;
+    min-height: 76px;
+  }
+
+  .talk-choices--build .talk-label {
+    font-size: 0.8rem;
+  }
+}

@@ -1,5 +1,6 @@
 import { t, type TextKey } from './i18n';
 import type { GameId } from './stages';
+import { TALK_WORDS } from './TalkPictures';
 
 /** Something a child stumbled on, waiting to come back. */
 export interface ReviewItem {
@@ -109,6 +110,18 @@ export const KIND_NAMES = {
     cross: 'going past the hour',
     within: 'minutes in the same hour',
   },
+  talk: {
+    want: 'saying what someone wants',
+    feel: 'saying how someone feels',
+    like: 'saying what someone likes',
+    not: 'saying “not”',
+    ask: 'asking a friend',
+    who: 'questions with “who”',
+    where: 'questions with “where”',
+    what: 'questions with “what”',
+    when: 'questions with “when”',
+    how: 'questions with “how”',
+  },
 } as const satisfies Record<string, Record<string, TextKey>>;
 
 const kindName = (names: Record<string, TextKey>, key: string): string | undefined =>
@@ -139,6 +152,10 @@ const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
   },
   clock: (tier, key) =>
     tier <= 2 ? t("{h} o'clock", { h: key.split(':')[0] }) : (kindName(KIND_NAMES.clock, key) ?? key),
+  talk: (tier, key) => {
+    if (tier >= 4) return kindName(KIND_NAMES.talk, key) ?? key;
+    return Object.hasOwn(TALK_WORDS, key) ? `“${t(TALK_WORDS[key as keyof typeof TALK_WORDS].label)}”` : key;
+  },
 };
 
 /** Plain words for a parent, newest stumble first. */

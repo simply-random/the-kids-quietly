@@ -70,6 +70,10 @@ Sorting into groups is expected at 5–6 (K.MD.3). Tables, clues, memory and mel
 
 China's guide for ages 3–6 warns against teaching characters early by drill, so the first level is only listening and pictures. Grades 1–2 expect about 1,600 characters recognised, 800 of them written, plus pinyin and tones (second-hand). The game has a small fraction of that and is an introduction, not a course.
 
+## Say It with Pictures
+
+Not yet compared with the standards level by level.
+
 ## Gaps
 
 - Clock: reading times to five minutes (7–8) and to the minute (8–9) has no level of its own.

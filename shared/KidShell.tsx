@@ -80,7 +80,7 @@ export function KidShell({
     <div className="kid-shell" style={{ '--game-accent': meta.accent } as CSSProperties}>
       <header className="kid-topbar">
         <div className="kid-topbar-left">
-          <a href={hubHref} className="kid-icon-btn" aria-label={t('Home')} title={t('Home')}>
+          <a href={hubHref} className="kid-icon-btn" aria-label={t('Home page')} title={t('Home page')}>
             <KidIcon name="home" size={26} />
           </a>
           {stageCfg.showTextLabels && (
