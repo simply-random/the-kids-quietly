@@ -1,6 +1,7 @@
 import { SOUND_KEY, type SoundMode } from './audio';
 import { loadStore, MASTERY_KEY, RECENT_ROUNDS_KEPT, type MasteryRecord, type MasteryStore } from './mastery';
 import { AVATARS, loadProfileStore, MAX_STICKERS, PROFILES_KEY, type ChildProfile, type ProfileStore } from './profiles';
+import { MAX_REVIEW_ITEMS, REVIEW_GAPS, REVIEW_KEY_PATTERN } from './review';
 import { GAME_CATALOG, STAGE_LIST, type GameId } from './stages';
 import { THEME_KEY, type ThemeMode } from './theme';
 
@@ -96,6 +97,19 @@ function readRecord(raw: unknown, maxTier: number): MasteryRecord | null {
       .slice(-RECENT_ROUNDS_KEPT)
       .map((r) => ({ tier: tier(r.tier), misses: wholeNumber(r.misses) }));
   }
+  if (Array.isArray(raw.review)) {
+    record.review = raw.review
+      .filter(isObject)
+      .filter((i) => typeof i.key === 'string' && REVIEW_KEY_PATTERN.test(i.key))
+      .slice(-MAX_REVIEW_ITEMS)
+      .map((i) => ({
+        tier: tier(i.tier),
+        key: i.key as string,
+        step: wholeNumber(i.step, REVIEW_GAPS.length - 1),
+        last: wholeNumber(i.last, record.roundsCompleted),
+      }));
+  }
+  if (typeof raw.lastReview === 'number') record.lastReview = wholeNumber(raw.lastReview, record.roundsCompleted);
   if (typeof raw.lastPlayed === 'number' && raw.lastPlayed > 0) record.lastPlayed = raw.lastPlayed;
   return record;
 }

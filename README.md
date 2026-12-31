@@ -28,6 +28,10 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 | **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → First Sounds → Build Words → Spell from Clues | `/letters/` | `npm run dev:letters` (`:5296`) |
 | **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → O'Clock → Half & Quarter → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
 
+## Bringing Missed Items Back
+
+In Letters & Words, Count & Balance, Tick Tock and Pattern Train, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
+
 ## Run & Build Locally
 
 ```bash

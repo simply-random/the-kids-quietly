@@ -13,6 +13,8 @@ export interface PatternRound {
   answer: PatternToken;
   choices: PatternToken[];
   spokenPrompt: string;
+  /** The kind of pattern, for bringing it back later. The first level has only one kind, so none. */
+  key?: string;
 }
 
 const PALETTE: readonly PatternToken[] = [
@@ -46,8 +48,21 @@ function makeNumberToken(n: number, color: string): PatternToken {
  * Tier 2 (Emerging 5-7): AABB or ABC patterns (5 shown, 6th missing)
  * Tier 3 (Independent 7-9): Skip-counting (+2, +3, +5, +10)
  * Tier 4 (Sharp 9+): Growing step or descending number sequences
+ *
+ * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
-export function generatePatternRound(tier: number, rng: () => number = Math.random): PatternRound {
+export function generatePatternRound(
+  tier: number,
+  rng: () => number = Math.random,
+  want?: string,
+): PatternRound {
+  let round = makePatternRound(tier, rng);
+  // Every key turns up often, so asking again is quick.
+  for (let i = 0; want && round.key !== want && i < 400; i++) round = makePatternRound(tier, rng);
+  return round;
+}
+
+function makePatternRound(tier: number, rng: () => number): PatternRound {
   const clampedTier = Math.max(1, Math.min(4, tier));
 
   if (clampedTier === 1) {
@@ -79,6 +94,7 @@ export function generatePatternRound(tier: number, rng: () => number = Math.rand
       answer,
       choices,
       spokenPrompt: 'Find the next piece in the pattern!',
+      key: isABC ? 'ABC' : 'AABB',
     };
   }
 
@@ -100,6 +116,7 @@ export function generatePatternRound(tier: number, rng: () => number = Math.rand
       answer,
       choices: shuffle([answer, ...uniqueDistractors], rng),
       spokenPrompt: 'What number comes next?',
+      key: `+${step}`,
     };
   }
 
@@ -108,6 +125,7 @@ export function generatePatternRound(tier: number, rng: () => number = Math.rand
   const growing = rng() > 0.4;
   let nums: number[];
   let answerNum: number;
+  let key = 'growing';
   if (growing) {
     const start = Math.floor(rng() * 5) + 1;
     nums = [start, start + 1, start + 3, start + 6];
@@ -117,6 +135,7 @@ export function generatePatternRound(tier: number, rng: () => number = Math.rand
     const start = 24 + Math.floor(rng() * 12);
     nums = [0, 1, 2, 3].map((i) => start - i * step);
     answerNum = start - 4 * step;
+    key = `-${step}`;
   }
   const answer = makeNumberToken(answerNum, color);
   const d1 = makeNumberToken(answerNum + 2, color);
@@ -128,6 +147,7 @@ export function generatePatternRound(tier: number, rng: () => number = Math.rand
     answer,
     choices: shuffle([answer, d1, d2], rng),
     spokenPrompt: 'What number completes the sequence?',
+    key,
   };
 }
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
 import { AvatarSvg, KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
+import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
@@ -49,13 +49,19 @@ function TreatSvg({ kind, size = 34 }: { kind: TreatKind; size?: number }) {
   );
 }
 
+/** Something due to come back if there is any, otherwise a fresh round. */
+function nextRound(profileId: string, tier: number, previous?: NumbersRound): NumbersRound {
+  const due = nextReview(profileId, 'numbers', tier, previous?.key);
+  return generateNumbersRound(due?.tier ?? tier, Math.random, due?.key);
+}
+
 export function NumbersApp() {
   const { active } = useProfiles();
   const stageCfg = STAGES[active.stage];
   const [tier, setTier] = useState<number>(() =>
     getInitialTier(active.id, active.stage, 'numbers'),
   );
-  const [round, setRound] = useState<NumbersRound>(() => generateNumbersRound(tier));
+  const [round, setRound] = useState<NumbersRound>(() => nextRound(active.id, tier));
   const [count, setCount] = useState<number>(() => round.starting);
   const [solved, setSolved] = useState(false);
   const [misses, setMisses] = useState(0);
@@ -64,14 +70,17 @@ export function NumbersApp() {
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
   const nextTimer = useRef<number | undefined>(undefined);
+  /** A grown-up or child asked for a hint this round. */
+  const helped = useRef(false);
 
   useEffect(() => () => window.clearTimeout(nextTimer.current), []);
 
   const startFresh = useCallback(
-    (nextTier: number) => {
+    (nextTier: number, previous: NumbersRound) => {
+      helped.current = false;
       // Starting early must cancel the round already queued after a celebration.
       window.clearTimeout(nextTimer.current);
-      const next = generateNumbersRound(nextTier);
+      const next = nextRound(active.id, nextTier, previous);
       setRound(next);
       setCount(next.starting);
       setSolved(false);
@@ -81,7 +90,7 @@ export function NumbersApp() {
       setSticker(null);
       speakCalm(next.spokenPrompt, active.speechEnabled);
     },
-    [active.speechEnabled],
+    [active.id, active.speechEnabled],
   );
 
   useEffect(() => {
@@ -96,9 +105,13 @@ export function NumbersApp() {
     setSticker(earned);
     incrementSessionRound(active.id);
     setSessionTick((t) => t + 1);
-    const res = recordRoundCompletion(active.id, active.stage, 'numbers', finalMisses);
+    const res = recordRoundCompletion(active.id, active.stage, 'numbers', finalMisses, {
+      tier: round.tier,
+      key: round.key,
+      stumbled: finalMisses > 0 || helped.current,
+    });
     setTier(res.next.tier);
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier), 1300);
+    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), 1300);
   };
 
   const addOne = () => {
@@ -124,6 +137,7 @@ export function NumbersApp() {
   };
 
   const giveHint = () => {
+    helped.current = true;
     setShowHint(true);
     speakCalm(countHint(round, count), active.speechEnabled);
   };
@@ -151,9 +165,9 @@ export function NumbersApp() {
       onTierChange={(nextTier) => {
         setTier(nextTier);
         setManualTier(active.id, 'numbers', nextTier);
-        startFresh(nextTier);
+        startFresh(nextTier, round);
       }}
-      onRestart={() => startFresh(tier)}
+      onRestart={() => startFresh(tier, round)}
       onHint={giveHint}
       spokenPrompt={round.spokenPrompt}
       celebrationSticker={sticker}

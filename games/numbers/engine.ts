@@ -11,6 +11,8 @@ export interface NumbersRound {
   treatKind: TreatKind;
   animalId: AvatarId;
   spokenPrompt: string;
+  /** What this round teaches, for bringing it back later: the count, the starting number or the sum. */
+  key: string;
 }
 
 const ANIMALS: readonly AvatarId[] = ['bear', 'fox', 'owl', 'turtle', 'bunny', 'whale'];
@@ -21,8 +23,21 @@ const TREATS: readonly TreatKind[] = ['berry', 'apple', 'star', 'acorn'];
  * Tier 2 (Emerging 5-7): Count & Feed 4 to 10 treats
  * Tier 3 (Independent 7-9): Make 10 (given starting treats, add the rest to reach 10)
  * Tier 4 (Sharp 9+): Balance equation (e.g. 6 + 5 = 4 + ?)
+ *
+ * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
-export function generateNumbersRound(tier: number, rng: () => number = Math.random): NumbersRound {
+export function generateNumbersRound(
+  tier: number,
+  rng: () => number = Math.random,
+  want?: string,
+): NumbersRound {
+  let round = makeNumbersRound(tier, rng);
+  // Every key turns up often, so asking again is quick.
+  for (let i = 0; want && round.key !== want && i < 400; i++) round = makeNumbersRound(tier, rng);
+  return round;
+}
+
+function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
   const clamped = Math.max(1, Math.min(4, tier));
   const animalId = ANIMALS[Math.floor(rng() * ANIMALS.length)];
   const treatKind = TREATS[Math.floor(rng() * TREATS.length)];
@@ -37,6 +52,7 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
       treatKind,
       animalId,
       spokenPrompt: `Tap ${target} ${target === 1 ? 'treat' : 'treats'}, then the check mark!`,
+      key: String(target),
     };
   }
 
@@ -50,6 +66,7 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
       treatKind,
       animalId,
       spokenPrompt: `Count out ${target} treats!`,
+      key: String(target),
     };
   }
 
@@ -63,6 +80,7 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
       treatKind,
       animalId,
       spokenPrompt: `You have ${starting}. Add more to make 10!`,
+      key: String(starting),
     };
   }
 
@@ -80,6 +98,7 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
     treatKind,
     animalId,
     spokenPrompt: `Balance the scale to match ${a} plus ${b}!`,
+    key: `${a}+${b}`,
   };
 }
 

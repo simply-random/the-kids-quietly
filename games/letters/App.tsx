@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
 import { AvatarSvg, KidIcon, StickerSvg } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
+import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
@@ -19,12 +19,18 @@ function Picture({ picture }: { picture: WordPicture }) {
   );
 }
 
+/** Something due to come back if there is any, otherwise a fresh round. */
+function nextRound(profileId: string, tier: number, previous?: LettersRound): LettersRound {
+  const due = nextReview(profileId, 'letters', tier, previous?.key);
+  return generateLettersRound(due?.tier ?? tier, previous?.answer, Math.random, due?.key);
+}
+
 export function LettersApp() {
   const { active } = useProfiles();
   const stageCfg = STAGES[active.stage];
 
   const [tier, setTier] = useState<number>(() => getInitialTier(active.id, active.stage, 'letters'));
-  const [round, setRound] = useState<LettersRound>(() => generateLettersRound(tier));
+  const [round, setRound] = useState<LettersRound>(() => nextRound(active.id, tier));
   /** Indexes of the tiles placed so far, in order. */
   const [used, setUsed] = useState<number[]>([]);
   const [misses, setMisses] = useState(0);
@@ -33,6 +39,8 @@ export function LettersApp() {
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
   const nextTimer = useRef<number | undefined>(undefined);
+  /** A grown-up or child asked for a hint this round. */
+  const helped = useRef(false);
 
   const placed = used.length;
   const solved = placed >= lettersNeeded(round);
@@ -40,9 +48,10 @@ export function LettersApp() {
   useEffect(() => () => window.clearTimeout(nextTimer.current), []);
 
   const startFresh = useCallback(
-    (nextTier: number, previous: string) => {
+    (nextTier: number, previous: LettersRound) => {
+      helped.current = false;
       window.clearTimeout(nextTimer.current);
-      const next = generateLettersRound(nextTier, previous);
+      const next = nextRound(active.id, nextTier, previous);
       setRound(next);
       setUsed([]);
       setMisses(0);
@@ -51,7 +60,7 @@ export function LettersApp() {
       setSticker(null);
       speakCalm(next.spokenPrompt, active.speechEnabled);
     },
-    [active.speechEnabled],
+    [active.id, active.speechEnabled],
   );
 
   useEffect(() => {
@@ -65,10 +74,14 @@ export function LettersApp() {
     setSticker(awardSticker(active.id));
     incrementSessionRound(active.id);
     setSessionTick((t) => t + 1);
-    const res = recordRoundCompletion(active.id, active.stage, 'letters', misses);
+    const res = recordRoundCompletion(active.id, active.stage, 'letters', misses, {
+      tier: round.tier,
+      key: round.key,
+      stumbled: misses > 0 || helped.current,
+    });
     setTier(res.next.tier);
     // Longer than the other games, so there is time to read the finished word.
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round.answer), 1800);
+    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), 1800);
   };
 
   const handleTile = (index: number) => {
@@ -100,10 +113,13 @@ export function LettersApp() {
       onTierChange={(nextTier) => {
         setTier(nextTier);
         setManualTier(active.id, 'letters', nextTier);
-        startFresh(nextTier, round.answer);
+        startFresh(nextTier, round);
       }}
-      onRestart={() => startFresh(tier, round.answer)}
-      onHint={() => setShowHint(true)}
+      onRestart={() => startFresh(tier, round)}
+      onHint={() => {
+        helped.current = true;
+        setShowHint(true);
+      }}
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >

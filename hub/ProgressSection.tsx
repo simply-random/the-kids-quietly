@@ -1,4 +1,5 @@
 import { getProgress, lastPlayedLabel, STATUS_LABELS } from '../shared/progress';
+import { reviewLabels } from '../shared/review';
 
 export function ProgressSection({ profileId, name }: { profileId: string; name: string }) {
   const progress = getProgress(profileId);
@@ -16,6 +17,7 @@ export function ProgressSection({ profileId, name }: { profileId: string; name: 
           </p>
           {progress.map(({ game, record, status }) => {
             const played = lastPlayedLabel(record.lastPlayed);
+            const learning = reviewLabels(game.id, record.review);
             return (
               <div key={game.id} className="parent-game-row progress-row">
                 <div>
@@ -27,6 +29,12 @@ export function ProgressSection({ profileId, name }: { profileId: string; name: 
                   </small>
                 </div>
                 <span className={`progress-status progress-status--${status}`}>{STATUS_LABELS[status]}</span>
+                {learning.length > 0 && (
+                  <small className="progress-learning">
+                    Still learning: {learning.slice(0, 5).join(', ')}
+                    {learning.length > 5 && ` and ${learning.length - 5} more`}
+                  </small>
+                )}
               </div>
             );
           })}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
+import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
@@ -38,12 +38,18 @@ function ClockFace({ time }: { time: ClockTime }) {
   );
 }
 
+/** Something due to come back if there is any, otherwise a fresh round. */
+function nextRound(profileId: string, tier: number, previous?: ClockRound): ClockRound {
+  const due = nextReview(profileId, 'clock', tier, previous?.key);
+  return generateClockRound(due?.tier ?? tier, previous?.shown, Math.random, due?.key);
+}
+
 export function ClockApp() {
   const { active } = useProfiles();
   const stageCfg = STAGES[active.stage];
 
   const [tier, setTier] = useState<number>(() => getInitialTier(active.id, active.stage, 'clock'));
-  const [round, setRound] = useState<ClockRound>(() => generateClockRound(tier));
+  const [round, setRound] = useState<ClockRound>(() => nextRound(active.id, tier));
   const [solved, setSolved] = useState(false);
   const [misses, setMisses] = useState(0);
   const [wobbleKey, setWobbleKey] = useState<string | null>(null);
@@ -51,13 +57,16 @@ export function ClockApp() {
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
   const nextTimer = useRef<number | undefined>(undefined);
+  /** A grown-up or child asked for a hint this round. */
+  const helped = useRef(false);
 
   useEffect(() => () => window.clearTimeout(nextTimer.current), []);
 
   const startFresh = useCallback(
-    (nextTier: number, previous: ClockTime) => {
+    (nextTier: number, previous: ClockRound) => {
+      helped.current = false;
       window.clearTimeout(nextTimer.current);
-      const next = generateClockRound(nextTier, previous);
+      const next = nextRound(active.id, nextTier, previous);
       setRound(next);
       setSolved(false);
       setMisses(0);
@@ -66,7 +75,7 @@ export function ClockApp() {
       setSticker(null);
       speakCalm(next.prompt, active.speechEnabled);
     },
-    [active.speechEnabled],
+    [active.id, active.speechEnabled],
   );
 
   useEffect(() => {
@@ -92,9 +101,13 @@ export function ClockApp() {
     setSticker(awardSticker(active.id));
     incrementSessionRound(active.id);
     setSessionTick((t) => t + 1);
-    const res = recordRoundCompletion(active.id, active.stage, 'clock', misses);
+    const res = recordRoundCompletion(active.id, active.stage, 'clock', misses, {
+      tier: round.tier,
+      key: round.key,
+      stumbled: misses > 0 || helped.current,
+    });
     setTier(res.next.tier);
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round.shown), 1800);
+    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), 1800);
   };
 
   // Once solved, a "later" round moves the big clock on to the answer.
@@ -107,10 +120,13 @@ export function ClockApp() {
       onTierChange={(nextTier) => {
         setTier(nextTier);
         setManualTier(active.id, 'clock', nextTier);
-        startFresh(nextTier, round.shown);
+        startFresh(nextTier, round);
       }}
-      onRestart={() => startFresh(tier, round.shown)}
-      onHint={() => setShowHint(true)}
+      onRestart={() => startFresh(tier, round)}
+      onHint={() => {
+        helped.current = true;
+        setShowHint(true);
+      }}
       spokenPrompt={round.prompt}
       celebrationSticker={sticker}
       sessionTick={sessionTick}

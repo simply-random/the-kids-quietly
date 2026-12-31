@@ -15,6 +15,8 @@ export interface ClockRound {
   answer: ClockTime;
   choices: ClockTime[];
   prompt: string;
+  /** What this round teaches, for bringing it back later: an hour, a kind of time, or a kind of sum. */
+  key: string;
 }
 
 export const timeKey = (t: ClockTime): string => `${t.hour}:${String(t.minute).padStart(2, '0')}`;
@@ -71,8 +73,21 @@ function withChoices(answer: ClockTime, wrong: ClockTime[], count: number, rng: 
  * Tier 4 (Sharp 9+): work out the time some minutes later
  *
  * `avoid` is the previous round's clock, so it never comes up twice in a row.
+ * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
-export function generateClockRound(tier: number, avoid?: ClockTime, rng: () => number = Math.random): ClockRound {
+export function generateClockRound(
+  tier: number,
+  avoid?: ClockTime,
+  rng: () => number = Math.random,
+  want?: string,
+): ClockRound {
+  let round = makeClockRound(tier, avoid, rng);
+  // Every key turns up often (at worst one round in twelve), so asking again is quick.
+  for (let i = 0; want && round.key !== want && i < 400; i++) round = makeClockRound(tier, avoid, rng);
+  return round;
+}
+
+function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => number): ClockRound {
   const clamped = Math.max(1, Math.min(4, tier));
   const minutes = clamped <= 2 ? [0] : clamped === 3 ? [15, 30, 45] : Array.from({ length: 12 }, (_, i) => i * 5);
 
@@ -91,6 +106,7 @@ export function generateClockRound(tier: number, avoid?: ClockTime, rng: () => n
       answer: shown,
       choices: withChoices(shown, wrong, 3, rng),
       prompt: clamped === 1 ? 'Find the clock that looks the same!' : 'What time is it?',
+      key: timeKey(shown),
     };
   }
 
@@ -107,6 +123,7 @@ export function generateClockRound(tier: number, avoid?: ClockTime, rng: () => n
       answer: shown,
       choices: withChoices(shown, wrong, 4, rng),
       prompt: 'What time is it?',
+      key: `:${shown.minute}`,
     };
   }
 
@@ -125,5 +142,6 @@ export function generateClockRound(tier: number, avoid?: ClockTime, rng: () => n
     answer,
     choices: withChoices(answer, wrong, 4, rng, shown),
     prompt: `What time will it be in ${minutesLater} minutes?`,
+    key: answer.hour === shown.hour ? 'within' : 'cross',
   };
 }

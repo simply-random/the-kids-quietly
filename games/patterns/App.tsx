@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
+import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
@@ -49,6 +49,12 @@ function TokenGlyph({ token, size = 46 }: { token: PatternToken; size?: number }
   );
 }
 
+/** Something due to come back if there is any, otherwise a fresh round. */
+function nextRound(profileId: string, tier: number, previous?: PatternRound): PatternRound {
+  const due = nextReview(profileId, 'patterns', tier, previous?.key);
+  return generatePatternRound(due?.tier ?? tier, Math.random, due?.key);
+}
+
 export function PatternsApp() {
   const { active } = useProfiles();
   const stageCfg = STAGES[active.stage];
@@ -56,7 +62,7 @@ export function PatternsApp() {
   const [tier, setTier] = useState<number>(() =>
     getInitialTier(active.id, active.stage, 'patterns'),
   );
-  const [round, setRound] = useState<PatternRound>(() => generatePatternRound(tier));
+  const [round, setRound] = useState<PatternRound>(() => nextRound(active.id, tier));
   const [solved, setSolved] = useState(false);
   const [misses, setMisses] = useState(0);
   const [wobbleId, setWobbleId] = useState<string | null>(null);
@@ -64,23 +70,26 @@ export function PatternsApp() {
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
   const nextTimer = useRef<number | undefined>(undefined);
+  /** A grown-up or child asked for a hint this round. */
+  const helped = useRef(false);
 
   useEffect(() => () => window.clearTimeout(nextTimer.current), []);
 
   const startFresh = useCallback(
-    (nextTier: number) => {
+    (nextTier: number, previous: PatternRound) => {
+      helped.current = false;
       // Starting early must cancel the round already queued after a celebration.
       window.clearTimeout(nextTimer.current);
-      const nextRound = generatePatternRound(nextTier);
-      setRound(nextRound);
+      const next = nextRound(active.id, nextTier, previous);
+      setRound(next);
       setSolved(false);
       setMisses(0);
       setWobbleId(null);
       setShowHint(false);
       setSticker(null);
-      speakCalm(nextRound.spokenPrompt, active.speechEnabled);
+      speakCalm(next.spokenPrompt, active.speechEnabled);
     },
-    [active.speechEnabled],
+    [active.id, active.speechEnabled],
   );
 
   useEffect(() => {
@@ -97,10 +106,14 @@ export function PatternsApp() {
       setSticker(earned);
       incrementSessionRound(active.id);
       setSessionTick((t) => t + 1);
-      const res = recordRoundCompletion(active.id, active.stage, 'patterns', misses);
+      const res = recordRoundCompletion(active.id, active.stage, 'patterns', misses, {
+        tier: round.tier,
+        key: round.key,
+        stumbled: misses > 0 || helped.current,
+      });
       setTier(res.next.tier);
       nextTimer.current = window.setTimeout(() => {
-        startFresh(res.next.tier);
+        startFresh(res.next.tier, round);
       }, 1250);
     } else {
       kidSfx.gentleNudge();
@@ -121,10 +134,13 @@ export function PatternsApp() {
       onTierChange={(nextTier) => {
         setTier(nextTier);
         setManualTier(active.id, 'patterns', nextTier);
-        startFresh(nextTier);
+        startFresh(nextTier, round);
       }}
-      onRestart={() => startFresh(tier)}
-      onHint={() => setShowHint(true)}
+      onRestart={() => startFresh(tier, round)}
+      onHint={() => {
+        helped.current = true;
+        setShowHint(true);
+      }}
       spokenPrompt={round.spokenPrompt}
       celebrationSticker={sticker}
       sessionTick={sessionTick}

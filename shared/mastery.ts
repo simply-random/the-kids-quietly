@@ -1,3 +1,4 @@
+import { pickReview, updateReview, type AskedItem, type ReviewItem } from './review';
 import { getGameMeta, type GameId, type StageId } from './stages';
 
 export const MASTERY_KEY = 'the-kids-quietly-mastery-v1';
@@ -10,6 +11,10 @@ export interface MasteryRecord {
   recent?: RecentRound[];
   /** When the last round was finished (ms). */
   lastPlayed?: number;
+  /** Things to bring back, because the child stumbled on them. */
+  review?: ReviewItem[];
+  /** Round count when something was last brought back. */
+  lastReview?: number;
 }
 
 export interface RecentRound {
@@ -108,6 +113,7 @@ export function recordRoundCompletion(
   stage: StageId,
   gameId: GameId,
   missesInRound: number,
+  asked?: AskedItem,
 ): { next: MasteryRecord; steppedUp: boolean } {
   const meta = getGameMeta(gameId);
   const store = loadStore();
@@ -116,10 +122,20 @@ export function recordRoundCompletion(
     smoothStreak: 0,
     roundsCompleted: 0,
   };
-  const result = computeNextMastery(current, missesInRound, meta.maxTier);
-  result.next.recent = [...(current.recent ?? []), { tier: current.tier, misses: missesInRound }].slice(
-    -RECENT_ROUNDS_KEPT,
-  );
+  const roundTier = asked?.tier ?? current.tier;
+  // Something brought back from an easier level is practice: it moves the level neither up nor down.
+  const result =
+    roundTier < current.tier
+      ? { next: { ...current, roundsCompleted: current.roundsCompleted + 1 }, steppedUp: false }
+      : computeNextMastery(current, missesInRound, meta.maxTier);
+  const { next } = result;
+  next.recent = [...(current.recent ?? []), { tier: roundTier, misses: missesInRound }].slice(-RECENT_ROUNDS_KEPT);
+  if (asked) {
+    const { items, wasReview } = updateReview(current.review ?? [], asked, next.roundsCompleted);
+    // Far below the child's level now, so no longer worth asking.
+    next.review = items.filter((i) => i.tier >= next.tier - 1);
+    next.lastReview = wasReview ? next.roundsCompleted : current.lastReview;
+  }
   result.next.lastPlayed = Date.now();
   store[profileId] = {
     ...(store[profileId] ?? {}),
@@ -127,6 +143,17 @@ export function recordRoundCompletion(
   };
   saveStore(store);
   return result;
+}
+
+/** What to bring back in the next round, if anything is due. */
+export function nextReview(
+  profileId: string,
+  gameId: GameId,
+  tier: number,
+  avoidKey?: string,
+): ReviewItem | undefined {
+  const record = loadStore()[profileId]?.[gameId];
+  return record && pickReview(record, tier, avoidKey);
 }
 
 /** Moves every game a child has played to the new stage's default tier, keeping their round counts. */
@@ -140,6 +167,7 @@ export function resetTiersForStage(profileId: string, stage: StageId): void {
       ...record,
       tier: getGameMeta(id).defaultTierByStage[stage],
       smoothStreak: 0,
+      review: undefined,
     };
   }
   store[profileId] = next;

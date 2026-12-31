@@ -30,6 +30,8 @@ export interface LettersRound {
   mode: 'match' | 'first' | 'build';
   /** Lowercase word, or the single uppercase letter to match. */
   answer: string;
+  /** What this round teaches, for bringing it back later: the letter or the word. */
+  key: string;
   picture?: WordPicture;
   clue?: string;
   /** Letters to pick from. */
@@ -139,17 +141,25 @@ function extraLetters(word: string, count: number, rng: () => number): string[] 
  * Tier 4 (Sharp 9+): spell a longer word from a clue
  *
  * `avoid` is the previous answer, so the same word never comes up twice in a row.
+ * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
 export function generateLettersRound(
   tier: number,
   avoid?: string,
   rng: () => number = Math.random,
+  want?: string,
 ): LettersRound {
+  /** Narrows to the wanted entries, unless there are none. */
+  const wanted = <T,>(all: readonly T[], matches: (entry: T) => boolean): readonly T[] => {
+    const found = want ? all.filter(matches) : [];
+    return found.length > 0 ? found : all;
+  };
+
   const clamped = Math.max(1, Math.min(4, tier));
 
   if (clamped === 1) {
     const capitals = ALPHABET.map((l) => l.toUpperCase());
-    const answer = pick(capitals.filter((l) => l !== avoid), rng);
+    const answer = pick(wanted(capitals.filter((l) => l !== avoid), (l) => l === want), rng);
     const others = shuffle(
       capitals.filter((l) => l !== answer && !areConfusable(l, answer, 'look')),
       rng,
@@ -158,6 +168,7 @@ export function generateLettersRound(
       tier: 1,
       mode: 'match',
       answer,
+      key: answer,
       tiles: shuffle([answer, ...others], rng),
       spokenPrompt: `Find the letter ${answer}!`,
       textPrompt: 'Find the same letter',
@@ -165,7 +176,10 @@ export function generateLettersRound(
   }
 
   if (clamped === 2) {
-    const entry = pick(PICTURE_WORDS.filter((w) => w.first && w.word !== avoid), rng);
+    const entry = pick(
+      wanted(PICTURE_WORDS.filter((w) => w.first && w.word !== avoid), (w) => w.word[0] === want),
+      rng,
+    );
     const first = entry.word[0];
     const others = shuffle(
       ALPHABET.filter((l) => l !== first && !areConfusable(l, first, 'sound')),
@@ -175,6 +189,7 @@ export function generateLettersRound(
       tier: 2,
       mode: 'first',
       answer: entry.word,
+      key: first,
       picture: entry.picture,
       tiles: shuffle([first, ...others], rng),
       spokenPrompt: `What letter does ${entry.word} start with?`,
@@ -183,11 +198,15 @@ export function generateLettersRound(
   }
 
   if (clamped === 3) {
-    const entry = pick(PICTURE_WORDS.filter((w) => w.build && w.word !== avoid), rng);
+    const entry = pick(
+      wanted(PICTURE_WORDS.filter((w) => w.build && w.word !== avoid), (w) => w.word === want),
+      rng,
+    );
     return {
       tier: 3,
       mode: 'build',
       answer: entry.word,
+      key: entry.word,
       picture: entry.picture,
       tiles: shuffle([...entry.word, ...extraLetters(entry.word, 2, rng)], rng),
       spokenPrompt: `Build the word ${entry.word}!`,
@@ -195,11 +214,12 @@ export function generateLettersRound(
     };
   }
 
-  const entry = pick(CLUE_WORDS.filter((w) => w.word !== avoid), rng);
+  const entry = pick(wanted(CLUE_WORDS.filter((w) => w.word !== avoid), (w) => w.word === want), rng);
   return {
     tier: 4,
     mode: 'build',
     answer: entry.word,
+    key: entry.word,
     clue: entry.clue,
     tiles: shuffle([...entry.word, ...extraLetters(entry.word, 3, rng)], rng),
     spokenPrompt: `Spell ${entry.word}. ${entry.clue}.`,
