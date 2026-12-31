@@ -9,6 +9,7 @@ export function createGameViteConfig(gameId: string, port: number) {
     publicDir: path.resolve(process.cwd(), `games/${gameId}/public`),
     plugins: [react()],
     build: {
+      target: 'es2020',
       outDir: process.env.VITE_OUT_DIR
         ? path.resolve(process.cwd(), process.env.VITE_OUT_DIR)
         : path.resolve(process.cwd(), `dist-${gameId}`),

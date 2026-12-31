@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
@@ -32,13 +33,16 @@ function TokenGlyph({ token, size = 46 }: { token: PatternToken; size?: number }
 
   return (
     <svg viewBox="0 0 60 60" width={size} height={size} aria-hidden="true">
-      {token.shape === 'circle' && <circle cx="30" cy="30" r="24" fill={token.color} />}
-      {token.shape === 'square' && <rect x="8" y="8" width="44" height="44" rx="10" fill={token.color} />}
-      {token.shape === 'triangle' && <polygon points="30,6 54,52 6,52" fill={token.color} />}
+      {token.shape === 'circle' && <circle cx="30" cy="30" r="22" fill={token.color} stroke="currentColor" strokeWidth="2.5" />}
+      {token.shape === 'square' && <rect x="8" y="8" width="44" height="44" rx="10" fill={token.color} stroke="currentColor" strokeWidth="2.5" />}
+      {token.shape === 'triangle' && <polygon points="30,6 54,52 6,52" fill={token.color} stroke="currentColor" strokeWidth="2.5" />}
+      {token.shape === 'diamond' && <polygon points="30,5 55,30 30,55 5,30" fill={token.color} stroke="currentColor" strokeWidth="2.5" />}
       {token.shape === 'star' && (
         <polygon
           points="30,5 37,22 55,22 40,33 46,51 30,40 14,51 20,33 5,22 23,22"
           fill={token.color}
+          stroke="currentColor"
+          strokeWidth="2.5"
         />
       )}
     </svg>
@@ -120,8 +124,8 @@ export function PatternsApp() {
       sessionTick={sessionTick}
     >
       <div className="train-track" aria-label="Pattern sequence">
-        <span style={{ fontSize: '2.2rem' }} aria-hidden="true">
-          🚂
+        <span style={{ display: 'inline-flex', alignItems: 'center' }} aria-hidden="true">
+          <KidIcon name="train" size={38} />
         </span>
         {round.sequence.map((tok, i) => (
           <div key={`${tok.id}-${i}`} className="train-car">

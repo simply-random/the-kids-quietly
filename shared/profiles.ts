@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { STICKER_IDS } from './Icons';
 import type { GameId, StageId } from './stages';
 
 const PROFILES_KEY = 'the-kids-quietly-profiles-v1';
@@ -82,16 +83,11 @@ export function getActiveProfile(store: ProfileStore = loadProfileStore()): Chil
   return store.profiles.find((p) => p.id === store.activeId) ?? store.profiles[0] ?? DEFAULT_PROFILE;
 }
 
-const STICKER_POOL = [
-  '⭐', '🌟', '🌈', '🦋', '🐞', '🌻', '🍄', '🚀', '🚂', '🎈',
-  '🐳', '🦊', '🐢', '🦉', '🐝', '🍎', '🍓', '🎨', '🎵', '🌙',
-];
-
 export function awardSticker(profileId?: string): string {
   const store = loadProfileStore();
   const targetId = profileId ?? store.activeId;
   const profile = store.profiles.find((p) => p.id === targetId);
-  const nextSticker = STICKER_POOL[(profile?.stickers.length ?? 0) % STICKER_POOL.length];
+  const nextSticker = STICKER_IDS[(profile?.stickers.length ?? 0) % STICKER_IDS.length];
   const nextStore: ProfileStore = {
     ...store,
     profiles: store.profiles.map((p) =>

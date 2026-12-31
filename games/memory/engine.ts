@@ -1,7 +1,8 @@
+import type { StickerId } from '../../shared/Icons';
+
 export interface MemoryCard {
   uid: string;
-  pairId: string;
-  emoji: string;
+  pairId: StickerId;
   label: string;
   matched: boolean;
 }
@@ -12,15 +13,15 @@ export interface MemoryDeck {
   cards: MemoryCard[];
 }
 
-const SYMBOLS: readonly { id: string; emoji: string; label: string }[] = [
-  { id: 'fox', emoji: '🦊', label: 'Fox' },
-  { id: 'whale', emoji: '🐳', label: 'Whale' },
-  { id: 'sunflower', emoji: '🌻', label: 'Sunflower' },
-  { id: 'butterfly', emoji: '🦋', label: 'Butterfly' },
-  { id: 'strawberry', emoji: '🍓', label: 'Strawberry' },
-  { id: 'turtle', emoji: '🐢', label: 'Turtle' },
-  { id: 'owl', emoji: '🦉', label: 'Owl' },
-  { id: 'rocket', emoji: '🚀', label: 'Rocket' },
+const SYMBOLS: readonly { id: StickerId; label: string }[] = [
+  { id: 'star', label: 'Star' },
+  { id: 'sun', label: 'Sun' },
+  { id: 'flower', label: 'Flower' },
+  { id: 'rocket', label: 'Rocket' },
+  { id: 'heart', label: 'Heart' },
+  { id: 'moon', label: 'Moon' },
+  { id: 'fish', label: 'Fish' },
+  { id: 'tree', label: 'Tree' },
 ];
 
 function shuffle<T>(arr: readonly T[], rng: () => number): T[] {
@@ -46,8 +47,8 @@ export function createMemoryDeck(tier: number, rng: () => number = Math.random):
   const chosen = shuffle(SYMBOLS, rng).slice(0, pairCount);
   const raw: MemoryCard[] = [];
   for (const sym of chosen) {
-    raw.push({ uid: `${sym.id}-a`, pairId: sym.id, emoji: sym.emoji, label: sym.label, matched: false });
-    raw.push({ uid: `${sym.id}-b`, pairId: sym.id, emoji: sym.emoji, label: sym.label, matched: false });
+    raw.push({ uid: `${sym.id}-a`, pairId: sym.id, label: sym.label, matched: false });
+    raw.push({ uid: `${sym.id}-b`, pairId: sym.id, label: sym.label, matched: false });
   }
 
   return {

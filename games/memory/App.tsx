@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { KidIcon, StickerSvg } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
@@ -123,10 +124,10 @@ export function MemoryApp() {
               aria-label={isOpen ? card.label : 'Hidden card'}
             >
               {isOpen ? (
-                <span>{card.emoji}</span>
+                <StickerSvg id={card.pairId} size={56} />
               ) : (
                 <span className="memory-back-mark" aria-hidden="true">
-                  ✦
+                  <KidIcon name="sparkle" size={28} />
                 </span>
               )}
             </button>

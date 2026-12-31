@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getSoundMode, kidSfx, setSoundMode, type SoundMode } from '../shared/audio';
+import { AvatarSvg, KidIcon, StickerSvg } from '../shared/Icons';
 import { getInitialTier, setManualTier } from '../shared/mastery';
 import { ParentGate } from '../shared/ParentGate';
 import { AVATARS, useProfiles, type AvatarId } from '../shared/profiles';
@@ -174,7 +175,7 @@ export function HubApp() {
       <header className="hub-header">
         <div className="hub-profile-pill">
           <span className="hub-avatar-circle" aria-hidden="true">
-            {avatarInfo.emoji}
+            <AvatarSvg id={avatarInfo.id} size={32} />
           </span>
           <div className="hub-brand-text">
             <h1>{stageCfg.showTextLabels ? 'The Kids, Quietly' : active.name}</h1>
@@ -196,7 +197,7 @@ export function HubApp() {
             }}
             aria-label={`Sticker jar: ${active.stickers.length} stickers`}
           >
-            <span>🫙</span>
+            <KidIcon name="jar" size={22} />
             <span>{active.stickers.length}</span>
           </button>
 
@@ -206,7 +207,7 @@ export function HubApp() {
             onClick={openParentCorner}
             aria-label="Parent Corner"
           >
-            <span>🔒</span>
+            <KidIcon name="lock" size={16} />
             <span>Grown-Ups</span>
           </button>
         </div>
@@ -246,9 +247,12 @@ export function HubApp() {
         }}
       >
         <div className="tkq-dialog-head">
-          <h2>🫙 {active.name}&rsquo;s Sticker Jar</h2>
+          <h2>
+            <KidIcon name="jar" size={20} />
+            {active.name}&rsquo;s Sticker Jar
+          </h2>
           <button type="button" className="tkq-btn" onClick={() => setJarOpen(false)} aria-label="Close">
-            ✕
+            <KidIcon name="close" size={18} />
           </button>
         </div>
         <div className="tkq-dialog-body">
@@ -260,7 +264,7 @@ export function HubApp() {
             <div className="sticker-jar-grid">
               {active.stickers.map((s, idx) => (
                 <div key={`${s}-${idx}`} className="sticker-cell">
-                  {s}
+                  <StickerSvg id={s} size={36} />
                 </div>
               ))}
             </div>
@@ -293,7 +297,7 @@ export function HubApp() {
         <div className="tkq-dialog-head">
           <h2>Parent Corner</h2>
           <button type="button" className="tkq-btn" onClick={() => setParentOpen(false)} aria-label="Close">
-            ✕
+            <KidIcon name="close" size={18} />
           </button>
         </div>
         <div className="tkq-dialog-body">
@@ -301,19 +305,17 @@ export function HubApp() {
           <div className="parent-section">
             <span className="parent-label">Child Profile</span>
             <div className="parent-pill-row">
-              {store.profiles.map((p) => {
-                const av = AVATARS.find((a) => a.id === p.avatar) ?? AVATARS[0];
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={`parent-chip${p.id === active.id ? ' is-active' : ''}`}
-                    onClick={() => switchProfile(p.id)}
-                  >
-                    {av.emoji} {p.name}
-                  </button>
-                );
-              })}
+              {store.profiles.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`parent-chip${p.id === active.id ? ' is-active' : ''}`}
+                  onClick={() => switchProfile(p.id)}
+                >
+                  <AvatarSvg id={p.avatar} size={20} />
+                  <span>{p.name}</span>
+                </button>
+              ))}
             </div>
             {store.profiles.length > 1 && (
               <button
@@ -371,14 +373,20 @@ export function HubApp() {
           <div className="parent-section">
             <span className="parent-label">Look &amp; Sound</span>
             <div className="parent-pill-row">
-              {(['paper', 'bedtime', 'auto'] as ThemeMode[]).map((m) => (
+              {(['paper', 'bedtime', 'eink', 'auto'] as ThemeMode[]).map((m) => (
                 <button
                   key={m}
                   type="button"
                   className={`parent-chip${theme === m ? ' is-active' : ''}`}
                   onClick={() => setTheme(m)}
                 >
-                  {m === 'paper' ? 'Paper Light' : m === 'bedtime' ? 'Bedtime Dark' : 'Auto'}
+                  {m === 'paper'
+                    ? 'Paper Light'
+                    : m === 'bedtime'
+                      ? 'Bedtime Dark'
+                      : m === 'eink'
+                        ? 'E-Ink / Kindle'
+                        : 'Auto'}
                 </button>
               ))}
             </div>
@@ -462,8 +470,9 @@ export function HubApp() {
                   type="button"
                   className={`parent-chip${newAvatar === a.id ? ' is-active' : ''}`}
                   onClick={() => setNewAvatar(a.id)}
+                  aria-label={a.label}
                 >
-                  {a.emoji}
+                  <AvatarSvg id={a.id} size={24} />
                 </button>
               ))}
             </div>

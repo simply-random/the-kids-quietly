@@ -1,27 +1,31 @@
+import type { AvatarId } from '../../shared/profiles';
+
+export type TreatKind = 'berry' | 'apple' | 'star' | 'acorn';
+
 export interface NumbersRound {
   tier: number;
   mode: 'count' | 'make10' | 'balance';
   target: number;
   starting: number;
   leftSumLabel?: string;
-  berryEmoji: string;
-  animalEmoji: string;
+  treatKind: TreatKind;
+  animalId: AvatarId;
   spokenPrompt: string;
 }
 
-const ANIMALS = ['🐻', '🦊', '🐼', '🐨', '🐸', '🐰'];
-const BERRIES = ['🍓', '🫐', '🍎', '🍒', '🍇', '🍊'];
+const ANIMALS: readonly AvatarId[] = ['bear', 'fox', 'owl', 'turtle', 'bunny', 'whale'];
+const TREATS: readonly TreatKind[] = ['berry', 'apple', 'star', 'acorn'];
 
 /**
- * Tier 1 (Early 3-5): Count & Feed 1 to 5 berries
- * Tier 2 (Emerging 5-7): Count & Feed 4 to 10 berries
- * Tier 3 (Independent 7-9): Make 10 (given starting berries, add the rest to reach 10)
+ * Tier 1 (Early 3-5): Count & Feed 1 to 5 treats
+ * Tier 2 (Emerging 5-7): Count & Feed 4 to 10 treats
+ * Tier 3 (Independent 7-9): Make 10 (given starting treats, add the rest to reach 10)
  * Tier 4 (Sharp 9+): Balance equation (e.g. 6 + 5 = 4 + ?)
  */
 export function generateNumbersRound(tier: number, rng: () => number = Math.random): NumbersRound {
   const clamped = Math.max(1, Math.min(4, tier));
-  const animalEmoji = ANIMALS[Math.floor(rng() * ANIMALS.length)];
-  const berryEmoji = BERRIES[Math.floor(rng() * BERRIES.length)];
+  const animalId = ANIMALS[Math.floor(rng() * ANIMALS.length)];
+  const treatKind = TREATS[Math.floor(rng() * TREATS.length)];
 
   if (clamped === 1) {
     const target = Math.floor(rng() * 5) + 1;
@@ -30,8 +34,8 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
       mode: 'count',
       target,
       starting: 0,
-      berryEmoji,
-      animalEmoji,
+      treatKind,
+      animalId,
       spokenPrompt: `Tap ${target} ${target === 1 ? 'treat' : 'treats'}!`,
     };
   }
@@ -43,8 +47,8 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
       mode: 'count',
       target,
       starting: 0,
-      berryEmoji,
-      animalEmoji,
+      treatKind,
+      animalId,
       spokenPrompt: `Count out ${target} treats!`,
     };
   }
@@ -56,8 +60,8 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
       mode: 'make10',
       target: 10,
       starting,
-      berryEmoji,
-      animalEmoji,
+      treatKind,
+      animalId,
       spokenPrompt: `You have ${starting}. Add more to make 10!`,
     };
   }
@@ -73,8 +77,8 @@ export function generateNumbersRound(tier: number, rng: () => number = Math.rand
     target: total,
     starting,
     leftSumLabel: `${a} + ${b}`,
-    berryEmoji,
-    animalEmoji,
+    treatKind,
+    animalId,
     spokenPrompt: `Balance the scale to match ${a} plus ${b}!`,
   };
 }

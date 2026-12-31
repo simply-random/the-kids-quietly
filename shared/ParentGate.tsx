@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { KidIcon } from './Icons';
 
 interface ParentGateProps {
   open: boolean;
@@ -8,9 +9,26 @@ interface ParentGateProps {
 
 const HOLD_MS = 1400;
 
+interface MathChallenge {
+  a: number;
+  b: number;
+  answer: number;
+  options: number[];
+}
+
+function makeMathChallenge(): MathChallenge {
+  const a = Math.floor(Math.random() * 5) + 3; // 3..7
+  const b = Math.floor(Math.random() * 4) + 2; // 2..5
+  const answer = a + b;
+  const set = new Set<number>([answer, answer + 2, Math.max(2, answer - 1)]);
+  const options = [...set].sort((x, y) => x - y);
+  return { a, b, answer, options };
+}
+
 export function ParentGate({ open, onUnlock, onClose }: ParentGateProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [progress, setProgress] = useState(0);
+  const [math, setMath] = useState<MathChallenge>(() => makeMathChallenge());
   const timerRef = useRef<number | null>(null);
   const startedRef = useRef<number>(0);
 
@@ -19,6 +37,7 @@ export function ParentGate({ open, onUnlock, onClose }: ParentGateProps) {
     if (!dialog) return;
     if (open && !dialog.open) {
       setProgress(0);
+      setMath(makeMathChallenge());
       dialog.showModal();
     } else if (!open && dialog.open) {
       dialog.close();
@@ -61,15 +80,39 @@ export function ParentGate({ open, onUnlock, onClose }: ParentGateProps) {
       }}
     >
       <div className="tkq-dialog-head">
-        <h2>Grown-Ups Only</h2>
+        <h2>
+          <KidIcon name="lock" size={20} />
+          Grown-Ups Only
+        </h2>
         <button type="button" className="tkq-btn" onClick={onClose} aria-label="Close">
-          ✕
+          <KidIcon name="close" size={18} />
         </button>
       </div>
       <div className="tkq-dialog-body">
         <p style={{ margin: 0, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
-          Press and hold the button below for a moment to open Parent Corner.
+          Tap the answer to <strong>{math.a} + {math.b}</strong> (great for Kindle &amp; stylus):
         </p>
+        <div className="gate-math-row">
+          {math.options.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              className="gate-math-btn"
+              onClick={() => {
+                if (opt === math.answer) {
+                  onUnlock();
+                } else {
+                  setMath(makeMathChallenge());
+                }
+              }}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+
+        <div className="gate-divider">or</div>
+
         <button
           type="button"
           className="gate-hold-btn"
@@ -77,12 +120,7 @@ export function ParentGate({ open, onUnlock, onClose }: ParentGateProps) {
           onPointerUp={stopHold}
           onPointerLeave={stopHold}
           onPointerCancel={stopHold}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onUnlock();
-            }
-          }}
+          onContextMenu={(e) => e.preventDefault()}
         >
           <span className="gate-hold-fill" style={{ width: `${progress}%` }} />
           <span className="gate-hold-label">

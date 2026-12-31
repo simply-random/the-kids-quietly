@@ -8,6 +8,7 @@ export default defineConfig({
   publicDir: path.resolve(process.cwd(), 'hub/public'),
   plugins: [react()],
   build: {
+    target: 'es2020',
     outDir: path.resolve(process.cwd(), 'dist-hub'),
     emptyOutDir: true,
   },

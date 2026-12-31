@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, PENTATONIC_NOTES, playMarimba } from '../../shared/audio';
+import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
@@ -134,7 +135,8 @@ export function EchoApp() {
             playSequence(round.sequence);
           }}
         >
-          🎵 Echo
+          <KidIcon name="music" size={18} />
+          <span>Echo</span>
         </button>
         <button
           type="button"
@@ -145,7 +147,8 @@ export function EchoApp() {
             setMode('free');
           }}
         >
-          🎹 Free Play
+          <KidIcon name="piano" size={18} />
+          <span>Free Play</span>
         </button>
         {mode === 'echo' && (
           <button
@@ -154,7 +157,8 @@ export function EchoApp() {
             onClick={() => playSequence(round.sequence)}
             disabled={playingDemo}
           >
-            ▶ Listen
+            <KidIcon name="play" size={16} />
+            <span>Listen</span>
           </button>
         )}
       </div>

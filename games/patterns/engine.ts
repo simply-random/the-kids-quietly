@@ -1,4 +1,4 @@
-export type PatternShape = 'circle' | 'square' | 'triangle' | 'star';
+export type PatternShape = 'circle' | 'square' | 'triangle' | 'star' | 'diamond';
 
 export interface PatternToken {
   id: string;
@@ -20,7 +20,7 @@ const PALETTE: readonly PatternToken[] = [
   { id: 'blue-square', color: '#5b8def', shape: 'square' },
   { id: 'green-triangle', color: '#3d9970', shape: 'triangle' },
   { id: 'gold-star', color: '#eab308', shape: 'star' },
-  { id: 'berry-circle', color: '#d9779b', shape: 'circle' },
+  { id: 'berry-diamond', color: '#d9779b', shape: 'diamond' },
 ];
 
 function shuffle<T>(arr: readonly T[], rng: () => number): T[] {

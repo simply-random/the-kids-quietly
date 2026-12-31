@@ -48,3 +48,12 @@
   opacity: 0.25;
   pointer-events: none;
 }
+
+:root[data-theme='eink'] .shape-slot:not(.shape-slot--matched) svg {
+  opacity: 0.32;
+}
+
+:root[data-theme='eink'] .shape-piece--selected {
+  outline: 4px solid #000000;
+  outline-offset: 2px;
+}

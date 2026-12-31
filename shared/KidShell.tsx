@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { getSoundMode, kidSfx, setSoundMode, type SoundMode } from './audio';
+import { KidIcon, StickerSvg } from './Icons';
 import { ParentGate } from './ParentGate';
 import { useProfiles } from './profiles';
 import { registerOfflineSW } from './pwa';
@@ -64,14 +65,14 @@ export function KidShell({
     if (next !== 'off') kidSfx.tap();
   };
 
-  const soundIcon = soundMode === 'off' ? '🔇' : soundMode === 'soft' ? '🔉' : '🔊';
+  const soundIconName = soundMode === 'off' ? 'soundOff' : soundMode === 'soft' ? 'soundSoft' : 'soundOn';
 
   return (
     <div className="kid-shell" style={{ '--game-accent': meta.accent } as CSSProperties}>
       <header className="kid-topbar">
         <div className="kid-topbar-left">
           <a href={hubHref} className="kid-icon-btn" aria-label="Home" title="Home">
-            🏠
+            <KidIcon name="home" size={26} />
           </a>
           {stageCfg.showTextLabels && (
             <div className="kid-title-group">
@@ -92,7 +93,7 @@ export function KidShell({
               aria-label="Hint"
               title="Hint"
             >
-              💡
+              <KidIcon name="hint" size={24} />
             </button>
           )}
 
@@ -104,7 +105,7 @@ export function KidShell({
               aria-label={`Sound: ${soundMode}`}
               title={`Sound: ${soundMode}`}
             >
-              {soundIcon}
+              <KidIcon name={soundIconName} size={24} />
             </button>
           )}
 
@@ -118,7 +119,7 @@ export function KidShell({
             aria-label="New round"
             title="New round"
           >
-            ↻
+            <KidIcon name="replay" size={24} />
           </button>
         </div>
       </header>
@@ -159,8 +160,8 @@ export function KidShell({
       <main className="kid-stage-main">
         {celebrationSticker && (
           <div className="kid-celebrate-banner" role="status" aria-live="polite">
-            <span style={{ fontSize: '1.8rem' }}>{celebrationSticker}</span>
-            <span>{stageCfg.showTextLabels ? 'Nice work!' : '✨'}</span>
+            <StickerSvg id={celebrationSticker} size={34} />
+            <span>{stageCfg.showTextLabels ? 'Nice work!' : <KidIcon name="sparkle" size={22} />}</span>
           </div>
         )}
         {children}
@@ -169,7 +170,7 @@ export function KidShell({
       {limitReached && (
         <div className="kid-winddown" role="dialog" aria-modal="true" aria-label="All done for now">
           <div className="kid-winddown-card">
-            <div className="kid-winddown-moon">🌙</div>
+            <KidIcon name="moon" size={60} />
             <h2>All done for now</h2>
             <p>
               {active.name} played {limit} calm {limit === 1 ? 'round' : 'rounds'}. Time for a little break.
