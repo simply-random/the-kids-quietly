@@ -1,6 +1,6 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese';
 
 export interface StageConfig {
   id: StageId;
@@ -178,6 +178,19 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['Match Clocks', "O'Clock", 'Half & Quarter', 'Minutes Later'],
+  },
+  {
+    id: 'chinese',
+    name: 'Chinese Words',
+    shortName: 'Chinese',
+    tagline: 'Hear Mandarin words, read characters, and build new words.',
+    accent: '#c0392b',
+    softBg: '#fbeeec',
+    devPort: 5298,
+    minStage: 'early',
+    maxTier: 4,
+    defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
+    tierLabels: ['Hear & Find', 'Read Characters', 'Sounds & Tones', 'Build Words'],
   },
 ];
 

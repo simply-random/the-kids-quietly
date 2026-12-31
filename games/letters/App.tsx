@@ -1,23 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
-import { AvatarSvg, KidIcon, StickerSvg } from '../../shared/Icons';
+import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
-import { generateLettersRound, isNextLetter, lettersNeeded, type LettersRound, type WordPicture } from './engine';
-import { ItemSvg } from './pictures';
-
-function Picture({ picture }: { picture: WordPicture }) {
-  return (
-    <div className="letters-picture" aria-hidden="true">
-      {picture.set === 'sticker' && <StickerSvg id={picture.id} size={104} />}
-      {picture.set === 'animal' && <AvatarSvg id={picture.id} size={104} />}
-      {picture.set === 'item' && <ItemSvg id={picture.id} size={104} />}
-    </div>
-  );
-}
+import { WordPictureSvg } from '../../shared/WordPictures';
+import { generateLettersRound, isNextLetter, lettersNeeded, type LettersRound } from './engine';
 
 /** Something due to come back if there is any, otherwise a fresh round. */
 function nextRound(profileId: string, tier: number, previous?: LettersRound): LettersRound {
@@ -131,7 +121,11 @@ export function LettersApp() {
             {round.answer}
           </div>
         )}
-        {round.picture && <Picture picture={round.picture} />}
+        {round.picture && (
+          <div className="letters-picture" aria-hidden="true">
+            <WordPictureSvg picture={round.picture} size={104} />
+          </div>
+        )}
         {round.clue && <p className="letters-clue">{round.clue}</p>}
 
         {round.mode !== 'match' && (

@@ -1,28 +1,6 @@
+import type { ItemId, WordPicture } from '../../shared/WordPictures';
 import type { StickerId } from '../../shared/Icons';
 import type { AvatarId } from '../../shared/profiles';
-
-/** Everyday things drawn in pictures.tsx; each id is also the word. */
-export type ItemId =
-  | 'cup'
-  | 'hat'
-  | 'key'
-  | 'egg'
-  | 'bus'
-  | 'ball'
-  | 'book'
-  | 'kite'
-  | 'bell'
-  | 'cake'
-  | 'boat'
-  | 'door'
-  | 'lamp'
-  | 'drum'
-  | 'house';
-
-export type WordPicture =
-  | { set: 'sticker'; id: StickerId }
-  | { set: 'animal'; id: AvatarId }
-  | { set: 'item'; id: ItemId };
 
 export interface LettersRound {
   tier: number;

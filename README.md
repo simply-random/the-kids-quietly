@@ -27,16 +27,21 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
 | **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → First Sounds → Build Words → Spell from Clues | `/letters/` | `npm run dev:letters` (`:5296`) |
 | **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → O'Clock → Half & Quarter → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
+| **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Read Characters → Sounds & Tones → Build Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
 
 ## Bringing Missed Items Back
 
-In Letters & Words, Count & Balance, Tick Tock and Pattern Train, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
+In Letters & Words, Count & Balance, Tick Tock, Pattern Train and Chinese Words, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
+
+## Chinese Words
+
+Spoken by the device's own Mandarin voice, so nothing is downloaded. A device without one shows a note for grown-ups; level 1 always shows the word and its pinyin so it can be read aloud.
 
 ## Run & Build Locally
 
 ```bash
 npm install
 npm test                    # Run Vitest unit tests across all game engines & shared core
-npm run build:hub:all       # Build unified Hub + all 7 games + offline sw.js into dist-hub/
+npm run build:hub:all       # Build unified Hub + all 8 games + offline sw.js into dist-hub/
 npm run preview:hub         # Preview the unified dist-hub/ bundle locally
 ```

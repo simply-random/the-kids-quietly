@@ -1,5 +1,36 @@
 import type { ReactNode } from 'react';
-import type { ItemId } from './engine';
+import { AvatarSvg, StickerSvg, type StickerId } from './Icons';
+import type { AvatarId } from './profiles';
+
+/** Everyday things drawn below. In Letters & Words the id is also the word. */
+export type ItemId =
+  | 'cup'
+  | 'hat'
+  | 'key'
+  | 'egg'
+  | 'bus'
+  | 'ball'
+  | 'book'
+  | 'kite'
+  | 'bell'
+  | 'cake'
+  | 'boat'
+  | 'door'
+  | 'lamp'
+  | 'drum'
+  | 'house'
+  | 'cat'
+  | 'mountain'
+  | 'fire'
+  | 'water'
+  | 'rain'
+  | 'cloud'
+  | 'umbrella';
+
+export type WordPicture =
+  | { set: 'sticker'; id: StickerId }
+  | { set: 'animal'; id: AvatarId }
+  | { set: 'item'; id: ItemId };
 
 const ITEM_ART: Record<ItemId, ReactNode> = {
   cup: (
@@ -99,9 +130,49 @@ const ITEM_ART: Record<ItemId, ReactNode> = {
       <path d="M20 43 V31 H28 V43 Z" fill="#b07d62" />
     </>
   ),
+  cat: (
+    <>
+      <path d="M8 6 L18 13 H30 L40 6 V26 C40 36 33 42 24 42 C15 42 8 36 8 26 Z" fill="#f2a65a" />
+      <path d="M22 28 H26 L24 30.5 Z M24 31 V33 M24 33 C22 36 19 35 18.5 33.5 M24 33 C26 36 29 35 29.5 33.5 M3 27 L12 29 M3 34 L12 32.5 M45 27 L36 29 M45 34 L36 32.5" fill="none" />
+      <circle cx="17" cy="23" r="1.6" fill="currentColor" />
+      <circle cx="31" cy="23" r="1.6" fill="currentColor" />
+    </>
+  ),
+  mountain: (
+    <>
+      <polygon points="33,16 46,41 20,41" fill="#8fa9c9" />
+      <polygon points="18,6 35,41 2,41" fill="#6b7fa3" />
+      <path d="M18 6 L24 18.5 L20 16.5 L17 20 L14 16.5 L11.8 18.8 Z" fill="#ffffff" />
+    </>
+  ),
+  fire: (
+    <>
+      <path d="M25 4 C27 13 38 18 38 30 A14 14 0 0 1 10 30 C10 23 14 20 16 14 C18 17 19 18 20 20 C23 16 25 11 25 4 Z" fill="#e07a5f" />
+      <path d="M25 23 C26 28 31 30 31 36 A7 7 0 0 1 17 36 C17 31 23 29 25 23 Z" fill="#eab308" />
+    </>
+  ),
+  water: (
+    <>
+      <path d="M24 4 C30 14 38 22 38 30 A14 14 0 0 1 10 30 C10 22 18 14 24 4 Z" fill="#5b8def" />
+      <path d="M17 30 A7 7 0 0 0 23 37" fill="none" stroke="#dcecff" strokeWidth="3" />
+    </>
+  ),
+  rain: (
+    <>
+      <path d="M14 28 A8 8 0 0 1 13 12 A11 11 0 0 1 33 10 A9 9 0 0 1 36 28 Z" fill="#8fa9c9" />
+      <path d="M15 33 L12 42 M24 33 L21 42 M33 33 L30 42" stroke="#5b8def" strokeWidth="4" />
+    </>
+  ),
+  cloud: <path transform="translate(0 5)" d="M14 28 A8 8 0 0 1 13 12 A11 11 0 0 1 33 10 A9 9 0 0 1 36 28 Z" fill="#dcecff" />,
+  umbrella: (
+    <>
+      <path d="M24 6 V38 A5 5 0 0 1 14 38" fill="none" strokeWidth="3" />
+      <path d="M4 26 A20 19 0 0 1 44 26 C40 22 35 22 31 26 C27 22 21 22 17 26 C13 22 8 22 4 26 Z" fill="#d9779b" />
+    </>
+  ),
 };
 
-export function ItemSvg({ id, size }: { id: ItemId; size: number }) {
+function ItemSvg({ id, size }: { id: ItemId; size: number }) {
   return (
     <svg
       viewBox="0 0 48 48"
@@ -116,4 +187,10 @@ export function ItemSvg({ id, size }: { id: ItemId; size: number }) {
       {ITEM_ART[id]}
     </svg>
   );
+}
+
+export function WordPictureSvg({ picture, size }: { picture: WordPicture; size: number }) {
+  if (picture.set === 'sticker') return <StickerSvg id={picture.id} size={size} />;
+  if (picture.set === 'animal') return <AvatarSvg id={picture.id} size={size} />;
+  return <ItemSvg id={picture.id} size={size} />;
 }

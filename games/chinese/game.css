@@ -1,0 +1,174 @@
+/* Simplified Chinese fonts first: the app's usual list would pick Japanese character shapes on Apple devices.
+   Kaiti is the handwritten style children learn from; not every device has it. */
+.chinese-word,
+.chinese-slot,
+.chinese-choice {
+  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
+    sans-serif;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.chinese-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 20px 16px;
+  border-radius: 28px;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.chinese-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Side by side under the picture, to keep the card short. */
+.chinese-card--read .chinese-answer {
+  flex-direction: row;
+  gap: 14px;
+}
+
+/* Heights are kept while empty, so nothing jumps when the answer appears. */
+.chinese-word {
+  min-height: 1em;
+  font-size: 5rem;
+  color: var(--game-accent);
+}
+
+.chinese-card--read .chinese-word {
+  font-size: 2.8rem;
+}
+
+.chinese-pinyin {
+  min-height: 1.4em;
+  line-height: 1.4;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.chinese-clue {
+  margin: 0;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.chinese-slots {
+  display: flex;
+  gap: 8px;
+}
+
+.chinese-slot {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  border: 3px solid var(--border);
+  background: var(--bg-subtle);
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+}
+
+.chinese-slot.is-next {
+  border-style: dashed;
+  border-color: var(--game-accent);
+}
+
+.chinese-listen {
+  min-width: 72px;
+  min-height: 52px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.chinese-listen:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chinese-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 560px;
+}
+
+.chinese-choice {
+  width: 100px;
+  height: 100px;
+  padding: 0;
+  border-radius: 24px;
+  border: 3px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 3.4rem;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.14s ease, opacity 0.2s ease;
+}
+
+/* Two by two reads better than three and one. */
+.chinese-choices--tone {
+  max-width: 230px;
+}
+
+.chinese-choices--build .chinese-choice {
+  width: 74px;
+  height: 74px;
+  border-radius: 20px;
+  font-size: 2.6rem;
+}
+
+.chinese-choice:active {
+  transform: scale(0.93);
+}
+
+.chinese-choice.is-right {
+  border-color: var(--game-accent);
+}
+
+.chinese-choice.is-used {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.chinese-note {
+  margin: 0;
+  max-width: 480px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 420px) {
+  .chinese-card {
+    padding: 14px 12px;
+    gap: 8px;
+  }
+
+  .chinese-choices {
+    gap: 10px;
+  }
+
+  .chinese-choice {
+    width: 84px;
+    height: 84px;
+    font-size: 2.9rem;
+  }
+}

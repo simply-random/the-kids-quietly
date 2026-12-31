@@ -78,6 +78,14 @@ function GameArt({ id }: { id: GameId }) {
           <path d="M40 40V25" stroke="#2c2a29" strokeWidth="4" strokeLinecap="round" />
         </svg>
       );
+    case 'chinese':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <rect x="12" y="12" width="56" height="56" rx="12" fill="#c0392b" />
+          {/* 中, drawn so it looks the same whatever fonts the device has */}
+          <path d="M26 31h28v16H26zM40 21v39" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
     case 'echo':
       return (
         <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">

@@ -21,7 +21,7 @@ export interface AskedItem {
 /** Rounds to wait before asking again, growing each time it goes well. After the last, it is learned. */
 export const REVIEW_GAPS: readonly number[] = [2, 5, 12];
 export const MAX_REVIEW_ITEMS = 20;
-export const REVIEW_KEY_PATTERN = /^[A-Za-z0-9:+-]{1,16}$/;
+export const REVIEW_KEY_PATTERN = /^[A-Za-z0-9:+\u4e00-\u9fff-]{1,16}$/;
 
 const dueAt = (item: ReviewItem) => item.last + REVIEW_GAPS[item.step];
 const isSame = (item: ReviewItem, asked: { tier: number; key?: string }) =>
@@ -65,6 +65,7 @@ export function pickReview(
 
 const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
   letters: (tier, key) => (tier === 2 ? `“${key}” sound` : key),
+  chinese: (_tier, key) => key,
   numbers: (tier, key) => {
     if (tier <= 2) return `counting ${key}`;
     return tier === 3 ? `${key} + ${10 - Number(key)}` : key.replace('+', ' + ');

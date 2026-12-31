@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { generateChineseRound } from '../games/chinese/engine';
 import { generateClockRound } from '../games/clock/engine';
 import { generateLettersRound } from '../games/letters/engine';
 import { generateNumbersRound } from '../games/numbers/engine';
@@ -104,6 +105,7 @@ describe('Bringing missed items back', () => {
 describe('Asking for something again', () => {
   const make = {
     letters: (tier: number, want?: string) => generateLettersRound(tier, undefined, Math.random, want),
+    chinese: (tier: number, want?: string) => generateChineseRound(tier, undefined, Math.random, want),
     clock: (tier: number, want?: string) => generateClockRound(tier, undefined, Math.random, want),
     numbers: (tier: number, want?: string) => generateNumbersRound(tier, Math.random, want),
     patterns: (tier: number, want?: string) => generatePatternRound(tier, Math.random, want),

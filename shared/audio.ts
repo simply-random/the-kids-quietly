@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 export const SOUND_KEY = 'the-kids-quietly-sound';
 
 export type SoundMode = 'on' | 'soft' | 'off';
@@ -133,6 +135,45 @@ export const kidSfx = {
   },
 };
 
+/** The app's own language, unless a game asks for another. */
+const ENGLISH = 'en-US';
+export const MANDARIN = 'zh-CN';
+
+type Voice = Pick<SpeechSynthesisVoice, 'lang' | 'localService'>;
+
+/**
+ * The best Mandarin voice, or none. Voices kept on the device come first, since the app is used offline,
+ * and mainland ones before Taiwan's. Cantonese (zh-HK, yue) also starts with "zh" but is another language.
+ */
+export function pickMandarinVoice<V extends Voice>(voices: readonly V[]): V | undefined {
+  const rank = (v: V) => {
+    const lang = v.lang.toLowerCase().replace(/_/g, '-');
+    if (!/^(zh|cmn)\b/.test(lang) || /\b(hk|mo|yue)\b/.test(lang)) return 0;
+    return (v.localService ? 2 : 0) + (/\btw\b|hant/.test(lang) ? 1 : 2);
+  };
+  return voices.filter((v) => rank(v) > 0).sort((a, b) => rank(b) - rank(a))[0];
+}
+
+function isVoiceMissing(): boolean {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return true;
+  const voices = window.speechSynthesis.getVoices();
+  // An empty list only means the browser has not said yet (some never do, but can still speak).
+  return voices.length > 0 && !pickMandarinVoice(voices);
+}
+
+/** Whether this device is known to have no Mandarin voice. Browsers often list voices a moment late. */
+export function useMandarinVoiceMissing(): boolean {
+  const [missing, setMissing] = useState(isVoiceMissing);
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const check = () => setMissing(isVoiceMissing());
+    check();
+    window.speechSynthesis.addEventListener?.('voiceschanged', check);
+    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', check);
+  }, []);
+  return missing;
+}
+
 let speakOnFirstTap: (() => void) | null = null;
 
 function dropFirstTap(): void {
@@ -145,18 +186,25 @@ function dropFirstTap(): void {
  * Browsers may block speech until the page is touched, so a prompt that could not
  * start when a game opened is spoken on the first tap instead.
  */
-export function speakCalm(text: string, enabled: boolean): void {
+export function speakCalm(text: string, enabled: boolean, lang: string = ENGLISH): void {
   if (!enabled || quiet || getSoundMode() === 'off') return;
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     dropFirstTap();
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 0.92;
+    utter.lang = lang;
+    if (lang === MANDARIN) {
+      // Another language's voice would garble it or say nothing.
+      if (isVoiceMissing()) return;
+      utter.voice = pickMandarinVoice(window.speechSynthesis.getVoices()) ?? null;
+    }
+    // Slower in Mandarin, so the tones are easy to hear.
+    utter.rate = lang === MANDARIN ? 0.75 : 0.92;
     utter.pitch = 1.05;
     utter.volume = getSoundMode() === 'soft' ? 0.5 : 0.9;
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
-      speakOnFirstTap = () => speakCalm(text, enabled);
+      speakOnFirstTap = () => speakCalm(text, enabled, lang);
       window.addEventListener('pointerup', speakOnFirstTap, true);
       utter.onstart = dropFirstTap;
     }
