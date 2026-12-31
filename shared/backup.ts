@@ -1,6 +1,6 @@
 import { SOUND_KEY, type SoundMode } from './audio';
 import { getLang, LANGUAGES, type Lang } from './i18n';
-import { loadStore, MASTERY_KEY, migrateFromV1, RECENT_ROUNDS_KEPT, type MasteryRecord, type MasteryStore } from './mastery';
+import { loadStore, MASTERY_KEY, MASTERY_VERSION, migrateFrom, RECENT_ROUNDS_KEPT, type MasteryRecord, type MasteryStore } from './mastery';
 import { AVATARS, loadProfileStore, MAX_STICKERS, PROFILES_KEY, type ChildProfile, type ProfileStore } from './profiles';
 import { MAX_REVIEW_ITEMS, REVIEW_GAPS, REVIEW_KEY_PATTERN } from './review';
 import { GAME_CATALOG, STAGE_LIST, type GameId } from './stages';
@@ -12,7 +12,7 @@ const SOUNDS: readonly SoundMode[] = ['on', 'soft', 'off'];
 
 export interface Backup {
   app: typeof APP_ID;
-  version: 2;
+  version: typeof MASTERY_VERSION;
   exportedAt: string;
   profiles: ProfileStore;
   mastery: MasteryStore;
@@ -24,7 +24,7 @@ export interface Backup {
 export function createBackup(): Backup {
   return {
     app: APP_ID,
-    version: 2,
+    version: MASTERY_VERSION,
     exportedAt: new Date().toISOString(),
     profiles: loadProfileStore(),
     mastery: loadStore(),
@@ -129,7 +129,9 @@ export function parseBackup(text: string): Backup | null {
   } catch {
     return null;
   }
-  if (!isObject(raw) || raw.app !== APP_ID || (raw.version !== 1 && raw.version !== 2) || !isObject(raw.profiles)) return null;
+  if (!isObject(raw) || raw.app !== APP_ID || !isObject(raw.profiles)) return null;
+  const version = [1, 2, MASTERY_VERSION].find((v) => v === raw.version);
+  if (!version) return null;
 
   const listed = Array.isArray(raw.profiles.profiles) ? raw.profiles.profiles : [];
   const byId = new Map<string, ChildProfile>();
@@ -156,10 +158,10 @@ export function parseBackup(text: string): Backup | null {
   const activeId = profiles.find((p) => p.id === (raw.profiles as Loose).activeId)?.id ?? profiles[0].id;
   return {
     app: APP_ID,
-    version: 2,
+    version: MASTERY_VERSION,
     exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
     profiles: { activeId, profiles },
-    mastery: raw.version === 1 ? migrateFromV1(mastery) : mastery,
+    mastery: migrateFrom(version, mastery),
     theme: THEMES.find((t) => t === raw.theme),
     sound: SOUNDS.find((s) => s === raw.sound),
     language: LANGUAGES.find((l) => l.id === raw.language)?.id,

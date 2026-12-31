@@ -71,6 +71,11 @@ export const KIND_NAMES = {
   numbers: {
     most: 'which has the most',
     fewest: 'which has the fewest',
+    blocks: 'counting tens and ones',
+    parts: 'tens and ones as a number',
+    compare: 'comparing two-digit numbers',
+    'ten-more': '10 more',
+    'ten-less': '10 less',
     add: 'adding tens and ones',
     carry: 'adding with carrying',
     subtract: 'taking away tens and ones',

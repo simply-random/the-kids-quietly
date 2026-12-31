@@ -19,6 +19,7 @@ import {
 import { useTheme, type ThemeMode } from '../shared/theme';
 import { BackupSection } from './BackupSection';
 import { ProgressSection } from './ProgressSection';
+import { StandardsSection } from './StandardsSection';
 
 function GameArt({ id }: { id: GameId }) {
   switch (id) {
@@ -434,6 +435,8 @@ export function HubApp() {
           </div>
 
           <ProgressSection profileId={active.id} name={childName(active)} />
+
+          <StandardsSection stage={active.stage} />
 
           {/* Session limit ("Quietly" timer) */}
           <div className="parent-section">

@@ -24,6 +24,21 @@ function FractionBar({ value }: { value: string }) {
   );
 }
 
+/** A rod for each ten and a cube for each one. */
+function Blocks({ value }: { value: number }) {
+  const cubes = (count: number) => Array.from({ length: count }, (_, i) => <span key={i} />);
+  return (
+    <span className="quiz-blocks" aria-hidden="true">
+      {Array.from({ length: Math.floor(value / 10) }, (_, i) => (
+        <span key={i} className="quiz-rod">
+          {cubes(10)}
+        </span>
+      ))}
+      <span className="quiz-cubes">{cubes(value % 10)}</span>
+    </span>
+  );
+}
+
 function Written({ text }: { text: string }) {
   const [top, bottom] = text.split('/');
   if (!bottom) return <>{text}</>;
@@ -38,6 +53,7 @@ function Written({ text }: { text: string }) {
 function Picture({ quiz, helped }: { quiz: Quiz; helped: boolean }) {
   const { picture } = quiz;
   if (picture?.kind === 'fraction') return <FractionBar value={picture.value} />;
+  if (picture?.kind === 'blocks') return picture.asHelp && !helped ? null : <Blocks value={picture.value} />;
   if (picture?.kind === 'rows') {
     return (
       <span className="quiz-rows" aria-hidden="true">

@@ -1,5 +1,5 @@
 import { t } from '../../shared/i18n';
-import { compareQuiz, fractionQuiz, storyQuiz, timesQuiz, twoDigitQuiz, within20Quiz, type Quiz } from './quiz';
+import { compareQuiz, fractionQuiz, storyQuiz, tensOnesQuiz, timesQuiz, twoDigitQuiz, within20Quiz, type Quiz } from './quiz';
 import type { AvatarId } from '../../shared/profiles';
 
 export type TreatKind = 'berry' | 'apple' | 'star' | 'acorn';
@@ -29,10 +29,11 @@ const TREATS: readonly TreatKind[] = ['berry', 'apple', 'star', 'acorn'];
  * Tier 4: Make 10 (given starting treats, add the rest to reach 10)
  * Tier 5: Add and take away within 20
  * Tier 6: Balance equation (e.g. 6 + 5 = 4 + ?)
- * Tier 7 (Independent 7-9): Add and take away two-digit numbers
- * Tier 8 (Sharp 9+): Times tables
- * Tier 9: Fractions and simple decimals
- * Tier 10: Two-step story problems
+ * Tier 7 (Independent 7-9): Tens and ones
+ * Tier 8: Add and take away two-digit numbers
+ * Tier 9 (Sharp 9+): Times tables
+ * Tier 10: Fractions and simple decimals
+ * Tier 11: Two-step story problems
  *
  * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
@@ -48,7 +49,7 @@ export function generateNumbersRound(
 }
 
 function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
-  const clamped = Math.max(1, Math.min(10, tier));
+  const clamped = Math.max(1, Math.min(11, tier));
   const animalId = ANIMALS[Math.floor(rng() * ANIMALS.length)];
   const treatKind = TREATS[Math.floor(rng() * TREATS.length)];
 
@@ -77,7 +78,7 @@ function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
       starting: 0,
       treatKind,
       animalId,
-      spokenPrompt: 
+      spokenPrompt:
         target === 1
           ? t('Tap 1 treat, then the check mark!')
           : t('Tap {n} treats, then the check mark!', { n: target }),
@@ -137,10 +138,11 @@ export const MAX_TREATS = 20;
 const QUIZZES: Partial<Record<number, (rng: () => number) => Quiz>> = {
   3: compareQuiz,
   5: within20Quiz,
-  7: twoDigitQuiz,
-  8: timesQuiz,
-  9: fractionQuiz,
-  10: storyQuiz,
+  7: tensOnesQuiz,
+  8: twoDigitQuiz,
+  9: timesQuiz,
+  10: fractionQuiz,
+  11: storyQuiz,
 };
 
 export type CountCheck = 'match' | 'under' | 'over';

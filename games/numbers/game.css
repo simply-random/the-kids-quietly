@@ -224,6 +224,45 @@
   gap: 5px;
 }
 
+.quiz-blocks {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.quiz-rod,
+.quiz-cubes {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.quiz-rod > span,
+.quiz-cubes > span {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--bg-elevated);
+  background: var(--game-accent);
+}
+
+/* Joined up, so ten cubes read as one ten. */
+.quiz-rod {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.quiz-cubes {
+  flex-flow: column-reverse wrap;
+  max-height: 85px;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.quiz-cubes > span {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+
 .quiz-bar {
   display: flex;
   width: 100%;

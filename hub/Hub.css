@@ -344,6 +344,29 @@
   display: none;
 }
 
+.standard-card {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.standard-card ul {
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: 1.5;
+}
+
+.standard-card small {
+  color: var(--ink-muted);
+}
+
+.standard-card a {
+  padding: 6px 0;
+  color: inherit;
+  font-weight: 700;
+}
+
 .progress-row {
   flex-wrap: wrap;
 }

@@ -55,7 +55,7 @@ describe('Languages', () => {
     setLang('zh');
     const english = /[a-z]{2,}/i;
     for (let i = 0; i < 40; i++) {
-      for (let tier = 1; tier <= 10; tier++) {
+      for (let tier = 1; tier <= 11; tier++) {
         const numbers = generateNumbersRound(tier);
         const quiz = { ...numbers.quiz };
         const said = [

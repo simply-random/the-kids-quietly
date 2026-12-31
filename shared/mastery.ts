@@ -1,8 +1,13 @@
 import { pickReview, updateReview, type AskedItem, type ReviewItem } from './review';
 import { getGameMeta, type GameId, type StageId } from './stages';
 
-export const MASTERY_KEY = 'the-kids-quietly-mastery-v2';
-const OLD_MASTERY_KEY = 'the-kids-quietly-mastery-v1';
+export const MASTERY_KEY = 'the-kids-quietly-mastery-v3';
+/** Bumped with the key and with backups whenever levels are renumbered. */
+export const MASTERY_VERSION = 3;
+const OLD_KEYS: readonly (readonly [version: number, key: string])[] = [
+  [2, 'the-kids-quietly-mastery-v2'],
+  [1, 'the-kids-quietly-mastery-v1'],
+];
 
 export interface MasteryRecord {
   tier: number;
@@ -29,18 +34,26 @@ export const RECENT_ROUNDS_KEPT = 10;
 
 export type MasteryStore = Record<string, Partial<Record<GameId, MasteryRecord>>>;
 
-/** Where version 1's four levels went when levels were added in between. */
-const LEVELS_SINCE_V1: Partial<Record<GameId, readonly number[]>> = {
-  numbers: [1, 2, 4, 6],
-  letters: [1, 3, 6, 8],
+type LevelMap = Partial<Record<GameId, readonly number[]>>;
+
+/** For each version, where its levels went in the next one, when levels were added in between. */
+const LEVELS_MOVED: Record<number, LevelMap> = {
+  1: { numbers: [1, 2, 4, 6], letters: [1, 3, 6, 8] },
+  2: { numbers: [1, 2, 3, 4, 5, 6, 8, 9, 10, 11] },
 };
 
 /** Keeps every child at the skill they had reached, under its new level number. */
-export function migrateFromV1(store: MasteryStore): MasteryStore {
+export function migrateFrom(version: number, store: MasteryStore): MasteryStore {
+  let out = store;
+  for (let v = version; v < MASTERY_VERSION; v++) out = moveLevels(out, LEVELS_MOVED[v]);
+  return out;
+}
+
+function moveLevels(store: MasteryStore, moved: LevelMap): MasteryStore {
   const out: MasteryStore = {};
   for (const [profileId, games] of Object.entries(store)) {
     const next = { ...games };
-    for (const [id, levels] of Object.entries(LEVELS_SINCE_V1) as [GameId, readonly number[]][]) {
+    for (const [id, levels] of Object.entries(moved) as [GameId, readonly number[]][]) {
       const record = next[id];
       if (!record) continue;
       const tier = (t: number) => levels[Math.max(1, Math.min(levels.length, t)) - 1] ?? 1;
@@ -49,6 +62,7 @@ export function migrateFromV1(store: MasteryStore): MasteryStore {
         tier: tier(record.tier),
         ...(record.recent && { recent: record.recent.map((r) => ({ ...r, tier: tier(r.tier) })) }),
         ...(record.review && { review: record.review.map((i) => ({ ...i, tier: tier(i.tier) })) }),
+        ...(record.passed && { passed: record.passed.map(tier) }),
       };
     }
     out[profileId] = next;
@@ -60,8 +74,11 @@ export function loadStore(): MasteryStore {
   try {
     const raw = localStorage.getItem(MASTERY_KEY);
     if (raw) return JSON.parse(raw) as MasteryStore;
-    const old = localStorage.getItem(OLD_MASTERY_KEY);
-    return old ? migrateFromV1(JSON.parse(old) as MasteryStore) : {};
+    for (const [version, key] of OLD_KEYS) {
+      const old = localStorage.getItem(key);
+      if (old) return migrateFrom(version, JSON.parse(old) as MasteryStore);
+    }
+    return {};
   } catch {
     return {};
   }
@@ -70,7 +87,7 @@ export function loadStore(): MasteryStore {
 function saveStore(store: MasteryStore): void {
   try {
     localStorage.setItem(MASTERY_KEY, JSON.stringify(store));
-    localStorage.removeItem(OLD_MASTERY_KEY);
+    for (const [, key] of OLD_KEYS) localStorage.removeItem(key);
   } catch {
     // ignore storage errors
   }

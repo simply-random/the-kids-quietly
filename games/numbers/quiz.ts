@@ -14,7 +14,9 @@ export interface Quiz {
   picture?:
     | { kind: 'sum'; a: number; b: number; op: '+' | '-' }
     | { kind: 'rows'; rows: number; cols: number }
-    | { kind: 'fraction'; value: string };
+    | { kind: 'fraction'; value: string }
+    /** Tens as rods and ones as cubes. As help, it only shows after a stumble. */
+    | { kind: 'blocks'; value: number; asHelp: boolean };
   /** The choices are groups of things to compare. */
   groups?: boolean;
 }
@@ -87,6 +89,58 @@ export function within20Quiz(rng: Rng): Quiz {
   const a = op === '+' ? between(2, Math.min(11, 20 - b), rng) : between(b + 1, 20, rng);
   const quiz = sumQuiz(a, b, op, `${a}${op}${b}`, [], rng);
   return { ...quiz, picture: { kind: 'sum', a, b, op } };
+}
+
+/** What the two digits of a number mean, before adding with them. */
+export function tensOnesQuiz(rng: Rng): Quiz {
+  const kind = pick(['blocks', 'parts', 'compare', 'ten-more', 'ten-less'] as const, rng);
+  const ask = (question: string, prompt: string, spoken: string, answer: number, slips: number[], value?: number): Quiz => ({
+    question,
+    prompt,
+    spoken,
+    choices: numberChoices(answer, slips, rng),
+    answer: String(answer),
+    key: kind,
+    ...(value !== undefined && { picture: { kind: 'blocks', value, asHelp: kind !== 'blocks' } }),
+  });
+
+  if (kind === 'ten-more' || kind === 'ten-less') {
+    const more = kind === 'ten-more';
+    const n = more ? between(11, 89, rng) : between(21, 99, rng);
+    const prompt = more ? t('What is 10 more than {n}?', { n }) : t('What is 10 less than {n}?', { n });
+    // The usual slips: changing the ones instead, or going the wrong way.
+    return ask('', prompt, prompt, more ? n + 10 : n - 10, more ? [n + 1, n - 10, n + 11] : [n - 1, n + 10, n - 11], n);
+  }
+
+  // Two different digits, so swapping them makes another number.
+  const [a, b] = shuffle([2, 3, 4, 5, 6, 7, 8, 9], rng);
+  if (kind === 'compare') {
+    const [high, low] = [Math.max(a, b), Math.min(a, b)];
+    const biggest = rng() < 0.5;
+    const prompt = biggest ? t('Which number is the biggest?') : t('Which number is the smallest?');
+    const choices = [high * 10 + low, low * 10 + high, low * 10 + low - 1, high * 10 + low - 1];
+    return {
+      question: '',
+      prompt,
+      spoken: prompt,
+      choices: shuffle(choices, rng).map(String),
+      answer: String(biggest ? Math.max(...choices) : Math.min(...choices)),
+      key: kind,
+    };
+  }
+
+  // Half the pictures are 12 to 19: one ten and some more.
+  const tens = kind === 'blocks' && rng() < 0.5 ? 1 : a;
+  const n = tens * 10 + b;
+  const slips = [b * 10 + tens, tens + b, n + 10];
+  if (kind === 'blocks') {
+    const prompt = t('How many cubes are there?');
+    return ask('', prompt, prompt, n, slips, n);
+  }
+  const prompt = t('Which number is this?');
+  return rng() < 0.5
+    ? ask(`${tens * 10} + ${b}`, prompt, t('What is {a} plus {b}?', { a: tens * 10, b }), n, slips, n)
+    : ask('', t('Which number is {a} tens and {b} ones?', { a: tens, b }), t('Which number is {a} tens and {b} ones?', { a: tens, b }), n, slips, n);
 }
 
 export function twoDigitQuiz(rng: Rng): Quiz {

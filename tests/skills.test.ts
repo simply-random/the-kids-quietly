@@ -39,7 +39,7 @@ describe('Maths questions', () => {
   const quizzes = (tier: number) => many(() => generateNumbersRound(tier).quiz!);
 
   it('always offer the answer once among different, sensible choices', () => {
-    for (const tier of [3, 5, 7, 8, 9, 10]) {
+    for (const tier of [3, 5, 7, 8, 9, 10, 11]) {
       for (const q of quizzes(tier)) {
         expect(q.choices).toHaveLength(tier === 3 ? 3 : 4);
         expect(q.choices.filter((c) => c === q.answer)).toHaveLength(1);
@@ -51,21 +51,21 @@ describe('Maths questions', () => {
   });
 
   it('have the right answers', () => {
-    for (const tier of [5, 7, 8]) {
+    for (const tier of [5, 8, 9]) {
       for (const q of quizzes(tier)) {
         const [a, op, b] = q.question.split(' ');
         const right = op === '+' ? +a + +b : op === '−' ? +a - +b : +a * +b;
         expect(Number(q.answer)).toBe(right);
         expect(right).toBeGreaterThan(0);
         if (tier === 5) expect(Math.max(+a, right)).toBeLessThanOrEqual(20);
-        if (tier === 7) {
+        if (tier === 8) {
           expect(right).toBeLessThan(100);
           const carries = op === '+' ? (+a % 10) + (+b % 10) > 9 : +a % 10 < +b % 10;
           expect(carries).toBe(q.key === 'carry' || q.key === 'borrow');
         }
       }
     }
-    for (const q of quizzes(9)) {
+    for (const q of quizzes(10)) {
       const answer = fractionValue(q.answer);
       if (q.key === 'biggest') expect(answer).toBe(Math.max(...q.choices.map(fractionValue)));
       else if (q.key === 'shaded') expect(q.picture).toMatchObject({ value: q.answer });
@@ -77,8 +77,29 @@ describe('Maths questions', () => {
     }
   });
 
+  it('tens and ones match what is asked and shown', () => {
+    const seen = new Set<string>();
+    for (const q of quizzes(7)) {
+      seen.add(q.key);
+      const [x, y] = `${q.question} ${q.prompt}`.match(/\d+/g)?.map(Number) ?? [];
+      const values = q.choices.map(Number);
+      const right = {
+        blocks: q.picture?.kind === 'blocks' ? q.picture.value : NaN,
+        parts: q.question ? x + y : x * 10 + y,
+        compare: q.prompt.includes('biggest') ? Math.max(...values) : Math.min(...values),
+        'ten-more': y + 10,
+        'ten-less': y - 10,
+      }[q.key];
+      expect(Number(q.answer), q.prompt).toBe(right);
+      expect(values.every((v) => v < 110)).toBe(true);
+      // The picture gives the answer away unless counting it is the question.
+      if (q.picture?.kind === 'blocks') expect(q.picture.asHelp).toBe(q.key !== 'blocks');
+    }
+    expect(seen.size).toBe(5);
+  });
+
   it('story problems come out as told', () => {
-    for (const q of quizzes(10)) {
+    for (const q of quizzes(11)) {
       const [x, y, z] = q.prompt.match(/\d+/g)!.map(Number);
       const right = {
         'times-minus': x * y - z,
@@ -212,8 +233,8 @@ describe('Moving between levels', () => {
     for (let i = 0; i < 3; i++) play(0);
     expect(tier()).toBe(8);
     expect(skillSummary(getGameMeta('numbers'), loadStore().kid!.numbers!)).toEqual({
-      now: 'times tables up to 10 × 10',
-      done: ['adding and taking away two-digit numbers'],
+      now: 'adding and taking away two-digit numbers',
+      done: ['tens and ones in two-digit numbers'],
     });
   });
 
@@ -256,10 +277,25 @@ describe('Progress saved before levels were added', () => {
     expect(label('numbers')).toBe('Make 10');
   });
 
+  it('moves the levels above Tens & Ones up by one, once', () => {
+    const at = (tier: number) => ({ tier, smoothStreak: 0, roundsCompleted: 4, passed: [6, 7], recent: [{ tier, misses: 0 }] });
+    data.set('the-kids-quietly-mastery-v2', JSON.stringify({ a: { numbers: at(6) }, b: { numbers: at(7) }, c: { numbers: at(10), letters: at(7) } }));
+    const store = loadStore();
+    expect([store.a, store.b, store.c].map((g) => g!.numbers!.tier)).toEqual([6, 8, 11]);
+    expect(store.b!.numbers).toMatchObject({ passed: [6, 8], recent: [{ tier: 8 }] });
+    expect(store.c!.letters!.tier).toBe(7);
+    setManualTier('a', 'numbers', 7);
+    expect(data.has('the-kids-quietly-mastery-v2')).toBe(false);
+    expect(loadStore().a!.numbers!.tier).toBe(7);
+    expect(loadStore().b!.numbers!.tier).toBe(8);
+  });
+
   it('converts old backups but not new ones', () => {
     const file = (version: number) =>
       parseBackup(JSON.stringify({ app: 'the-kids-quietly', version, profiles: { profiles: [{ id: 'kid', stage: 'early' }] }, mastery: old }));
     expect(file(1)?.mastery.kid?.numbers?.tier).toBe(4);
     expect(file(2)?.mastery.kid?.numbers?.tier).toBe(3);
+    expect(file(3)?.mastery.kid?.numbers?.tier).toBe(3);
+    expect(file(4)).toBeNull();
   });
 });

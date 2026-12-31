@@ -1,0 +1,79 @@
+# How the levels compare with published standards
+
+Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, grade 1 is 6–7, and so on. Standards describe the end of a year, and children vary widely around them.
+
+**Read in full:** [Common Core maths](https://www.nj.gov/education/news/2014/standards/Math.pdf) (New Jersey's copy), [Common Core reading foundations](https://kern.org/alternative-education/wp-content/uploads/sites/30/2014/02/Reading-Standards-Foundational-Skills-K-5.pdf) (Kern County's copy), [Head Start framework](https://education.delaware.gov/wp-content/uploads/2026/06/elof-ohs-framework.pdf) (to age 5), and the maths section of China's [guide for ages 3–6](http://www.moe.gov.cn/srcsite/A06/s3327/201210/t20121009_143254.html).
+
+**Second-hand only:** China's 2022 primary standards are published as scans, so the notes on grades 1–2 come from teachers' summaries.
+
+## Count & Balance
+
+| Level | Expected | Source |
+|---|---|---|
+| 1 Count 1–5 | 3–5 | Head Start P-MATH 3; China, ages 3–4 |
+| 2 Count 1–10 | by 5 | Head Start P-MATH 3 |
+| 3 More & Fewer | by 5–6 | Head Start P-MATH 4, K.CC.6 |
+| 4 Make 10 | 5–6 | K.OA.4 |
+| 5 Within 20 | 6–7 | 1.OA.6 |
+| 6 Balance Sums | 6–7 | 1.OA.7, 1.OA.8 |
+| 7 Tens & Ones | 5–7 | K.NBT.1, 1.NBT.2, 1.NBT.3, 1.NBT.5 |
+| 8 Two-Digit Sums | 6–8 | 1.NBT.4, 2.NBT.5 |
+| 9 Times Tables | 8–9; China expects simple multiplication by 8 | 3.OA.7 |
+| 10 Fractions | naming and equal fractions 8–9; unlike fractions and decimals 9–10 | 3.NF.1, 3.NF.3, 4.NF.2, 4.NF.6 |
+| 11 Story Problems | 8–9 | 3.OA.8 |
+
+## Letters & Words
+
+| Level | Expected | Source |
+|---|---|---|
+| 1 Match Letters | by 5 | Head Start P-LIT 3 |
+| 2 Big & Small | 5–6 | RF.K.1d |
+| 3 First Sounds | by 5–6 | Head Start P-LIT 1, RF.K.2 |
+| 4 Rhymes | 4–6 | Head Start P-LIT 1, RF.K.2a |
+| 5 Read Words, 6 Build Words | 5–7 | RF.K.3, RF.1.3b |
+| 7 Read Sentences | 6–7 | RF.1.4 |
+| 8 Spell from Clues | not in the documents read | |
+| 9 Word Parts | reading them 7–8, meanings 8–9 | RF.2.3d, RF.3.3a |
+
+## Tick Tock
+
+| Level | Expected | Source |
+|---|---|---|
+| 1 Match Clocks | no standard; a warm-up | |
+| 2 O'Clock | 6–7 | 1.MD.3 |
+| 3 Half & Quarter | half past 6–7, quarters 7–8 | 1.MD.3, 2.MD.7 |
+| 4 Minutes Later | 8–9 | 3.MD.1 |
+
+## Pattern Train
+
+| Level | Expected | Source |
+|---|---|---|
+| 1 ABAB, 2 AABB & ABC | by 5 | Head Start P-MATH 7 |
+| 3 Skip Counting | by 5s and 10s 7–8 | 2.NBT.2 |
+| 4 Number Patterns | 9–10 | 4.OA.5 |
+
+## Shadow & Shapes
+
+| Level | Expected | Source |
+|---|---|---|
+| 1–2 Shadows | 3–5 | Head Start P-MATH 9 |
+| 3 Turn to Fit | by 5–6 | Head Start P-MATH 9, K.G.2 |
+| 4 Mirror Images | no standard found in K–4 | |
+
+Ages 5–7 used to start at level 2. They now start at level 3.
+
+## Sort & Solve, Little Memory, Sound & Echo
+
+Sorting into groups is expected at 5–6 (K.MD.3). Tables, clues, memory and melodies are useful practice, but no level is set by the standards above.
+
+## Chinese Words
+
+China's guide for ages 3–6 warns against teaching characters early by drill, so the first level is only listening and pictures. Grades 1–2 expect about 1,600 characters recognised, 800 of them written, plus pinyin and tones (second-hand). The game has a small fraction of that and is an introduction, not a course.
+
+## Gaps
+
+- Clock: reading times to five minutes (7–8) and to the minute (8–9) has no level of its own.
+- Division, hundreds, and adding within 1,000 (7–9).
+- Money and measuring (6–8).
+- Writing letters, numbers and characters (from about 4).
+- Reading passages longer than a sentence (from 6–7).

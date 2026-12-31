@@ -21,7 +21,7 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 |---|---|---|---|---|
 | **Hub & Parent Corner** (`hub/`) | Launcher + Profiles + Sticker Jar + Progress + Backup | Stage-adaptive | `/` | `npm run dev:hub` (`:5290`) |
 | **Pattern Train** (`games/patterns/`) | Pattern & Logic | ABAB → AABB/ABC → Skip-Counting → Number Sequences | `/patterns/` | `npm run dev:patterns` (`:5291`) |
-| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count → More & Fewer → Make 10 → Within 20 → Balance → Two-Digit Sums → Times Tables → Fractions → Story Problems (10 levels) | `/numbers/` | `npm run dev:numbers` (`:5292`) |
+| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count → More & Fewer → Make 10 → Within 20 → Balance → Tens & Ones → Two-Digit Sums → Times Tables → Fractions → Story Problems (11 levels) | `/numbers/` | `npm run dev:numbers` (`:5292`) |
 | **Shadow & Shapes** (`games/shapes/`) | Spatial & Geometry | Shadow Match → Turn to Fit → Mirror Images | `/shapes/` | `npm run dev:shapes` (`:5293`) |
 | **Little Memory** (`games/memory/`) | Memory & Attention | 2×2 → 2×3 → 3×4 → 4×4 Pairs | `/memory/` | `npm run dev:memory` (`:5294`) |
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
@@ -42,7 +42,7 @@ Spoken by the device's own Mandarin voice, so nothing is downloaded. A device wi
 
 Each level practices one named skill (`skills` in `shared/stages.ts`), and the Parent Corner shows what a child is working on and doing well with. A stage only sets the starting level. Three smooth rounds in a row move up; struggling moves down. In pick-one games only a first-try answer counts as smooth.
 
-Adding a level in the middle renumbers saved progress: bump the storage key and add a map, as `migrateFromV1` does in `shared/mastery.ts`.
+Adding a level in the middle renumbers saved progress: bump `MASTERY_KEY` and `MASTERY_VERSION` in `shared/mastery.ts` and add a map to `LEVELS_MOVED`. Grown-Ups shows what US and Chinese standards expect at the child's age (`shared/standards.ts`). How the levels compare with published school standards is in [docs/standards.md](docs/standards.md).
 
 ## Calm Endings
 
