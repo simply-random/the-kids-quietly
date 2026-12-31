@@ -155,6 +155,7 @@ export function NumbersApp() {
       }}
       onRestart={() => startFresh(tier)}
       onHint={giveHint}
+      spokenPrompt={round.spokenPrompt}
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >

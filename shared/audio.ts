@@ -13,6 +13,17 @@ export const PENTATONIC_NOTES = [
 ] as const;
 
 let audioCtx: AudioContext | null = null;
+let quiet = false;
+
+function stopSpeech(): void {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/** While quiet (the "All done for now" screen), nothing new plays or speaks. */
+export function setQuiet(next: boolean): void {
+  quiet = next;
+  if (next) stopSpeech();
+}
 
 export function getSoundMode(): SoundMode {
   try {
@@ -25,6 +36,7 @@ export function getSoundMode(): SoundMode {
 }
 
 export function setSoundMode(mode: SoundMode): void {
+  if (mode === 'off') stopSpeech();
   try {
     localStorage.setItem(SOUND_KEY, mode);
   } catch {
@@ -56,7 +68,7 @@ function getCtx(): AudioContext | null {
 /** Warm marimba-like tone (sine fundamental + soft harmonic overtone). */
 export function playMarimba(freq: number, duration = 0.28, delay = 0, gainVal = 0.14): void {
   const scale = getGainScale();
-  if (scale <= 0) return;
+  if (scale <= 0 || quiet) return;
   const ctx = getCtx();
   if (!ctx) return;
 
@@ -121,16 +133,33 @@ export const kidSfx = {
   },
 };
 
-/** Optional calm Web Speech narration for pre-readers. */
+let speakOnFirstTap: (() => void) | null = null;
+
+function dropFirstTap(): void {
+  if (speakOnFirstTap) window.removeEventListener('pointerup', speakOnFirstTap, true);
+  speakOnFirstTap = null;
+}
+
+/**
+ * Optional calm Web Speech narration for pre-readers.
+ * Browsers may block speech until the page is touched, so a prompt that could not
+ * start when a game opened is spoken on the first tap instead.
+ */
 export function speakCalm(text: string, enabled: boolean): void {
-  if (!enabled || getSoundMode() === 'off') return;
+  if (!enabled || quiet || getSoundMode() === 'off') return;
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
+    dropFirstTap();
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.rate = 0.92;
     utter.pitch = 1.05;
     utter.volume = getSoundMode() === 'soft' ? 0.5 : 0.9;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+      speakOnFirstTap = () => speakCalm(text, enabled);
+      window.addEventListener('pointerup', speakOnFirstTap, true);
+      utter.onstart = dropFirstTap;
+    }
     window.speechSynthesis.speak(utter);
   } catch {
     // ignore speech errors on unsupported browsers

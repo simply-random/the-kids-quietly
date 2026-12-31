@@ -1,6 +1,6 @@
 import { SOUND_KEY, type SoundMode } from './audio';
 import { loadStore, MASTERY_KEY, RECENT_ROUNDS_KEPT, type MasteryRecord, type MasteryStore } from './mastery';
-import { AVATARS, loadProfileStore, PROFILES_KEY, type ChildProfile, type ProfileStore } from './profiles';
+import { AVATARS, loadProfileStore, MAX_STICKERS, PROFILES_KEY, type ChildProfile, type ProfileStore } from './profiles';
 import { GAME_CATALOG, STAGE_LIST, type GameId } from './stages';
 import { THEME_KEY, type ThemeMode } from './theme';
 
@@ -30,13 +30,26 @@ export function createBackup(): Backup {
   };
 }
 
-export function downloadBackup(): void {
+/** Phones offer the share sheet (save to Files, send on); elsewhere, and if that is unavailable, download. */
+export async function saveBackup(): Promise<void> {
   const now = new Date();
   const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-  const url = URL.createObjectURL(new Blob([JSON.stringify(createBackup(), null, 2)], { type: 'application/json' }));
+  const name = `the-kids-quietly-backup-${day}.json`;
+  const file = new File([JSON.stringify(createBackup(), null, 2)], name, { type: 'application/json' });
+
+  if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return; // closed by the grown-up
+    }
+  }
+
+  const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `the-kids-quietly-backup-${day}.json`;
+  link.download = name;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -64,7 +77,7 @@ function readProfile(raw: unknown): ChildProfile | null {
     sessionRoundLimit: wholeNumber(raw.sessionRoundLimit, 100),
     hiddenGames: GAME_CATALOG.map((g) => g.id).filter((g) => Array.isArray(raw.hiddenGames) && raw.hiddenGames.includes(g)),
     stickers: Array.isArray(raw.stickers)
-      ? raw.stickers.filter((s): s is string => typeof s === 'string').slice(-48)
+      ? raw.stickers.filter((s): s is string => typeof s === 'string').slice(-MAX_STICKERS)
       : [],
   };
 }

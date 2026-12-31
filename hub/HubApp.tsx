@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getSoundMode, kidSfx, setSoundMode, type SoundMode } from '../shared/audio';
 import { AvatarSvg, KidIcon, StickerSvg } from '../shared/Icons';
-import { getInitialTier, resetTiersForStage, setManualTier } from '../shared/mastery';
+import { forgetProfile, getInitialTier, resetTiersForStage, setManualTier } from '../shared/mastery';
 import { ParentGate } from '../shared/ParentGate';
 import { AVATARS, useProfiles, type AvatarId } from '../shared/profiles';
-import { registerOfflineSW } from '../shared/pwa';
+import { registerOfflineSW, reloadWhenRestored } from '../shared/pwa';
 import { resetSession } from '../shared/session';
 import {
-  DOMAIN_LABELS,
   GAME_CATALOG,
   STAGE_LIST,
   STAGES,
-  type DomainId,
   type GameCatalogEntry,
   type GameId,
   type StageId,
@@ -100,6 +98,8 @@ export function HubApp() {
   const [gateOpen, setGateOpen] = useState(false);
   const [parentOpen, setParentOpen] = useState(false);
   const [jarOpen, setJarOpen] = useState(false);
+  /** The child a grown-up has asked to remove, until they confirm. */
+  const [removingId, setRemovingId] = useState<string | null>(null);
   // Levels live in the mastery store, so re-render after changing one.
   const [, refreshLevels] = useState(0);
 
@@ -112,6 +112,7 @@ export function HubApp() {
 
   useEffect(() => {
     registerOfflineSW('hub');
+    reloadWhenRestored();
   }, []);
 
   useEffect(() => {
@@ -196,8 +197,6 @@ export function HubApp() {
     );
   };
 
-  const domains: DomainId[] = ['reading', 'logic', 'math', 'time', 'spatial', 'memory', 'music'];
-
   return (
     <main className="hub-page">
       <header className="hub-header">
@@ -241,24 +240,12 @@ export function HubApp() {
         </div>
       </header>
 
-      {stageCfg.showGroupHeaders ? (
-        domains.map((domain) => {
-          const games = visibleGames.filter((g) => g.domain === domain);
-          if (games.length === 0) return null;
-          return (
-            <section key={domain} aria-label={DOMAIN_LABELS[domain]}>
-              <h2 className="hub-section-title">{DOMAIN_LABELS[domain]}</h2>
-              <div className="hub-grid">{games.map(renderTile)}</div>
-            </section>
-          );
-        })
-      ) : (
-        <section aria-label="Games">
-          <div className={`hub-grid${active.stage === 'early' ? ' hub-grid--early' : ''}`}>
-            {visibleGames.map(renderTile)}
-          </div>
-        </section>
-      )}
+      <section aria-label="Games">
+        <div className="hub-grid">{visibleGames.map(renderTile)}</div>
+        {visibleGames.length === 0 && (
+          <p className="hub-empty">All games are hidden. A grown-up can turn them back on.</p>
+        )}
+      </section>
 
       <footer className="hub-footer">© 2026 simply-random. All rights reserved.</footer>
 
@@ -345,15 +332,38 @@ export function HubApp() {
                 </button>
               ))}
             </div>
-            {store.profiles.length > 1 && (
+            {store.profiles.length > 1 && removingId !== active.id && (
               <button
                 type="button"
                 className="tkq-btn tkq-btn--danger"
                 style={{ alignSelf: 'flex-start', padding: '6px 12px', fontSize: '0.82rem' }}
-                onClick={() => deleteProfile(active.id)}
+                onClick={() => setRemovingId(active.id)}
               >
                 Remove {active.name}
               </button>
+            )}
+            {removingId === active.id && store.profiles.length > 1 && (
+              <div className="backup-confirm" role="alert">
+                <p className="parent-note">
+                  Remove {active.name}, with all their stickers and levels? This cannot be undone.
+                </p>
+                <div className="parent-pill-row">
+                  <button
+                    type="button"
+                    className="tkq-btn tkq-btn--danger"
+                    onClick={() => {
+                      forgetProfile(active.id);
+                      deleteProfile(active.id);
+                      setRemovingId(null);
+                    }}
+                  >
+                    Remove
+                  </button>
+                  <button type="button" className="tkq-btn" onClick={() => setRemovingId(null)}>
+                    Keep
+                  </button>
+                </div>
+              </div>
             )}
           </div>
 

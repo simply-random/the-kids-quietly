@@ -61,3 +61,19 @@ export function createMemoryDeck(tier: number, rng: () => number = Math.random):
 export function isAllMatched(cards: readonly MemoryCard[]): boolean {
   return cards.length > 0 && cards.every((c) => c.matched);
 }
+
+/** Turning over new cards is how the game is played; only a pair the child could have known about is a miss. */
+export function isForgottenPair(
+  cards: readonly MemoryCard[],
+  seen: ReadonlySet<string>,
+  first: MemoryCard,
+  second: MemoryCard,
+): boolean {
+  const mate = cards.find((c) => c.pairId === first.pairId && c.uid !== first.uid);
+  return seen.has(second.uid) || (!!mate && seen.has(mate.uid));
+}
+
+/** Bigger boards leave more to remember, so allow for them before judging the level. */
+export function memoryMisses(forgotten: number, pairs: number): number {
+  return Math.floor(forgotten / Math.max(1, pairs / 3));
+}

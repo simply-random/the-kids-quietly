@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateEchoTap, generateEchoRound } from '../games/echo/engine';
-import { createMemoryDeck, isAllMatched } from '../games/memory/engine';
+import { createMemoryDeck, isAllMatched, isForgottenPair, memoryMisses } from '../games/memory/engine';
 import { checkCount, countHint, generateNumbersRound, MAX_TREATS } from '../games/numbers/engine';
 import { generatePatternRound, isCorrectPatternChoice } from '../games/patterns/engine';
 import { CHIRAL_BLOCKS, generateShapesRound, isMatchingShadow, isSameTurn, orientCells } from '../games/shapes/engine';
@@ -245,5 +245,29 @@ describe('Tick Tock engine', () => {
     expect(swappedHands({ hour: 3, minute: 30 })).toEqual({ hour: 6, minute: 15 });
     expect(sayTime({ hour: 12, minute: 45 })).toBe('quarter to 1');
     expect(sayTime({ hour: 4, minute: 5 })).toBe('4 oh 5');
+  });
+});
+
+describe('Fair rounds', () => {
+  it('never offers the right pattern answer twice', () => {
+    const rng = makeSeededRng(808);
+    for (const tier of [1, 2, 3, 4]) {
+      for (let i = 0; i < 2000; i++) {
+        const ids = generatePatternRound(tier, rng).choices.map((c) => c.id);
+        expect(new Set(ids).size).toBe(ids.length);
+      }
+    }
+  });
+
+  it('only counts forgotten cards as memory misses', () => {
+    const { cards } = createMemoryDeck(4, makeSeededRng(909));
+    const a = cards[0];
+    const mate = cards.find((c) => c.pairId === a.pairId && c.uid !== a.uid)!;
+    const other = cards.find((c) => c.pairId !== a.pairId)!;
+    expect(isForgottenPair(cards, new Set(), a, other)).toBe(false);
+    expect(isForgottenPair(cards, new Set([a.uid]), a, other)).toBe(false);
+    expect(isForgottenPair(cards, new Set([mate.uid]), a, other)).toBe(true);
+    expect(isForgottenPair(cards, new Set([other.uid]), a, other)).toBe(true);
+    expect([memoryMisses(2, 2), memoryMisses(1, 8), memoryMisses(4, 8), memoryMisses(12, 8)]).toEqual([2, 0, 1, 4]);
   });
 });

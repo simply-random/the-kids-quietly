@@ -34,6 +34,8 @@ export interface ProfileStore {
   profiles: ChildProfile[];
 }
 
+export const MAX_STICKERS = 500;
+
 const DEFAULT_PROFILE: ChildProfile = {
   id: 'child-1',
   name: 'Little Explorer',
@@ -83,11 +85,13 @@ export function awardSticker(profileId?: string): string {
   const store = loadProfileStore();
   const targetId = profileId ?? store.activeId;
   const profile = store.profiles.find((p) => p.id === targetId);
-  const nextSticker = STICKER_IDS[(profile?.stickers.length ?? 0) % STICKER_IDS.length];
+  // Follow on from the last sticker, so the kinds keep changing even once the jar is full.
+  const last = STICKER_IDS.findIndex((s) => s === profile?.stickers.at(-1));
+  const nextSticker = STICKER_IDS[(last + 1) % STICKER_IDS.length];
   const nextStore: ProfileStore = {
     ...store,
     profiles: store.profiles.map((p) =>
-      p.id === targetId ? { ...p, stickers: [...p.stickers, nextSticker].slice(-48) } : p,
+      p.id === targetId ? { ...p, stickers: [...p.stickers, nextSticker].slice(-MAX_STICKERS) } : p,
     ),
   };
   saveProfileStore(nextStore);

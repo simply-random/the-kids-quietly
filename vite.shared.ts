@@ -1,13 +1,27 @@
 import path from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+/** Sets the dark theme before the first paint, so bedtime pages never flash white. theme.ts does the rest. */
+export function earlyTheme(): Plugin {
+  return {
+    name: 'early-theme',
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        injectTo: 'head-prepend',
+        children: `try{var t=localStorage.getItem('the-kids-quietly-theme');if(t==='bedtime'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='bedtime'}catch(e){}`,
+      },
+    ],
+  };
+}
 
 export function createGameViteConfig(gameId: string, port: number) {
   return defineConfig({
     base: process.env.VITE_BASE_PATH || '/',
     root: path.resolve(process.cwd(), `games/${gameId}`),
     publicDir: path.resolve(process.cwd(), `games/${gameId}/public`),
-    plugins: [react()],
+    plugins: [react(), earlyTheme()],
     build: {
       target: 'es2020',
       outDir: process.env.VITE_OUT_DIR

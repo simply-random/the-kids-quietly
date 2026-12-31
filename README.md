@@ -10,9 +10,9 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 
 | Stage | Ages | Experience |
 |---|---|---|
-| **Early** | 3–5 | Picture-first Hub, 2-button top bar (Home + Replay), Parent Gate, zero timers, Sticker Jar |
+| **Early** | 3–5 | Picture-first Hub, simple top bar (Home, Listen, Replay), Parent Gate, zero timers, Sticker Jar |
 | **Emerging** | 5–7 | Icons + short readable labels, Hint button, early math & multi-rule tiers |
-| **Independent** | 7–9 | Domain shelves, tier switcher, deeper logic & spatial challenges |
+| **Independent** | 7–9 | Tier switcher, deeper logic & spatial challenges |
 | **Sharp** | 9+ | Full clean Hub, self-guided challenge tiers, personal milestones |
 
 ## Games Included (v1)

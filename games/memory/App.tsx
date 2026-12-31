@@ -5,7 +5,9 @@ import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
-import { createMemoryDeck, isAllMatched, type MemoryDeck } from './engine';
+import { createMemoryDeck, isAllMatched, isForgottenPair, memoryMisses, type MemoryDeck } from './engine';
+
+const PROMPT = 'Find the matching pairs!';
 
 export function MemoryApp() {
   const { active } = useProfiles();
@@ -19,6 +21,8 @@ export function MemoryApp() {
   const [hintUid, setHintUid] = useState<string | null>(null);
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
+  /** Cards the child has already had a look at this round. */
+  const seen = useRef(new Set<string>());
   const nextTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(nextTimer.current), []);
@@ -28,18 +32,19 @@ export function MemoryApp() {
       // Starting early must cancel the round already queued after a celebration, or cards about to flip back.
       window.clearTimeout(nextTimer.current);
       setDeck(createMemoryDeck(nextTier));
+      seen.current.clear();
       setFlipped([]);
       setLocked(false);
       setMisses(0);
       setHintUid(null);
       setSticker(null);
-      speakCalm('Find the matching pairs!', active.speechEnabled);
+      speakCalm(PROMPT, active.speechEnabled);
     },
     [active.speechEnabled],
   );
 
   useEffect(() => {
-    speakCalm('Find the matching pairs!', active.speechEnabled);
+    speakCalm(PROMPT, active.speechEnabled);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -73,13 +78,14 @@ export function MemoryApp() {
           setSticker(earned);
           incrementSessionRound(active.id);
           setSessionTick((t) => t + 1);
-          const res = recordRoundCompletion(active.id, active.stage, 'memory', misses);
+          const res = recordRoundCompletion(active.id, active.stage, 'memory', memoryMisses(misses, nextCards.length / 2));
           setTier(res.next.tier);
           nextTimer.current = window.setTimeout(() => startFresh(res.next.tier), 1300);
         }
       } else {
         setLocked(true);
-        setMisses((m) => m + 1);
+        if (isForgottenPair(deck.cards, seen.current, c1, c2)) setMisses((m) => m + 1);
+        seen.current.add(firstId).add(secondId);
         nextTimer.current = window.setTimeout(() => {
           setFlipped([]);
           setLocked(false);
@@ -110,6 +116,7 @@ export function MemoryApp() {
       }}
       onRestart={() => startFresh(tier)}
       onHint={triggerHint}
+      spokenPrompt={PROMPT}
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >

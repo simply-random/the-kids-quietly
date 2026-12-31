@@ -2,8 +2,6 @@ export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
 export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock';
 
-export type DomainId = 'reading' | 'logic' | 'math' | 'spatial' | 'memory' | 'music' | 'time';
-
 export interface StageConfig {
   id: StageId;
   order: number;
@@ -11,7 +9,6 @@ export interface StageConfig {
   ageRange: string;
   description: string;
   showTextLabels: boolean;
-  showGroupHeaders: boolean;
   showHintButton: boolean;
   showTierPicker: boolean;
   requireParentGateForSettings: boolean;
@@ -24,9 +21,8 @@ export const STAGES: Record<StageId, StageConfig> = {
     order: 1,
     label: 'Early',
     ageRange: '3–5',
-    description: 'Picture-first tiles, 2-button bar, gentle auto-hints, and a Sticker Jar.',
+    description: 'Picture-first tiles, simple button bar, gentle auto-hints, and a Sticker Jar.',
     showTextLabels: false,
-    showGroupHeaders: false,
     showHintButton: false,
     showTierPicker: false,
     requireParentGateForSettings: true,
@@ -39,7 +35,6 @@ export const STAGES: Record<StageId, StageConfig> = {
     ageRange: '5–7',
     description: 'Icons with short words, a Hint button, and richer puzzles.',
     showTextLabels: true,
-    showGroupHeaders: false,
     showHintButton: true,
     showTierPicker: false,
     requireParentGateForSettings: true,
@@ -50,9 +45,8 @@ export const STAGES: Record<StageId, StageConfig> = {
     order: 3,
     label: 'Independent',
     ageRange: '7–9',
-    description: 'Grouped shelves, selectable challenge tiers, and deeper logic.',
+    description: 'Every game with its level, selectable challenge tiers, and deeper logic.',
     showTextLabels: true,
-    showGroupHeaders: true,
     showHintButton: true,
     showTierPicker: true,
     requireParentGateForSettings: false,
@@ -65,7 +59,6 @@ export const STAGES: Record<StageId, StageConfig> = {
     ageRange: '9+',
     description: 'Clean minimal hub, full challenge tiers, and self-paced exploration.',
     showTextLabels: true,
-    showGroupHeaders: true,
     showHintButton: true,
     showTierPicker: true,
     requireParentGateForSettings: false,
@@ -85,7 +78,6 @@ export interface GameCatalogEntry {
   name: string;
   shortName: string;
   tagline: string;
-  domain: DomainId;
   accent: string;
   softBg: string;
   devPort: number;
@@ -101,7 +93,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     name: 'Pattern Train',
     shortName: 'Patterns',
     tagline: 'Complete the train cars—from color rhythms to number sequences.',
-    domain: 'logic',
     accent: '#e07a5f',
     softBg: '#fdf2ee',
     devPort: 5291,
@@ -115,7 +106,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     name: 'Count & Balance',
     shortName: 'Numbers',
     tagline: 'Feed berries to count, make 10, and balance equations.',
-    domain: 'math',
     accent: '#3d9970',
     softBg: '#eef8f3',
     devPort: 5292,
@@ -129,7 +119,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     name: 'Shadow & Shapes',
     shortName: 'Shapes',
     tagline: 'Match silhouettes, turn pieces to fit, and spot mirror images.',
-    domain: 'spatial',
     accent: '#5b8def',
     softBg: '#eff4fe',
     devPort: 5293,
@@ -143,7 +132,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     name: 'Little Memory',
     shortName: 'Memory',
     tagline: 'Flip warm illustrated tiles to find matching pairs.',
-    domain: 'memory',
     accent: '#d9779b',
     softBg: '#fcf1f5',
     devPort: 5294,
@@ -157,7 +145,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     name: 'Sound & Echo',
     shortName: 'Music',
     tagline: 'Play a warm pentatonic xylophone or echo gentle melodies.',
-    domain: 'music',
     accent: '#eab308',
     softBg: '#fefae8',
     devPort: 5295,
@@ -171,7 +158,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     name: 'Letters & Words',
     shortName: 'Letters',
     tagline: 'Match letters, hear first sounds, and build words.',
-    domain: 'reading',
     accent: '#8a5fc4',
     softBg: '#f5f0fb',
     devPort: 5296,
@@ -185,7 +171,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     name: 'Tick Tock',
     shortName: 'Clock',
     tagline: 'Match clocks, read the time, and work out what comes later.',
-    domain: 'time',
     accent: '#2f8582',
     softBg: '#ecf6f5',
     devPort: 5297,
@@ -195,16 +180,6 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     tierLabels: ['Match Clocks', "O'Clock", 'Half & Quarter', 'Minutes Later'],
   },
 ];
-
-export const DOMAIN_LABELS: Record<DomainId, string> = {
-  reading: 'Letters & Reading',
-  logic: 'Patterns & Logic',
-  math: 'Numbers & Math',
-  spatial: 'Shapes & Space',
-  memory: 'Memory & Focus',
-  music: 'Music & Sound',
-  time: 'Time & Clocks',
-};
 
 export function getGameMeta(id: GameId): GameCatalogEntry {
   const found = GAME_CATALOG.find((g) => g.id === id);

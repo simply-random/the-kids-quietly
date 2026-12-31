@@ -10,7 +10,11 @@ const PRECACHE_URLS = ${JSON.stringify(precacheUrls, null, 2)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      // 'reload' skips the browser's own cache, which could hand back pages from the previous version.
+      .then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -37,6 +41,8 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     fromCache(event.request).then((cached) => {
+      // Each version's files are cached together at install, so never mix in newer ones here.
+      if (cached) return cached;
       const fetchPromise = fetch(event.request)
         .then((response) => {
           if (response && response.ok && response.type === 'basic') {
@@ -45,9 +51,8 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(() => undefined);
 
-      if (cached) return cached;
       if (event.request.mode === 'navigate') {
         const dirUrl = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname + '/index.html';
         return fetchPromise

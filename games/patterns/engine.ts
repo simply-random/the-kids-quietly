@@ -120,7 +120,8 @@ export function generatePatternRound(tier: number, rng: () => number = Math.rand
   }
   const answer = makeNumberToken(answerNum, color);
   const d1 = makeNumberToken(answerNum + 2, color);
-  const d2 = makeNumberToken(Math.max(1, answerNum - 2), color);
+  // Near zero, step the other way so a wrong choice never equals the answer.
+  const d2 = makeNumberToken(answerNum >= 3 ? answerNum - 2 : answerNum + 1, color);
   return {
     tier: 4,
     sequence: nums.map((n) => makeNumberToken(n, color)),

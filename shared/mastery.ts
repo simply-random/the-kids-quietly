@@ -162,3 +162,10 @@ export function setManualTier(profileId: string, gameId: GameId, tier: number): 
   };
   saveStore(store);
 }
+
+/** Clears a removed child's levels and history. */
+export function forgetProfile(profileId: string): void {
+  const store = loadStore();
+  delete store[profileId];
+  saveStore(store);
+}

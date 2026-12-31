@@ -111,6 +111,7 @@ export function ClockApp() {
       }}
       onRestart={() => startFresh(tier, round.shown)}
       onHint={() => setShowHint(true)}
+      spokenPrompt={round.prompt}
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >

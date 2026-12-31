@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { downloadBackup, parseBackup, restoreBackup, type Backup } from '../shared/backup';
+import { parseBackup, restoreBackup, saveBackup, type Backup } from '../shared/backup';
 
 export function BackupSection({ onRestored }: { onRestored: (backup: Backup) => void }) {
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -36,7 +36,7 @@ export function BackupSection({ onRestored }: { onRestored: (backup: Backup) => 
           type="button"
           className="parent-chip"
           onClick={() => {
-            downloadBackup();
+            void saveBackup();
             setMessage('');
           }}
         >

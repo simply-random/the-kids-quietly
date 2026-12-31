@@ -1,9 +1,9 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { getSoundMode, kidSfx, setSoundMode, type SoundMode } from './audio';
+import { getSoundMode, kidSfx, setQuiet, setSoundMode, speakCalm, type SoundMode } from './audio';
 import { KidIcon, StickerSvg } from './Icons';
 import { ParentGate } from './ParentGate';
 import { useProfiles } from './profiles';
-import { registerOfflineSW } from './pwa';
+import { registerOfflineSW, reloadWhenRestored } from './pwa';
 import { isSessionLimitReached, loadSession, resetSession } from './session';
 import { getGameMeta, STAGES, type GameId } from './stages';
 import { useTheme } from './theme';
@@ -14,7 +14,10 @@ interface KidShellProps {
   onTierChange?: (nextTier: number) => void;
   onRestart: () => void;
   onHint?: () => void;
+  /** Spoken instruction, repeatable from the top bar by children who cannot read yet. */
+  spokenPrompt?: string;
   celebrationSticker?: string | null;
+  /** Changes when a round is finished, so the round dots refresh. */
   sessionTick?: number;
   children: ReactNode;
 }
@@ -25,8 +28,8 @@ export function KidShell({
   onTierChange,
   onRestart,
   onHint,
+  spokenPrompt,
   celebrationSticker,
-  sessionTick = 0,
   children,
 }: KidShellProps) {
   useTheme();
@@ -36,10 +39,10 @@ export function KidShell({
 
   const [soundMode, setSoundState] = useState<SoundMode>(() => getSoundMode());
   const [gateOpen, setGateOpen] = useState(false);
-  const [windDownDismissed, setWindDownDismissed] = useState(false);
 
   useEffect(() => {
     registerOfflineSW('game');
+    reloadWhenRestored();
     if (typeof document !== 'undefined') {
       document.title = `${meta.name} — The Kids, Quietly`;
     }
@@ -47,13 +50,13 @@ export function KidShell({
 
   const sessionState = loadSession(active.id);
   const limit = active.sessionRoundLimit;
-  const limitReached = !windDownDismissed && isSessionLimitReached(active.id, limit);
+  const limitReached = isSessionLimitReached(active.id, limit);
 
   useEffect(() => {
-    if (limitReached) {
-      kidSfx.windDown();
-    }
-  }, [limitReached, sessionTick]);
+    if (limitReached) kidSfx.windDown();
+    // The next round is already queued behind this screen: keep it from talking over it.
+    setQuiet(limitReached);
+  }, [limitReached]);
 
   const isSubpath = import.meta.env.BASE_URL !== '/';
   const hubHref = isSubpath ? '../' : import.meta.env.DEV ? 'http://localhost:5290/' : '../';
@@ -82,6 +85,17 @@ export function KidShell({
         </div>
 
         <div className="kid-topbar-right">
+          {stageCfg.order === 1 && spokenPrompt && active.speechEnabled && soundMode !== 'off' && (
+            <button
+              type="button"
+              className="kid-icon-btn"
+              onClick={() => speakCalm(spokenPrompt, true)}
+              aria-label="Listen again"
+              title="Listen again"
+            >
+              <KidIcon name="soundOn" size={24} />
+            </button>
+          )}
           {stageCfg.showHintButton && onHint && (
             <button
               type="button"
@@ -195,7 +209,6 @@ export function KidShell({
         onClose={() => setGateOpen(false)}
         onUnlock={() => {
           resetSession(active.id);
-          setWindDownDismissed(true);
           setGateOpen(false);
         }}
       />

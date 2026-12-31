@@ -43,6 +43,14 @@ export function applyTheme(mode: ThemeMode): void {
     resolved = mode;
   }
   document.documentElement.dataset.theme = resolved;
+
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+  }
+  meta.content = { paper: '#fbf8f3', bedtime: '#1b1d24', eink: '#ffffff' }[resolved];
 }
 
 export function useTheme(): [ThemeMode, (mode: ThemeMode) => void] {
@@ -50,6 +58,12 @@ export function useTheme(): [ThemeMode, (mode: ThemeMode) => void] {
 
   useEffect(() => {
     applyTheme(mode);
+    if (mode !== 'auto') return;
+    // Follow the device when it switches between light and dark.
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => applyTheme('auto');
+    dark.addEventListener('change', update);
+    return () => dark.removeEventListener('change', update);
   }, [mode]);
 
   const setMode = (next: ThemeMode) => {

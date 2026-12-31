@@ -35,6 +35,57 @@ describe('Offline service worker', () => {
   });
 });
 
+describe('Offline requests', () => {
+  function load(cached: unknown) {
+    const handlers: Record<string, (event: Record<string, unknown>) => void> = {};
+    const self = {
+      addEventListener: (type: string, fn: (event: Record<string, unknown>) => void) => {
+        handlers[type] = fn;
+      },
+      skipWaiting: async () => {},
+      location: { origin: 'https://x.test' },
+    };
+    const addAll = vi.fn(async (_requests: { url: string; cache: string }[]) => {});
+    const caches = { open: async () => ({ addAll, put: async () => {} }), match: async () => cached };
+    const fetchMock = vi.fn(async () => ({ ok: false }));
+    const FakeRequest = class {
+      cache: string;
+      constructor(
+        public url: string,
+        init: { cache: string },
+      ) {
+        this.cache = init.cache;
+      }
+    };
+    const source = buildServiceWorkerSource({ version: 'v', precacheUrls: ['/', '/a.js'], hubBase: '/' });
+    new Function('self', 'caches', 'fetch', 'Request', source)(self, caches, fetchMock, FakeRequest);
+    return { handlers, addAll, fetchMock };
+  }
+
+  it('installs fresh copies, not ones the browser kept from the last version', async () => {
+    const { handlers, addAll } = load(undefined);
+    let done: unknown;
+    handlers.install({ waitUntil: (p: unknown) => (done = p) });
+    await done;
+    expect(addAll.mock.calls[0][0].map((r) => [r.url, r.cache])).toEqual([
+      ['/', 'reload'],
+      ['/a.js', 'reload'],
+    ]);
+  });
+
+  it('answers from its own version without replacing files behind it', async () => {
+    const page = { page: true };
+    const { handlers, fetchMock } = load(page);
+    let answer: unknown;
+    handlers.fetch({
+      request: { method: 'GET', url: 'https://x.test/', mode: 'navigate' },
+      respondWith: (p: unknown) => (answer = p),
+    });
+    expect(await answer).toBe(page);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe('Offline registration', () => {
   afterEach(() => {
     vi.unstubAllGlobals();

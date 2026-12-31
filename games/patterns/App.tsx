@@ -125,6 +125,7 @@ export function PatternsApp() {
       }}
       onRestart={() => startFresh(tier)}
       onHint={() => setShowHint(true)}
+      spokenPrompt={round.spokenPrompt}
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >

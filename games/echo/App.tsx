@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { kidSfx, PENTATONIC_NOTES, playMarimba } from '../../shared/audio';
+import { kidSfx, PENTATONIC_NOTES, playMarimba, speakCalm } from '../../shared/audio';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
 import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
@@ -29,6 +29,11 @@ export function EchoApp() {
   };
 
   useEffect(() => clearTimers, []);
+
+  useEffect(() => {
+    speakCalm('Tap Listen, then play it back!', active.speechEnabled);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const playSequence = useCallback((seq: readonly number[]) => {
     clearTimers();

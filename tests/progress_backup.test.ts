@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBackup, parseBackup, restoreBackup } from '../shared/backup';
-import { recordRoundCompletion, resetTiersForStage, setManualTier } from '../shared/mastery';
-import { awardSticker, loadProfileStore, saveProfileStore } from '../shared/profiles';
+import { forgetProfile, recordRoundCompletion, resetTiersForStage, setManualTier } from '../shared/mastery';
+import { awardSticker, loadProfileStore, MAX_STICKERS, saveProfileStore } from '../shared/profiles';
 import { getProgress, lastPlayedLabel, progressStatus } from '../shared/progress';
 
 let data: Map<string, string>;
@@ -57,6 +57,26 @@ describe('Progress summary', () => {
     expect(lastPlayedLabel(at(30, 23), at(31, 1))).toBe('yesterday');
     expect(lastPlayedLabel(at(27, 12), at(31, 12))).toBe('4 days ago');
     expect(lastPlayedLabel(undefined)).toBe('');
+  });
+});
+
+describe('Stickers and removal', () => {
+  it('keeps giving different stickers past 48 and once the jar is full', () => {
+    const kinds = new Set<string>();
+    for (let i = 0; i < MAX_STICKERS + 8; i++) {
+      const s = awardSticker();
+      if (i >= MAX_STICKERS) kinds.add(s);
+    }
+    expect(kinds.size).toBe(8);
+    expect(loadProfileStore().profiles[0].stickers).toHaveLength(MAX_STICKERS);
+  });
+
+  it('clears only the removed child', () => {
+    recordRoundCompletion('a', 'early', 'echo', 0);
+    recordRoundCompletion('b', 'early', 'echo', 0);
+    forgetProfile('a');
+    expect(getProgress('a')).toEqual([]);
+    expect(getProgress('b')).toHaveLength(1);
   });
 });
 
