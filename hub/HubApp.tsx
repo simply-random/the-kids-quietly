@@ -13,6 +13,7 @@ import {
   STAGE_LIST,
   STAGES,
   TALK_BOARD,
+  TOPICS,
   type GameCatalogEntry,
   type GameId,
   type StageId,
@@ -216,12 +217,34 @@ export function HubApp() {
         <div className="hub-tile-art">
           <GameArt id={game.id} />
         </div>
-        <h2 className="hub-tile-name">{tx(stageCfg.order <= 2 ? game.shortName : game.name)}</h2>
+        <h3 className="hub-tile-name">{tx(stageCfg.order <= 2 ? game.shortName : game.name)}</h3>
         <p className="hub-tile-intro">{tx(game.intro)}</p>
         {stageCfg.order >= 3 && <span className="hub-tile-tier">{tierLabel}</span>}
       </a>
     );
   };
+
+  /** Not a game: it has no level, and cannot be hidden. */
+  const talkBoardTile = (
+    <a
+      href={getHref(TALK_BOARD)}
+      className="hub-tile"
+      style={{ '--tile-accent': TALK_BOARD.accent, '--tile-soft': TALK_BOARD.softBg } as CSSProperties}
+      onClick={() => kidSfx.tap()}
+    >
+      <div className="hub-tile-art">
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <rect x="10" y="14" width="60" height="52" rx="10" fill="#2f6f9f" />
+          <rect x="17" y="21" width="20" height="17" rx="4" fill="#f6d77a" />
+          <rect x="43" y="21" width="20" height="17" rx="4" fill="#9fd3a8" />
+          <rect x="17" y="43" width="20" height="17" rx="4" fill="#f3b5a5" />
+          <rect x="43" y="43" width="20" height="17" rx="4" fill="#ffffff" />
+        </svg>
+      </div>
+      <h3 className="hub-tile-name">{t('Talking Board')}</h3>
+      <p className="hub-tile-intro">{t('Tap pictures to say something')}</p>
+    </a>
+  );
 
   return (
     <main className="hub-page">
@@ -266,33 +289,23 @@ export function HubApp() {
         </div>
       </header>
 
-      <section aria-label={t('Games')}>
-        <div className="hub-grid">{visibleGames.map(renderTile)}</div>
-        {visibleGames.length === 0 && (
-          <p className="hub-empty">{t('All games are hidden. A grown-up can turn them back on.')}</p>
-        )}
-      </section>
-
-      <a
-        href={getHref(TALK_BOARD)}
-        className="hub-tile hub-tile--wide"
-        style={{ '--tile-accent': TALK_BOARD.accent, '--tile-soft': TALK_BOARD.softBg } as CSSProperties}
-        onClick={() => kidSfx.tap()}
-      >
-        <div className="hub-tile-art">
-          <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
-            <rect x="10" y="14" width="60" height="52" rx="10" fill="#2f6f9f" />
-            <rect x="17" y="21" width="20" height="17" rx="4" fill="#f6d77a" />
-            <rect x="43" y="21" width="20" height="17" rx="4" fill="#9fd3a8" />
-            <rect x="17" y="43" width="20" height="17" rx="4" fill="#f3b5a5" />
-            <rect x="43" y="43" width="20" height="17" rx="4" fill="#ffffff" />
-          </svg>
-        </div>
-        <div>
-          <h2 className="hub-tile-name">{t('Talking Board')}</h2>
-          <p className="hub-tile-intro">{t('Tap pictures to say something')}</p>
-        </div>
-      </a>
+      {visibleGames.length === 0 && (
+        <p className="hub-empty">{t('All games are hidden. A grown-up can turn them back on.')}</p>
+      )}
+      {TOPICS.map((topic) => {
+        const games = visibleGames.filter((g) => g.topic === topic.id);
+        const hasBoard = topic.id === TALK_BOARD.topic;
+        if (games.length === 0 && !hasBoard) return null;
+        return (
+          <section key={topic.id} className="hub-topic" aria-labelledby={`topic-${topic.id}`}>
+            <h2 id={`topic-${topic.id}`}>{tx(topic.name)}</h2>
+            <div className="hub-grid">
+              {games.map(renderTile)}
+              {hasBoard && talkBoardTile}
+            </div>
+          </section>
+        );
+      })}
 
       <footer className="hub-footer">© 2026 simply-random. All rights reserved.</footer>
 

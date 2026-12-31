@@ -31,7 +31,6 @@ export const zh = {
   'Sound: off': '声音：关',
 
   // Home page and Grown-Ups
-  Games: '游戏',
   'Grown-Ups': '家长',
   'Parent Corner': '家长天地',
   'Sticker jar: {n} stickers': '贴纸罐：{n}张贴纸',
@@ -71,6 +70,10 @@ export const zh = {
   Turtle: '乌龟',
   Bunny: '兔子',
   Whale: '鲸鱼',
+
+  Math: '数学',
+  'Words & Talking': '语言与表达',
+  'Logic, Memory & Music': '逻辑、记忆与音乐',
 
   // Backup
   Backup: '备份',

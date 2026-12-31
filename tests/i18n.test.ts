@@ -12,7 +12,7 @@ import { OFF_SCREEN_IDEAS } from '../shared/endings';
 import { getLang, setLang, t, tx } from '../shared/i18n';
 import { zh } from '../shared/locales/zh';
 import { AVATARS, childName, getActiveProfile } from '../shared/profiles';
-import { GAME_CATALOG, STAGE_LIST } from '../shared/stages';
+import { GAME_CATALOG, STAGE_LIST, TOPICS } from '../shared/stages';
 
 const slots = (s: string) => new Set(s.match(/\{\w+\}/g) ?? []);
 const textsIn = (value: unknown): string[] =>
@@ -40,6 +40,7 @@ describe('Languages', () => {
   it('covers text that comes from lists', () => {
     const fromLists = [
       ...GAME_CATALOG.flatMap((g) => [g.name, g.shortName, g.intro, ...g.tierLabels, ...g.skills]),
+      ...TOPICS.map((topic) => topic.name),
       ...STAGE_LIST.flatMap((s) => [s.label, s.description]),
       ...Object.values(OFF_SCREEN_IDEAS).flat(),
       ...AVATARS.map((a) => a.label),

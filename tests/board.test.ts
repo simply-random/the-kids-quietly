@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BOARD_GROUPS } from '../games/board/groups';
-import { TALK_BOARD, GAME_CATALOG } from '../shared/stages';
+import { GAME_CATALOG, TALK_BOARD, TOPICS } from '../shared/stages';
 import { TALK_WORDS } from '../shared/TalkPictures';
 
 describe('Talking Board', () => {
@@ -18,6 +18,13 @@ describe('Talking Board', () => {
 });
 
 describe('Home page cards', () => {
+  it('keep each topic together, in the same order as the headings', () => {
+    const order = GAME_CATALOG.map((g) => TOPICS.findIndex((topic) => topic.id === g.topic));
+    expect(order).not.toContain(-1);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(new Set(order).size).toBe(TOPICS.length);
+  });
+
   it('say what each game is about in a few words', () => {
     for (const g of GAME_CATALOG) {
       expect(g.intro.length, g.id).toBeGreaterThan(10);
