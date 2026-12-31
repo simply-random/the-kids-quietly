@@ -21,27 +21,34 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 |---|---|---|---|---|
 | **Hub & Parent Corner** (`hub/`) | Launcher + Profiles + Sticker Jar + Progress + Backup | Stage-adaptive | `/` | `npm run dev:hub` (`:5290`) |
 | **Pattern Train** (`games/patterns/`) | Pattern & Logic | ABAB → AABB/ABC → Skip-Counting → Number Sequences | `/patterns/` | `npm run dev:patterns` (`:5291`) |
-| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count 1–5 → Count 1–10 → Make 10 → Balance Equations | `/numbers/` | `npm run dev:numbers` (`:5292`) |
+| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count → More & Fewer → Make 10 → Within 20 → Balance → Two-Digit Sums → Times Tables → Fractions → Story Problems (10 levels) | `/numbers/` | `npm run dev:numbers` (`:5292`) |
 | **Shadow & Shapes** (`games/shapes/`) | Spatial & Geometry | Shadow Match → Turn to Fit → Mirror Images | `/shapes/` | `npm run dev:shapes` (`:5293`) |
 | **Little Memory** (`games/memory/`) | Memory & Attention | 2×2 → 2×3 → 3×4 → 4×4 Pairs | `/memory/` | `npm run dev:memory` (`:5294`) |
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
-| **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → First Sounds → Build Words → Spell from Clues | `/letters/` | `npm run dev:letters` (`:5296`) |
+| **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → Big & Small → First Sounds → Rhymes → Read Words → Build Words → Read Sentences → Spell from Clues → Word Parts (9 levels) | `/letters/` | `npm run dev:letters` (`:5296`) |
 | **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → O'Clock → Half & Quarter → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
 | **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Read Characters → Sounds & Tones → Build Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
+| **Sort & Solve** (`games/sorting/`) | Sorting & Logic | What Belongs → Odd One Out → Small Tables → Big Tables → Clues → In Order | `/sorting/` | `npm run dev:sorting` (`:5299`) |
 
 ## Bringing Missed Items Back
 
-In Letters & Words, Count & Balance, Tick Tock, Pattern Train and Chinese Words, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
+In Letters & Words, Count & Balance, Tick Tock, Pattern Train, Chinese Words and Sort & Solve, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
 
 ## Chinese Words
 
 Spoken by the device's own Mandarin voice, so nothing is downloaded. A device without one shows a note for grown-ups; level 1 always shows the word and its pinyin so it can be read aloud.
+
+## Levels and Skills
+
+Each level practices one named skill (`skills` in `shared/stages.ts`), and the Parent Corner shows what a child is working on and doing well with. A stage only sets the starting level. Three smooth rounds in a row move up; struggling moves down. In pick-one games only a first-try answer counts as smooth.
+
+Adding a level in the middle renumbers saved progress: bump the storage key and add a map, as `migrateFromV1` does in `shared/mastery.ts`.
 
 ## Run & Build Locally
 
 ```bash
 npm install
 npm test                    # Run Vitest unit tests across all game engines & shared core
-npm run build:hub:all       # Build unified Hub + all 8 games + offline sw.js into dist-hub/
+npm run build:hub:all       # Build unified Hub + all 9 games + offline sw.js into dist-hub/
 npm run preview:hub         # Preview the unified dist-hub/ bundle locally
 ```

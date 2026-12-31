@@ -72,21 +72,21 @@ describe('Count & Balance engine', () => {
     expect(t1.target).toBeLessThanOrEqual(5);
     expect(checkCount(t1, t1.target)).toBe('match');
 
-    const t3 = generateNumbersRound(3, rng);
+    const t3 = generateNumbersRound(4, rng);
     expect(t3.mode).toBe('make10');
     expect(t3.target).toBe(10);
     expect(t3.starting).toBeGreaterThanOrEqual(2);
     expect(t3.starting).toBeLessThan(10);
 
-    const t4 = generateNumbersRound(4, rng);
+    const t4 = generateNumbersRound(6, rng);
     expect(t4.mode).toBe('balance');
     expect(t4.leftSumLabel).toBeTruthy();
     expect(t4.target).toBeGreaterThan(t4.starting);
   });
 
-  it('can be answered wrong in both directions on every tier', () => {
+  it('can be answered wrong in both directions on every bowl tier', () => {
     const rng = makeSeededRng(203);
-    for (const tier of [1, 2, 3, 4]) {
+    for (const tier of [1, 2, 4, 6]) {
       for (let i = 0; i < 200; i++) {
         const round = generateNumbersRound(tier, rng);
         expect(round.starting).toBeLessThan(round.target);
@@ -178,10 +178,10 @@ describe('Sound & Echo engine', () => {
 });
 
 describe('Letters & Words engine', () => {
-  it('can always be solved, with one right choice on the first two tiers', () => {
+  it('can always be solved, with one right choice for single letters', () => {
     const rng = makeSeededRng(606);
     let last: string | undefined;
-    for (const tier of [1, 2, 3, 4]) {
+    for (const tier of [1, 2, 3, 6, 8]) {
       for (let i = 0; i < 300; i++) {
         const round = generateLettersRound(tier, last, rng);
         expect(round.answer).not.toBe(last);
@@ -193,13 +193,13 @@ describe('Letters & Words engine', () => {
           expect(at).toBeGreaterThanOrEqual(0);
           left.splice(at, 1);
         }
-        expect(left.length).toBe(tier === 4 ? 3 : 2);
+        expect(left.length).toBe(tier === 8 ? 3 : 2);
         expect(left.some((l) => round.answer.includes(l) && round.mode !== 'first')).toBe(false);
 
-        if (tier <= 2) {
+        if (tier <= 3) {
           const right = round.answer[0];
           expect(round.tiles.filter((l) => l === right).length).toBe(1);
-          for (const l of left) expect(areConfusable(l, right, tier === 1 ? 'look' : 'sound')).toBe(false);
+          for (const l of left) expect(areConfusable(l, right, tier === 1 ? 'look' : tier === 2 ? 'small' : 'sound')).toBe(false);
         }
       }
     }

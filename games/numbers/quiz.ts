@@ -1,0 +1,229 @@
+/** Pick-the-answer questions. Counting, making 10 and balancing use the bowl instead (engine.ts). */
+export interface Quiz {
+  /** What to work out, large on the card. Empty when the prompt says it all. */
+  question: string;
+  prompt: string;
+  /** How the prompt is read aloud, where symbols would not read well. */
+  spoken: string;
+  /** Numbers, or fractions written like 3/4. */
+  choices: string[];
+  answer: string;
+  key: string;
+  picture?:
+    | { kind: 'sum'; a: number; b: number; op: '+' | '-' }
+    | { kind: 'rows'; rows: number; cols: number }
+    | { kind: 'fraction'; value: string };
+  /** The choices are groups of things to compare. */
+  groups?: boolean;
+}
+
+type Rng = () => number;
+const between = (min: number, max: number, rng: Rng) => min + Math.floor(rng() * (max - min + 1));
+const pick = <T>(arr: readonly T[], rng: Rng): T => arr[Math.floor(rng() * arr.length)];
+
+function shuffle<T>(arr: readonly T[], rng: Rng): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/** The answer and three different wrong numbers: the likely slips first, then near misses. */
+function numberChoices(answer: number, slips: number[], rng: Rng): string[] {
+  const out = [answer];
+  for (const n of [...slips, answer + 1, answer - 1, answer + 2, answer + 3]) {
+    if (out.length < 4 && n >= 0 && !out.includes(n)) out.push(n);
+  }
+  return shuffle(out, rng).map(String);
+}
+
+export function fractionValue(text: string): number {
+  const [n, d = '1'] = text.split('/');
+  return Number(n) / Number(d);
+}
+
+/** Like numberChoices, but no two choices may be worth the same (2/4 beside 1/2 would be unfair). */
+function fractionChoices(answer: string, wrong: string[], rng: Rng): string[] {
+  const out = [answer];
+  for (const f of [...wrong, '1/2', '1/3', '3/4', '2/5', '5/6']) {
+    if (out.length < 4 && !out.some((o) => Math.abs(fractionValue(o) - fractionValue(f)) < 1e-9)) out.push(f);
+  }
+  return shuffle(out, rng);
+}
+
+export function compareQuiz(rng: Rng): Quiz {
+  const most = rng() < 0.5;
+  const counts = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng).slice(0, 3);
+  const prompt = most ? 'Which group has the most?' : 'Which group has the fewest?';
+  return {
+    question: '',
+    prompt,
+    spoken: prompt,
+    choices: counts.map(String),
+    answer: String(most ? Math.max(...counts) : Math.min(...counts)),
+    key: most ? 'most' : 'fewest',
+    groups: true,
+  };
+}
+
+function sumQuiz(a: number, b: number, op: '+' | '-', key: string, slips: number[], rng: Rng): Quiz {
+  return {
+    question: `${a} ${op === '+' ? '+' : '−'} ${b}`,
+    prompt: op === '+' ? 'Add them up' : 'Take away',
+    spoken: `What is ${a} ${op === '+' ? 'plus' : 'minus'} ${b}?`,
+    choices: numberChoices(op === '+' ? a + b : a - b, slips, rng),
+    answer: String(op === '+' ? a + b : a - b),
+    key,
+  };
+}
+
+export function within20Quiz(rng: Rng): Quiz {
+  const op = rng() < 0.5 ? '+' : '-';
+  const b = between(2, 9, rng);
+  const a = op === '+' ? between(2, Math.min(11, 20 - b), rng) : between(b + 1, 20, rng);
+  const quiz = sumQuiz(a, b, op, `${a}${op}${b}`, [], rng);
+  return { ...quiz, picture: { kind: 'sum', a, b, op } };
+}
+
+export function twoDigitQuiz(rng: Rng): Quiz {
+  const kind = pick(['add', 'carry', 'subtract', 'borrow'] as const, rng);
+  const tens = () => between(1, 4, rng);
+  if (kind === 'add' || kind === 'carry') {
+    const u1 = kind === 'add' ? between(0, 8, rng) : between(2, 9, rng);
+    const u2 = kind === 'add' ? between(1, 9 - u1, rng) : between(10 - u1, 9, rng);
+    const a = tens() * 10 + u1;
+    const b = tens() * 10 + u2;
+    // The usual slip is forgetting the ten that was carried, or adding one that was not.
+    return sumQuiz(a, b, '+', kind, [kind === 'carry' ? a + b - 10 : a + b + 10, a + b + 1, a + b - 1], rng);
+  }
+  const t2 = tens();
+  const t1 = t2 + between(1, 4, rng);
+  const u1 = kind === 'subtract' ? between(1, 9, rng) : between(0, 8, rng);
+  const u2 = kind === 'subtract' ? between(0, u1, rng) : between(u1 + 1, 9, rng);
+  const a = t1 * 10 + u1;
+  const b = t2 * 10 + u2;
+  // Taking the smaller digit from the larger, whichever way up they are.
+  const flipped = (t1 - t2) * 10 + Math.abs(u1 - u2);
+  return sumQuiz(a, b, '-', kind, [flipped, a - b + 10, a - b - 10, a - b + 1], rng);
+}
+
+export function timesQuiz(rng: Rng): Quiz {
+  const rows = between(2, 10, rng);
+  const cols = between(2, 10, rng);
+  const answer = rows * cols;
+  return {
+    question: `${rows} × ${cols}`,
+    prompt: `${rows} rows of ${cols}`,
+    spoken: `What is ${rows} times ${cols}?`,
+    choices: numberChoices(answer, shuffle([answer + cols, answer - cols, answer + rows, rows + cols], rng), rng),
+    answer: String(answer),
+    key: `${rows}x${cols}`,
+    picture: { kind: 'rows', rows, cols },
+  };
+}
+
+const DECIMALS: readonly [string, string][] = [
+  ['0.5', '1/2'],
+  ['0.25', '1/4'],
+  ['0.75', '3/4'],
+  ['0.1', '1/10'],
+  ['0.2', '1/5'],
+  ['0.4', '2/5'],
+];
+
+export function fractionQuiz(rng: Rng): Quiz {
+  const kind = pick(['shaded', 'biggest', 'equal', 'decimal'] as const, rng);
+
+  if (kind === 'shaded') {
+    const d = pick([2, 3, 4, 5, 6, 8], rng);
+    const n = between(1, d - 1, rng);
+    const answer = `${n}/${d}`;
+    const prompt = 'How much is shaded?';
+    return {
+      question: '',
+      prompt,
+      spoken: prompt,
+      // The usual slips: counting the empty parts, or shaded against empty.
+      choices: fractionChoices(answer, [`${d - n}/${d}`, `${n}/${d + 1}`, ...(d - n > n ? [`${n}/${d - n}`] : [])], rng),
+      answer,
+      key: kind,
+      picture: { kind: 'fraction', value: answer },
+    };
+  }
+
+  if (kind === 'biggest') {
+    const all = [2, 3, 4, 5, 6, 8].flatMap((d) => Array.from({ length: d - 1 }, (_, i) => `${i + 1}/${d}`));
+    const [first, ...rest] = shuffle(all, rng);
+    const choices = fractionChoices(first, rest, rng);
+    const prompt = 'Which is the biggest?';
+    return {
+      question: '',
+      prompt,
+      spoken: prompt,
+      choices,
+      answer: choices.reduce((a, b) => (fractionValue(b) > fractionValue(a) ? b : a)),
+      key: kind,
+    };
+  }
+
+  if (kind === 'equal') {
+    const [n, d] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]] as const, rng);
+    const m = between(2, 4, rng);
+    const answer = `${n * m}/${d * m}`;
+    const wrong = [`${n * m + 1}/${d * m}`, `${n}/${d * m}`, `${n + m}/${d + m}`];
+    return {
+      question: `${n}/${d}`,
+      prompt: 'Which is worth the same?',
+      spoken: 'Which one is worth the same?',
+      choices: fractionChoices(answer, wrong.filter((f) => fractionValue(f) < 1), rng),
+      answer,
+      key: kind,
+    };
+  }
+
+  const [decimal, answer] = pick(DECIMALS, rng);
+  return {
+    question: decimal,
+    prompt: 'Which is worth the same?',
+    spoken: `Which fraction is worth the same as ${decimal}?`,
+    choices: fractionChoices(answer, shuffle(DECIMALS.map(([, f]) => f), rng), rng),
+    answer,
+    key: kind,
+  };
+}
+
+export function storyQuiz(rng: Rng): Quiz {
+  const kind = pick(['times-minus', 'times-plus', 'share-plus', 'minus-plus'] as const, rng);
+  const a = between(3, 8, rng);
+  const b = between(3, 9, rng);
+  // Below the smallest total, so something is always left.
+  const c = between(2, 8, rng);
+  let prompt: string;
+  let answer: number;
+  let slips: number[];
+  if (kind === 'times-minus') {
+    const thing = pick(['apples', 'plums', 'shells'], rng);
+    prompt = `There are ${a} bags with ${b} ${thing} in each. ${c} ${thing} are given away. How many are left?`;
+    answer = a * b - c;
+    slips = [a * b, a * b + c, a + b - c];
+  } else if (kind === 'times-plus') {
+    const thing = pick(['books', 'jars', 'toys'], rng);
+    prompt = `A shelf has ${a} rows of ${b} ${thing}, and ${c} more on top. How many ${thing} are there?`;
+    answer = a * b + c;
+    slips = [a * b, a + b + c, a * b - c];
+  } else if (kind === 'share-plus') {
+    const thing = pick(['stickers', 'marbles', 'cards'], rng);
+    prompt = `${a} children share ${a * b} ${thing} equally. Then each child gets ${c} more. How many does each child have?`;
+    answer = b + c;
+    slips = [b, a * b + c, a + c];
+  } else {
+    const start = between(30, 70, rng);
+    const away = between(11, 25, rng);
+    prompt = `${start} birds sit in a tree. ${away} fly away, then ${c} come back. How many birds are in the tree?`;
+    answer = start - away + c;
+    slips = [start - away, start - away - c, start + away + c];
+  }
+  return { question: '', prompt, spoken: prompt, choices: numberChoices(answer, slips, rng), answer: String(answer), key: kind };
+}

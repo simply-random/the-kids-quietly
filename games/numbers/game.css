@@ -157,3 +157,153 @@
     min-width: 60px;
   }
 }
+
+.quiz-prompt {
+  margin: 0;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.quiz-prompt--story {
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.quiz-question {
+  font-size: 3.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--game-accent);
+}
+
+.quiz-fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.quiz-fraction > span + span {
+  border-top: 3px solid currentColor;
+  padding: 0 0.2em;
+}
+
+.quiz-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--game-accent);
+  background: var(--game-accent);
+}
+
+.quiz-dot.is-pale {
+  background: transparent;
+}
+
+.quiz-dot.is-crossed {
+  opacity: 0.45;
+  background: transparent;
+  border-style: dashed;
+}
+
+.quiz-dots {
+  display: grid;
+  grid-template-columns: repeat(10, 14px);
+  gap: 6px;
+}
+
+.quiz-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quiz-rows > span {
+  display: flex;
+  gap: 5px;
+}
+
+.quiz-bar {
+  display: flex;
+  width: 100%;
+  max-width: 260px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.quiz-bar > span {
+  flex: 1;
+}
+
+.quiz-bar > span + span {
+  border-left: 2px solid var(--ink);
+}
+
+.quiz-bar > .is-on {
+  background: var(--game-accent);
+}
+
+.quiz-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 150px));
+  gap: 12px;
+}
+
+.quiz-choice {
+  min-height: 76px;
+  padding: 10px;
+  border-radius: 22px;
+  border: 3px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 1.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.quiz-choice.is-right {
+  border-color: var(--game-accent);
+}
+
+.quiz-choice .quiz-bar {
+  height: 14px;
+  border-width: 2px;
+  border-radius: 4px;
+}
+
+.quiz-choice .quiz-bar > span + span {
+  border-left-width: 1px;
+}
+
+.quiz-choices--groups {
+  grid-template-columns: repeat(3, minmax(0, 118px));
+}
+
+.quiz-choices--groups .quiz-choice {
+  flex-flow: row wrap;
+  align-content: center;
+  min-height: 118px;
+  gap: 2px;
+  line-height: 0;
+}
+
+@media (max-width: 420px) {
+  .quiz-rows,
+  .quiz-rows > span {
+    gap: 4px;
+  }
+
+  .quiz-rows .quiz-dot {
+    width: 10px;
+    height: 10px;
+  }
+}

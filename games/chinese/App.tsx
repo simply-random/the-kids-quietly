@@ -71,6 +71,7 @@ export function ChineseApp() {
       tier: round.tier,
       key: round.key,
       stumbled: misses > 0 || helped.current,
+      pickOne: round.mode !== 'build',
     });
     setTier(res.next.tier);
     // Time to hear the word once more and look at the character and its pinyin.

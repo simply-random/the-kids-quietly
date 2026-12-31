@@ -86,6 +86,15 @@ function GameArt({ id }: { id: GameId }) {
           <path d="M26 31h28v16H26zM40 21v39" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
+    case 'sorting':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <circle cx="24" cy="25" r="11" fill="#e07a5f" />
+          <rect x="45" y="14" width="22" height="22" rx="3" fill="#5b8def" />
+          <circle cx="24" cy="55" r="10" fill="none" stroke="#e07a5f" strokeWidth="4" />
+          <rect x="45" y="44" width="22" height="22" rx="3" fill="none" stroke="#a0672c" strokeWidth="3" strokeDasharray="5 4" />
+        </svg>
+      );
     case 'echo':
       return (
         <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">

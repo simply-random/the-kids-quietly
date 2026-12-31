@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { getSoundMode, kidSfx, setQuiet, setSoundMode, speakCalm, type SoundMode } from './audio';
+import { pickIdea } from './endings';
 import { KidIcon, StickerSvg } from './Icons';
 import { ParentGate } from './ParentGate';
 import { useProfiles } from './profiles';
@@ -39,6 +40,7 @@ export function KidShell({
 
   const [soundMode, setSoundState] = useState<SoundMode>(() => getSoundMode());
   const [gateOpen, setGateOpen] = useState(false);
+  const [idea] = useState(() => pickIdea(active.stage));
 
   useEffect(() => {
     registerOfflineSW('game');
@@ -140,23 +142,28 @@ export function KidShell({
 
       {stageCfg.showTierPicker && onTierChange && (
         <div className="kid-tier-bar" role="group" aria-label="Challenge level">
-          {meta.tierLabels.map((label, idx) => {
-            const tNum = idx + 1;
-            return (
-              <button
-                key={label}
-                type="button"
-                className={`kid-tier-pill${tier === tNum ? ' is-active' : ''}`}
-                aria-pressed={tier === tNum}
-                onClick={() => {
-                  kidSfx.tap();
-                  onTierChange(tNum);
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
+          {([-1, 1] as const).map((step) => (
+            <button
+              key={step}
+              type="button"
+              className="kid-tier-step"
+              style={{ order: step }}
+              aria-label={step < 0 ? 'Easier level' : 'Harder level'}
+              disabled={tier + step < 1 || tier + step > meta.maxTier}
+              onClick={() => {
+                kidSfx.tap();
+                onTierChange(tier + step);
+              }}
+            >
+              {step < 0 ? '‹' : '›'}
+            </button>
+          ))}
+          <span className="kid-tier-label" aria-live="polite">
+            {meta.tierLabels[tier - 1]}
+            <small>
+              Level {tier} of {meta.maxTier}
+            </small>
+          </span>
         </div>
       )}
 
@@ -188,6 +195,10 @@ export function KidShell({
             <h2>All done for now</h2>
             <p>
               {active.name} played {limit} calm {limit === 1 ? 'round' : 'rounds'}. Time for a little break.
+            </p>
+            <p className="kid-winddown-idea">
+              <strong>Something to try next</strong>
+              {idea}
             </p>
             <a href={hubHref} className="tkq-btn tkq-btn--primary" style={{ width: '100%', textDecoration: 'none' }}>
               Back to Home

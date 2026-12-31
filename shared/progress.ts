@@ -27,6 +27,15 @@ export function lastPlayedLabel(lastPlayed: number | undefined, now = Date.now()
   return days === 1 ? 'yesterday' : `${days} days ago`;
 }
 
+/** What a child is practicing now, and what they have moved on from (newest first). */
+export function skillSummary(game: GameCatalogEntry, record: MasteryRecord): { now: string | null; done: string[] } {
+  const passed = record.passed ?? [];
+  return {
+    now: passed.includes(record.tier) ? null : game.skills[record.tier - 1],
+    done: [...passed].reverse().map((tier) => game.skills[tier - 1]),
+  };
+}
+
 export interface GameProgress {
   game: GameCatalogEntry;
   record: MasteryRecord;

@@ -7,7 +7,21 @@ import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
 import { WordPictureSvg } from '../../shared/WordPictures';
-import { generateLettersRound, isNextLetter, lettersNeeded, type LettersRound } from './engine';
+import { generateLettersRound, isNextLetter, lettersNeeded, pictureOf, type LettersRound } from './engine';
+import type { Scene } from './reading';
+
+function SceneView({ scene }: { scene: Scene }) {
+  const animal = <WordPictureSvg picture={scene.animal} size={44} />;
+  const things = Array.from({ length: scene.count }, (_, i) => (
+    <WordPictureSvg key={i} picture={scene.thing} size={scene.where ? 50 : 26} />
+  ));
+  return (
+    <span className={`letters-scene letters-scene--${scene.where?.replace(' ', '-') ?? 'has'}`}>
+      {animal}
+      {scene.where ? things : <span className="letters-scene-things">{things}</span>}
+    </span>
+  );
+}
 
 /** Something due to come back if there is any, otherwise a fresh round. */
 function nextRound(profileId: string, tier: number, previous?: LettersRound): LettersRound {
@@ -60,7 +74,9 @@ export function LettersApp() {
 
   const completeRound = () => {
     kidSfx.celebrate();
-    if (round.mode !== 'match') speakCalm(round.answer, active.speechEnabled);
+    if (round.mode !== 'match' && round.mode !== 'case') {
+      speakCalm(round.spokenAnswer ?? round.answer, active.speechEnabled);
+    }
     setSticker(awardSticker(active.id));
     incrementSessionRound(active.id);
     setSessionTick((t) => t + 1);
@@ -68,6 +84,7 @@ export function LettersApp() {
       tier: round.tier,
       key: round.key,
       stumbled: misses > 0 || helped.current,
+      pickOne: round.mode !== 'build',
     });
     setTier(res.next.tier);
     // Longer than the other games, so there is time to read the finished word.
@@ -116,9 +133,11 @@ export function LettersApp() {
       {stageCfg.showTextLabels && <p className="kid-prompt">{round.textPrompt}</p>}
 
       <div className="letters-card">
-        {round.mode === 'match' && (
-          <div className="letters-target" role="img" aria-label={`Letter ${round.answer}`}>
-            {round.answer}
+        {round.shown && (
+          <div
+            className={`letters-target${round.shown.length > 1 ? ' letters-target--word' : ''}${round.mode === 'sentence' ? ' letters-target--sentence' : ''}`}
+          >
+            {round.shown}
           </div>
         )}
         {round.picture && (
@@ -128,7 +147,7 @@ export function LettersApp() {
         )}
         {round.clue && <p className="letters-clue">{round.clue}</p>}
 
-        {round.mode !== 'match' && (
+        {(round.mode === 'first' || round.mode === 'build') && (
           <div
             className="letters-word"
             role="img"
@@ -150,7 +169,7 @@ export function LettersApp() {
           </div>
         )}
 
-        {stageCfg.order <= 2 || round.mode === 'build' ? (
+        {stageCfg.order <= 2 || round.mode === 'build' || round.mode === 'rhyme' ? (
           <button
             type="button"
             className="letters-listen"
@@ -162,19 +181,23 @@ export function LettersApp() {
         ) : null}
       </div>
 
-      <div className="letters-tiles" role="group" aria-label="Letters">
-        {round.tiles.map((letter, i) => (
+      <div className={`letters-tiles letters-tiles--${round.mode}`} role="group" aria-label="Choices">
+        {round.tiles.map((letter, i) => {
+          const picture = round.mode === 'rhyme' || round.mode === 'read' ? pictureOf(letter) : undefined;
+          const scene = round.scenes?.[i];
+          return (
           <button
             key={`${round.answer}-${i}`}
             type="button"
-            className={`letters-tile${round.mode === 'build' ? ' letters-tile--small' : ''}${used.includes(i) ? ' is-used' : ''}${wobbleTile === i ? ' is-wobble' : ''}${hintTile === i ? ' is-hint-pulse' : ''}`}
+            className={`letters-tile${round.mode === 'build' ? ' letters-tile--small' : ''}${used.includes(i) ? (round.mode === 'build' ? ' is-used' : ' is-right') : ''}${wobbleTile === i ? ' is-wobble' : ''}${hintTile === i ? ' is-hint-pulse' : ''}`}
             onClick={() => handleTile(i)}
             disabled={used.includes(i)}
-            aria-label={`Letter ${letter}`}
+            aria-label={picture || scene ? `Picture ${i + 1}` : round.mode === 'parts' ? letter : `Letter ${letter}`}
           >
-            {letter}
+            {scene ? <SceneView scene={scene} /> : picture ? <WordPictureSvg picture={picture} size={64} /> : letter}
           </button>
-        ))}
+          );
+        })}
       </div>
     </KidShell>
   );

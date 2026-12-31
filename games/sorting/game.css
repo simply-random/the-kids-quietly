@@ -1,0 +1,97 @@
+.sorting-card {
+  margin: 0;
+  max-width: 520px;
+  padding: 18px;
+  border-radius: 28px;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.sorting-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.sorting-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.sorting-gap {
+  min-width: 60px;
+  min-height: 60px;
+  border-radius: 14px;
+  border: 3px dashed var(--game-accent);
+  color: var(--game-accent);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.sorting-clues {
+  list-style: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.sorting-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.sorting-choices--odd,
+.sorting-choices--order {
+  max-width: 260px;
+}
+
+.sorting-choices--clues {
+  max-width: 340px;
+}
+
+.sorting-choice {
+  width: 88px;
+  min-height: 88px;
+  padding: 6px;
+  border-radius: 22px;
+  border: 3px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sorting-choice.is-right {
+  border-color: var(--game-accent);
+}
+
+.sorting-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+@media (max-width: 420px) {
+  .sorting-choices {
+    gap: 9px;
+  }
+
+  .sorting-choice {
+    width: 84px;
+    min-height: 84px;
+  }
+}

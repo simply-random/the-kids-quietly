@@ -15,6 +15,7 @@
     "dev:letters": "vite --config vite.letters.config.ts --host",
     "dev:clock": "vite --config vite.clock.config.ts --host",
     "dev:chinese": "vite --config vite.chinese.config.ts --host",
+    "dev:sorting": "vite --config vite.sorting.config.ts --host",
     "icons": "node scripts/generate_hub_icons.mjs",
     "test": "vitest run",
     "build": "tsc --noEmit && node scripts/build_hub_all.mjs",
@@ -28,6 +29,7 @@
     "build:letters": "tsc --noEmit && vite build --config vite.letters.config.ts",
     "build:clock": "tsc --noEmit && vite build --config vite.clock.config.ts",
     "build:chinese": "tsc --noEmit && vite build --config vite.chinese.config.ts",
+    "build:sorting": "tsc --noEmit && vite build --config vite.sorting.config.ts",
     "preview:hub": "vite preview --config vite.hub.config.ts --host"
   },
   "dependencies": {

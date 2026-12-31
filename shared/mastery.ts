@@ -1,7 +1,8 @@
 import { pickReview, updateReview, type AskedItem, type ReviewItem } from './review';
 import { getGameMeta, type GameId, type StageId } from './stages';
 
-export const MASTERY_KEY = 'the-kids-quietly-mastery-v1';
+export const MASTERY_KEY = 'the-kids-quietly-mastery-v2';
+const OLD_MASTERY_KEY = 'the-kids-quietly-mastery-v1';
 
 export interface MasteryRecord {
   tier: number;
@@ -15,6 +16,8 @@ export interface MasteryRecord {
   review?: ReviewItem[];
   /** Round count when something was last brought back. */
   lastReview?: number;
+  /** Levels this child has played smoothly enough to move on from. */
+  passed?: number[];
 }
 
 export interface RecentRound {
@@ -26,11 +29,39 @@ export const RECENT_ROUNDS_KEPT = 10;
 
 export type MasteryStore = Record<string, Partial<Record<GameId, MasteryRecord>>>;
 
+/** Where version 1's four levels went when levels were added in between. */
+const LEVELS_SINCE_V1: Partial<Record<GameId, readonly number[]>> = {
+  numbers: [1, 2, 4, 6],
+  letters: [1, 3, 6, 8],
+};
+
+/** Keeps every child at the skill they had reached, under its new level number. */
+export function migrateFromV1(store: MasteryStore): MasteryStore {
+  const out: MasteryStore = {};
+  for (const [profileId, games] of Object.entries(store)) {
+    const next = { ...games };
+    for (const [id, levels] of Object.entries(LEVELS_SINCE_V1) as [GameId, readonly number[]][]) {
+      const record = next[id];
+      if (!record) continue;
+      const tier = (t: number) => levels[Math.max(1, Math.min(levels.length, t)) - 1] ?? 1;
+      next[id] = {
+        ...record,
+        tier: tier(record.tier),
+        ...(record.recent && { recent: record.recent.map((r) => ({ ...r, tier: tier(r.tier) })) }),
+        ...(record.review && { review: record.review.map((i) => ({ ...i, tier: tier(i.tier) })) }),
+      };
+    }
+    out[profileId] = next;
+  }
+  return out;
+}
+
 export function loadStore(): MasteryStore {
   try {
     const raw = localStorage.getItem(MASTERY_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) as MasteryStore;
+    if (raw) return JSON.parse(raw) as MasteryStore;
+    const old = localStorage.getItem(OLD_MASTERY_KEY);
+    return old ? migrateFromV1(JSON.parse(old) as MasteryStore) : {};
   } catch {
     return {};
   }
@@ -39,6 +70,7 @@ export function loadStore(): MasteryStore {
 function saveStore(store: MasteryStore): void {
   try {
     localStorage.setItem(MASTERY_KEY, JSON.stringify(store));
+    localStorage.removeItem(OLD_MASTERY_KEY);
   } catch {
     // ignore storage errors
   }
@@ -108,6 +140,15 @@ export function computeNextMastery(
   };
 }
 
+/**
+ * Where there is one right answer among a few, the last choice left is always right, so raw misses
+ * say little: guessing would look nearly smooth, and a child could never miss enough to step down.
+ * Counts first try as 0, one slip as 2, and more as 4.
+ */
+export function weighMisses(misses: number): number {
+  return misses === 0 ? 0 : misses === 1 ? 2 : 4;
+}
+
 export function recordRoundCompletion(
   profileId: string,
   stage: StageId,
@@ -123,13 +164,21 @@ export function recordRoundCompletion(
     roundsCompleted: 0,
   };
   const roundTier = asked?.tier ?? current.tier;
+  const misses = asked?.pickOne ? weighMisses(missesInRound) : missesInRound;
+  // One muddled guess is not a struggle; two rounds running at this level are.
+  const last = current.recent?.at(-1);
+  const isStruggle = !asked?.pickOne || (last?.tier === current.tier && last.misses >= 4);
   // Something brought back from an easier level is practice: it moves the level neither up nor down.
   const result =
     roundTier < current.tier
       ? { next: { ...current, roundsCompleted: current.roundsCompleted + 1 }, steppedUp: false }
-      : computeNextMastery(current, missesInRound, meta.maxTier);
+      : computeNextMastery(current, isStruggle ? misses : Math.min(misses, 3), meta.maxTier);
   const { next } = result;
-  next.recent = [...(current.recent ?? []), { tier: roundTier, misses: missesInRound }].slice(-RECENT_ROUNDS_KEPT);
+  next.recent = [...(current.recent ?? []), { tier: roundTier, misses }].slice(-RECENT_ROUNDS_KEPT);
+  const passed = new Set(current.passed);
+  if (result.steppedUp || (roundTier === current.tier && next.smoothStreak >= 3)) passed.add(current.tier);
+  if (next.tier < current.tier) passed.delete(current.tier);
+  next.passed = [...passed].sort((a, b) => a - b);
   if (asked) {
     const { items, wasReview } = updateReview(current.review ?? [], asked, next.roundsCompleted);
     // Far below the child's level now, so no longer worth asking.

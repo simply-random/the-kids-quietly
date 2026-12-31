@@ -14,6 +14,7 @@ import {
   type NumbersRound,
   type TreatKind,
 } from './engine';
+import { QuizView } from './QuizView';
 
 function TreatSvg({ kind, size = 34 }: { kind: TreatKind; size?: number }) {
   return (
@@ -66,6 +67,7 @@ export function NumbersApp() {
   const [solved, setSolved] = useState(false);
   const [misses, setMisses] = useState(0);
   const [wobble, setWobble] = useState(false);
+  const [wrongChoice, setWrongChoice] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [sticker, setSticker] = useState<string | null>(null);
   const [sessionTick, setSessionTick] = useState(0);
@@ -86,6 +88,7 @@ export function NumbersApp() {
       setSolved(false);
       setMisses(0);
       setWobble(false);
+      setWrongChoice(null);
       setShowHint(false);
       setSticker(null);
       speakCalm(next.spokenPrompt, active.speechEnabled);
@@ -109,9 +112,10 @@ export function NumbersApp() {
       tier: round.tier,
       key: round.key,
       stumbled: finalMisses > 0 || helped.current,
+      pickOne: round.mode === 'quiz',
     });
     setTier(res.next.tier);
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), 1300);
+    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), round.mode === 'quiz' ? 1800 : 1300);
   };
 
   const addOne = () => {
@@ -139,6 +143,7 @@ export function NumbersApp() {
   const giveHint = () => {
     helped.current = true;
     setShowHint(true);
+    if (round.mode === 'quiz') return;
     speakCalm(countHint(round, count), active.speechEnabled);
   };
 
@@ -154,6 +159,21 @@ export function NumbersApp() {
     setWobble(true);
     window.setTimeout(() => setWobble(false), 360);
     if (nextMisses >= stageCfg.hintAfterMisses) giveHint();
+  };
+
+  const chooseAnswer = (choice: string) => {
+    if (solved) return;
+    if (choice === round.quiz?.answer) {
+      completeRound(misses);
+      return;
+    }
+    kidSfx.gentleNudge();
+    const nextMisses = misses + 1;
+    setMisses(nextMisses);
+    setWrongChoice(choice);
+    window.setTimeout(() => setWrongChoice(null), 360);
+    // The hint shows by itself, but only an asked-for one counts as help: the miss already does.
+    if (nextMisses >= stageCfg.hintAfterMisses) setShowHint(true);
   };
 
   const hintTarget = showHint && !solved ? checkCount(round, count) : null;
@@ -173,6 +193,16 @@ export function NumbersApp() {
       celebrationSticker={sticker}
       sessionTick={sessionTick}
     >
+      {round.quiz ? (
+        <QuizView
+          quiz={round.quiz}
+          treat={<TreatSvg kind={round.treatKind} size={24} />}
+          solved={solved}
+          showHint={showHint}
+          wobble={wrongChoice}
+          onChoose={chooseAnswer}
+        />
+      ) : (
       <div className={`numbers-card${wobble ? ' is-wobble' : ''}`}>
         <div className="numbers-header">
           <div className="numbers-animal" aria-hidden="true">
@@ -240,6 +270,7 @@ export function NumbersApp() {
           </button>
         </div>
       </div>
+      )}
     </KidShell>
   );
 }

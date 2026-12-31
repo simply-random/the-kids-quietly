@@ -155,27 +155,38 @@ select {
 
 .kid-tier-bar {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 8px;
 }
 
-.kid-tier-pill {
+.kid-tier-step {
+  width: 44px;
+  height: 44px;
   border: 2px solid var(--border);
+  border-radius: 50%;
   background: var(--bg-elevated);
-  color: var(--ink-muted);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 0.88rem;
-  font-weight: 700;
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
-.kid-tier-pill.is-active {
-  background: var(--game-accent, var(--accent));
-  border-color: transparent;
-  color: #ffffff;
+.kid-tier-step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.kid-tier-label {
+  min-width: 150px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.kid-tier-label small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
 }
 
 .kid-stage-main {
@@ -302,6 +313,18 @@ select {
   margin: 0;
   color: var(--ink-muted);
   line-height: 1.45;
+}
+
+.kid-winddown-card .kid-winddown-idea {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.kid-winddown-idea strong {
+  display: block;
+  font-size: 0.85rem;
 }
 
 /* Native <dialog> modal */

@@ -26,9 +26,9 @@ describe('Changing the growth stage', () => {
     expect(getInitialTier('kid', 'independent', 'numbers')).toBe(1);
 
     resetTiersForStage('kid', 'independent');
-    expect(getInitialTier('kid', 'independent', 'numbers')).toBe(3);
+    expect(getInitialTier('kid', 'independent', 'numbers')).toBe(7);
     expect(getMasteryRecord('kid', 'independent', 'numbers')).toMatchObject({
-      tier: 3,
+      tier: 7,
       smoothStreak: 0,
       roundsCompleted: 1,
     });
@@ -47,7 +47,7 @@ describe('Changing the growth stage', () => {
     recordRoundCompletion('a', 'early', 'numbers', 0);
     recordRoundCompletion('b', 'early', 'numbers', 0);
     resetTiersForStage('a', 'sharp');
-    expect(getInitialTier('a', 'sharp', 'numbers')).toBe(4);
+    expect(getInitialTier('a', 'sharp', 'numbers')).toBe(8);
     expect(getInitialTier('b', 'early', 'numbers')).toBe(1);
   });
 });

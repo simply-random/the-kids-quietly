@@ -1,5 +1,5 @@
 import { SOUND_KEY, type SoundMode } from './audio';
-import { loadStore, MASTERY_KEY, RECENT_ROUNDS_KEPT, type MasteryRecord, type MasteryStore } from './mastery';
+import { loadStore, MASTERY_KEY, migrateFromV1, RECENT_ROUNDS_KEPT, type MasteryRecord, type MasteryStore } from './mastery';
 import { AVATARS, loadProfileStore, MAX_STICKERS, PROFILES_KEY, type ChildProfile, type ProfileStore } from './profiles';
 import { MAX_REVIEW_ITEMS, REVIEW_GAPS, REVIEW_KEY_PATTERN } from './review';
 import { GAME_CATALOG, STAGE_LIST, type GameId } from './stages';
@@ -11,7 +11,7 @@ const SOUNDS: readonly SoundMode[] = ['on', 'soft', 'off'];
 
 export interface Backup {
   app: typeof APP_ID;
-  version: 1;
+  version: 2;
   exportedAt: string;
   profiles: ProfileStore;
   mastery: MasteryStore;
@@ -22,7 +22,7 @@ export interface Backup {
 export function createBackup(): Backup {
   return {
     app: APP_ID,
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     profiles: loadProfileStore(),
     mastery: loadStore(),
@@ -109,6 +109,9 @@ function readRecord(raw: unknown, maxTier: number): MasteryRecord | null {
         last: wholeNumber(i.last, record.roundsCompleted),
       }));
   }
+  if (Array.isArray(raw.passed)) {
+    record.passed = [...new Set(raw.passed.map(tier))].sort((a, b) => a - b);
+  }
   if (typeof raw.lastReview === 'number') record.lastReview = wholeNumber(raw.lastReview, record.roundsCompleted);
   if (typeof raw.lastPlayed === 'number' && raw.lastPlayed > 0) record.lastPlayed = raw.lastPlayed;
   return record;
@@ -122,7 +125,7 @@ export function parseBackup(text: string): Backup | null {
   } catch {
     return null;
   }
-  if (!isObject(raw) || raw.app !== APP_ID || raw.version !== 1 || !isObject(raw.profiles)) return null;
+  if (!isObject(raw) || raw.app !== APP_ID || (raw.version !== 1 && raw.version !== 2) || !isObject(raw.profiles)) return null;
 
   const listed = Array.isArray(raw.profiles.profiles) ? raw.profiles.profiles : [];
   const byId = new Map<string, ChildProfile>();
@@ -149,10 +152,10 @@ export function parseBackup(text: string): Backup | null {
   const activeId = profiles.find((p) => p.id === (raw.profiles as Loose).activeId)?.id ?? profiles[0].id;
   return {
     app: APP_ID,
-    version: 1,
+    version: 2,
     exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
     profiles: { activeId, profiles },
-    mastery,
+    mastery: raw.version === 1 ? migrateFromV1(mastery) : mastery,
     theme: THEMES.find((t) => t === raw.theme),
     sound: SOUNDS.find((s) => s === raw.sound),
   };

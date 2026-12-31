@@ -1,6 +1,6 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting';
 
 export interface StageConfig {
   id: StageId;
@@ -85,6 +85,8 @@ export interface GameCatalogEntry {
   maxTier: number;
   defaultTierByStage: Record<StageId, number>;
   tierLabels: readonly string[];
+  /** What each level practices, for parents: reads after "Working on" and "Doing well with". */
+  skills: readonly string[];
 }
 
 export const GAME_CATALOG: readonly GameCatalogEntry[] = [
@@ -100,19 +102,48 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['ABAB Colors', 'AABB & ABC', 'Skip Counting', 'Number Patterns'],
+    skills: [
+      'patterns that take turns, like red blue red blue',
+      'longer repeating patterns',
+      'counting by 2s, 3s, 5s and 10s',
+      'number patterns that grow or count down',
+    ],
   },
   {
     id: 'numbers',
     name: 'Count & Balance',
     shortName: 'Numbers',
-    tagline: 'Feed berries to count, make 10, and balance equations.',
+    tagline: 'From counting treats to times tables, fractions, and story problems.',
     accent: '#3d9970',
     softBg: '#eef8f3',
     devPort: 5292,
     minStage: 'early',
-    maxTier: 4,
-    defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
-    tierLabels: ['Count 1–5', 'Count 1–10', 'Make 10', 'Balance Sums'],
+    maxTier: 10,
+    defaultTierByStage: { early: 1, emerging: 3, independent: 7, sharp: 8 },
+    tierLabels: [
+      'Count 1–5',
+      'Count 1–10',
+      'More & Fewer',
+      'Make 10',
+      'Within 20',
+      'Balance Sums',
+      'Two-Digit Sums',
+      'Times Tables',
+      'Fractions',
+      'Story Problems',
+    ],
+    skills: [
+      'counting out up to 5 things',
+      'counting out up to 10 things',
+      'telling which group has more or fewer',
+      'making 10',
+      'adding and taking away within 20',
+      'balancing sums like 6 + 5 = 4 + ?',
+      'adding and taking away two-digit numbers',
+      'times tables up to 10 × 10',
+      'fractions and simple decimals',
+      'two-step story problems',
+    ],
   },
   {
     id: 'shapes',
@@ -126,6 +157,12 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['3 Shadows', '4 Shadows', 'Turn to Fit', 'Mirror Images'],
+    skills: [
+      'matching shapes to three shadows',
+      'matching shapes to four shadows',
+      'turning shapes to fit',
+      'telling a turned shape from its mirror image',
+    ],
   },
   {
     id: 'memory',
@@ -139,6 +176,12 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['2×2 Cozy', '2×3 Gentle', '3×4 Classic', '4×4 Sharp'],
+    skills: [
+      'remembering 2 pairs',
+      'remembering 3 pairs',
+      'remembering 6 pairs',
+      'remembering 8 pairs',
+    ],
   },
   {
     id: 'echo',
@@ -152,19 +195,46 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['2-Note Echo', '3-Note Echo', '4-Note Melody', '6-Note Melody'],
+    skills: [
+      'repeating 2 notes',
+      'repeating 3 notes',
+      'repeating 4 notes',
+      'repeating 6 notes',
+    ],
   },
   {
     id: 'letters',
     name: 'Letters & Words',
     shortName: 'Letters',
-    tagline: 'Match letters, hear first sounds, and build words.',
+    tagline: 'From first letters and rhymes to reading sentences and spelling.',
     accent: '#8a5fc4',
     softBg: '#f5f0fb',
     devPort: 5296,
     minStage: 'early',
-    maxTier: 4,
-    defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
-    tierLabels: ['Match Letters', 'First Sounds', 'Build Words', 'Spell from Clues'],
+    maxTier: 9,
+    defaultTierByStage: { early: 1, emerging: 3, independent: 7, sharp: 8 },
+    tierLabels: [
+      'Match Letters',
+      'Big & Small',
+      'First Sounds',
+      'Rhymes',
+      'Read Words',
+      'Build Words',
+      'Read Sentences',
+      'Spell from Clues',
+      'Word Parts',
+    ],
+    skills: [
+      'recognizing capital letters',
+      'matching capital and small letters',
+      'hearing the first sound in a word',
+      'hearing rhymes',
+      'sounding out short words',
+      'building short words',
+      'reading a sentence for its meaning',
+      'spelling longer words',
+      'word beginnings and endings, like un- and -ful',
+    ],
   },
   {
     id: 'clock',
@@ -178,6 +248,12 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['Match Clocks', "O'Clock", 'Half & Quarter', 'Minutes Later'],
+    skills: [
+      'matching clock faces',
+      'reading o’clock times',
+      'half past, quarter past and quarter to',
+      'working out a time some minutes later',
+    ],
   },
   {
     id: 'chinese',
@@ -191,6 +267,33 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
     tierLabels: ['Hear & Find', 'Read Characters', 'Sounds & Tones', 'Build Words'],
+    skills: [
+      'understanding spoken Mandarin words',
+      'reading single characters',
+      'matching characters to sounds and tones',
+      'building words from characters',
+    ],
+  },
+  {
+    id: 'sorting',
+    name: 'Sort & Solve',
+    shortName: 'Sorting',
+    tagline: 'Sort things that belong together, finish tables, and solve clues.',
+    accent: '#a0672c',
+    softBg: '#f8f1e8',
+    devPort: 5299,
+    minStage: 'early',
+    maxTier: 6,
+    defaultTierByStage: { early: 1, emerging: 3, independent: 4, sharp: 5 },
+    tierLabels: ['What Belongs', 'Odd One Out', 'Small Tables', 'Big Tables', 'Clues', 'In Order'],
+    skills: [
+      'sorting things that belong together',
+      'spotting the odd one out',
+      'following two rules at once',
+      'finishing a table with two rules',
+      'using clues with “not” and “or”',
+      'putting things in order from clues',
+    ],
   },
 ];
 

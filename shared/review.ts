@@ -16,6 +16,8 @@ export interface AskedItem {
   tier: number;
   key?: string;
   stumbled: boolean;
+  /** One right answer among a few choices, so misses need weighing (see weighMisses). */
+  pickOne?: boolean;
 }
 
 /** Rounds to wait before asking again, growing each time it goes well. After the last, it is learned. */
@@ -64,11 +66,45 @@ export function pickReview(
 }
 
 const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
-  letters: (tier, key) => (tier === 2 ? `“${key}” sound` : key),
+  letters: (tier, key) => {
+    if (tier === 2) return `${key.toUpperCase()} and ${key}`;
+    if (tier === 3) return `“${key}” sound`;
+    if (tier === 4) return `rhymes with ${key}`;
+    if (tier === 7) return key === 'has' ? 'reading how many' : `reading “${key.replace('-', ' ')}”`;
+    return key;
+  },
   chinese: (_tier, key) => key,
   numbers: (tier, key) => {
     if (tier <= 2) return `counting ${key}`;
-    return tier === 3 ? `${key} + ${10 - Number(key)}` : key.replace('+', ' + ');
+    if (tier === 4) return `${key} + ${10 - Number(key)}`;
+    const names: Record<string, string> = {
+      most: 'which has the most',
+      fewest: 'which has the fewest',
+      add: 'adding tens and ones',
+      carry: 'adding with carrying',
+      subtract: 'taking away tens and ones',
+      borrow: 'taking away with borrowing',
+      shaded: 'naming a fraction',
+      biggest: 'comparing fractions',
+      equal: 'equal fractions',
+      decimal: 'fractions as decimals',
+      'times-minus': 'multiply, then take away',
+      'times-plus': 'multiply, then add',
+      'share-plus': 'share, then add',
+      'minus-plus': 'take away, then add',
+    };
+    return names[key] ?? key.replace('+', ' + ').replace('-', ' − ').replace('x', ' × ');
+  },
+  sorting: (_tier, key) => {
+    const names: Record<string, string> = {
+      sky: 'things in the sky',
+      vehicles: 'things that go',
+      grid: 'two rules at once',
+      not: 'clues with “not”',
+      or: 'clues with “or”',
+      second: 'second in line',
+    };
+    return names[key] ?? key;
   },
   patterns: (tier, key) => {
     if (tier === 2) return `${key} pattern`;

@@ -110,6 +110,7 @@ export function PatternsApp() {
         tier: round.tier,
         key: round.key,
         stumbled: misses > 0 || helped.current,
+        pickOne: true,
       });
       setTier(res.next.tier);
       nextTimer.current = window.setTimeout(() => {

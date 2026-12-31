@@ -1,10 +1,13 @@
+import { compareQuiz, fractionQuiz, storyQuiz, timesQuiz, twoDigitQuiz, within20Quiz, type Quiz } from './quiz';
 import type { AvatarId } from '../../shared/profiles';
 
 export type TreatKind = 'berry' | 'apple' | 'star' | 'acorn';
 
 export interface NumbersRound {
   tier: number;
-  mode: 'count' | 'make10' | 'balance';
+  /** quiz: pick an answer; the others fill a bowl. */
+  mode: 'count' | 'make10' | 'balance' | 'quiz';
+  quiz?: Quiz;
   target: number;
   starting: number;
   leftSumLabel?: string;
@@ -21,8 +24,14 @@ const TREATS: readonly TreatKind[] = ['berry', 'apple', 'star', 'acorn'];
 /**
  * Tier 1 (Early 3-5): Count & Feed 1 to 5 treats
  * Tier 2 (Emerging 5-7): Count & Feed 4 to 10 treats
- * Tier 3 (Independent 7-9): Make 10 (given starting treats, add the rest to reach 10)
- * Tier 4 (Sharp 9+): Balance equation (e.g. 6 + 5 = 4 + ?)
+ * Tier 3 (Emerging 5-7): Which group has the most or fewest
+ * Tier 4: Make 10 (given starting treats, add the rest to reach 10)
+ * Tier 5: Add and take away within 20
+ * Tier 6: Balance equation (e.g. 6 + 5 = 4 + ?)
+ * Tier 7 (Independent 7-9): Add and take away two-digit numbers
+ * Tier 8 (Sharp 9+): Times tables
+ * Tier 9: Fractions and simple decimals
+ * Tier 10: Two-step story problems
  *
  * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
@@ -32,15 +41,31 @@ export function generateNumbersRound(
   want?: string,
 ): NumbersRound {
   let round = makeNumbersRound(tier, rng);
-  // Every key turns up often, so asking again is quick.
-  for (let i = 0; want && round.key !== want && i < 400; i++) round = makeNumbersRound(tier, rng);
+  // The rarest key, one exact sum, is about one round in 300, so this always finds it in an instant.
+  for (let i = 0; want && round.key !== want && i < 6000; i++) round = makeNumbersRound(tier, rng);
   return round;
 }
 
 function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
-  const clamped = Math.max(1, Math.min(4, tier));
+  const clamped = Math.max(1, Math.min(10, tier));
   const animalId = ANIMALS[Math.floor(rng() * ANIMALS.length)];
   const treatKind = TREATS[Math.floor(rng() * TREATS.length)];
+
+  const makeQuiz = QUIZZES[clamped];
+  if (makeQuiz) {
+    const quiz = makeQuiz(rng);
+    return {
+      tier: clamped,
+      mode: 'quiz',
+      quiz,
+      target: 0,
+      starting: 0,
+      treatKind,
+      animalId,
+      spokenPrompt: quiz.spoken,
+      key: quiz.key,
+    };
+  }
 
   if (clamped === 1) {
     const target = Math.floor(rng() * 5) + 1;
@@ -70,10 +95,10 @@ function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
     };
   }
 
-  if (clamped === 3) {
+  if (clamped === 4) {
     const starting = Math.floor(rng() * 7) + 2; // 2..8
     return {
-      tier: 3,
+      tier: 4,
       mode: 'make10',
       target: 10,
       starting,
@@ -84,13 +109,13 @@ function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
     };
   }
 
-  // Tier 4: Balance (a + b = c + ?)
+  // Tier 6: Balance (a + b = c + ?)
   const a = Math.floor(rng() * 6) + 3; // 3..8
   const b = Math.floor(rng() * 6) + 2; // 2..7
   const total = a + b;
   const starting = Math.floor(rng() * (total - 3)) + 2;
   return {
-    tier: 4,
+    tier: 6,
     mode: 'balance',
     target: total,
     starting,
@@ -104,6 +129,15 @@ function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
 
 /** Most treats the bowl holds: above every target, so running out of room never gives the answer away. */
 export const MAX_TREATS = 20;
+
+const QUIZZES: Partial<Record<number, (rng: () => number) => Quiz>> = {
+  3: compareQuiz,
+  5: within20Quiz,
+  7: twoDigitQuiz,
+  8: timesQuiz,
+  9: fractionQuiz,
+  10: storyQuiz,
+};
 
 export type CountCheck = 'match' | 'under' | 'over';
 

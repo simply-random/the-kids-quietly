@@ -1,4 +1,4 @@
-import { getProgress, lastPlayedLabel, STATUS_LABELS } from '../shared/progress';
+import { getProgress, lastPlayedLabel, skillSummary, STATUS_LABELS } from '../shared/progress';
 import { reviewLabels } from '../shared/review';
 
 export function ProgressSection({ profileId, name }: { profileId: string; name: string }) {
@@ -17,21 +17,32 @@ export function ProgressSection({ profileId, name }: { profileId: string; name: 
           </p>
           {progress.map(({ game, record, status }) => {
             const played = lastPlayedLabel(record.lastPlayed);
+            const { now, done } = skillSummary(game, record);
             const learning = reviewLabels(game.id, record.review);
             return (
               <div key={game.id} className="parent-game-row progress-row">
                 <div>
                   <strong>{game.name}</strong>
                   <small>
-                    {game.tierLabels[record.tier - 1]} · {record.roundsCompleted}{' '}
+                    {record.roundsCompleted}{' '}
                     {record.roundsCompleted === 1 ? 'round' : 'rounds'}
                     {played && ` · ${played}`}
                   </small>
                 </div>
                 <span className={`progress-status progress-status--${status}`}>{STATUS_LABELS[status]}</span>
+                {now && (
+                  <small className="progress-learning">
+                    <strong>Working on:</strong> {now}
+                  </small>
+                )}
+                {done.length > 0 && (
+                  <small className="progress-learning">
+                    <strong>Doing well with:</strong> {done.slice(0, 3).join('; ')}
+                  </small>
+                )}
                 {learning.length > 0 && (
                   <small className="progress-learning">
-                    Still learning: {learning.slice(0, 5).join(', ')}
+                    <strong>Coming back for practice:</strong> {learning.slice(0, 5).join(', ')}
                     {learning.length > 5 && ` and ${learning.length - 5} more`}
                   </small>
                 )}

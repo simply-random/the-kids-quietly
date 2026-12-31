@@ -3,10 +3,12 @@ import { generateChineseRound } from '../games/chinese/engine';
 import { generateClockRound } from '../games/clock/engine';
 import { generateLettersRound } from '../games/letters/engine';
 import { generateNumbersRound } from '../games/numbers/engine';
+import { generateSortingRound } from '../games/sorting/engine';
 import { generatePatternRound } from '../games/patterns/engine';
 import { createBackup, parseBackup } from '../shared/backup';
 import { loadStore, nextReview, recordRoundCompletion, resetTiersForStage, setManualTier } from '../shared/mastery';
 import { saveProfileStore, loadProfileStore } from '../shared/profiles';
+import { getGameMeta } from '../shared/stages';
 import { MAX_REVIEW_ITEMS, REVIEW_KEY_PATTERN, reviewLabels } from '../shared/review';
 
 beforeEach(() => {
@@ -108,12 +110,13 @@ describe('Asking for something again', () => {
     chinese: (tier: number, want?: string) => generateChineseRound(tier, undefined, Math.random, want),
     clock: (tier: number, want?: string) => generateClockRound(tier, undefined, Math.random, want),
     numbers: (tier: number, want?: string) => generateNumbersRound(tier, Math.random, want),
+    sorting: (tier: number, want?: string) => generateSortingRound(tier, Math.random, want),
     patterns: (tier: number, want?: string) => generatePatternRound(tier, Math.random, want),
   };
 
   it('every game can bring back anything it asked, with a readable name', () => {
     for (const [id, generate] of Object.entries(make)) {
-      for (let tier = 1; tier <= 4; tier++) {
+      for (let tier = 1; tier <= getGameMeta(id as keyof typeof make).maxTier; tier++) {
         const keys = new Set(Array.from({ length: 300 }, () => generate(tier).key));
         for (const key of keys) {
           if (!key) {

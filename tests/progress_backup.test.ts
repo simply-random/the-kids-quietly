@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBackup, parseBackup, restoreBackup } from '../shared/backup';
-import { forgetProfile, recordRoundCompletion, resetTiersForStage, setManualTier } from '../shared/mastery';
+import { forgetProfile, MASTERY_KEY, recordRoundCompletion, resetTiersForStage, setManualTier } from '../shared/mastery';
 import { awardSticker, loadProfileStore, MAX_STICKERS, saveProfileStore } from '../shared/profiles';
 import { getProgress, lastPlayedLabel, progressStatus } from '../shared/progress';
 
@@ -137,7 +137,7 @@ describe('Backup', () => {
     const backup = createBackup();
     backup.profiles.profiles[0].name = 'Someone else';
     const before = new Map(data);
-    failOn = 'the-kids-quietly-mastery-v1';
+    failOn = MASTERY_KEY;
     expect(restoreBackup(backup)).toBe(false);
     expect(data).toEqual(before);
   });
