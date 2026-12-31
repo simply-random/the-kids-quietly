@@ -1,0 +1,125 @@
+.numbers-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 22px 18px;
+  border-radius: 28px;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.numbers-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.numbers-animal {
+  font-size: 3.6rem;
+  line-height: 1;
+}
+
+.numbers-target-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 22px;
+  border-radius: 20px;
+  background: var(--bg-subtle);
+  border: 2px solid var(--game-accent);
+}
+
+.numbers-target-num {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--game-accent);
+}
+
+.numbers-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 140px;
+  margin-top: 6px;
+}
+
+.numbers-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.numbers-dot.is-on {
+  background: var(--game-accent);
+  transform: scale(1.15);
+}
+
+.numbers-bowl {
+  width: 100%;
+  min-height: 112px;
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--bg-subtle);
+  border: 2px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.numbers-berry {
+  font-size: 2.2rem;
+  line-height: 1;
+  animation: tkq-pop 0.25s ease;
+}
+
+.numbers-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.numbers-tap-btn {
+  min-width: 132px;
+  min-height: 76px;
+  border-radius: 24px;
+  border: 3px solid transparent;
+  background: var(--game-accent);
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.12s ease;
+}
+
+.numbers-tap-btn:active {
+  transform: scale(0.93);
+}
+
+.numbers-minus-btn {
+  min-width: 72px;
+  min-height: 76px;
+  border-radius: 24px;
+  border: 3px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 1.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}

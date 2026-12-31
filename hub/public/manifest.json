@@ -1,0 +1,17 @@
+{
+  "name": "The Kids, Quietly",
+  "short_name": "Kids, Quietly",
+  "description": "A few calm minutes of offline play that grows with your child.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#e07a5f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+export type PatternShape = 'circle' | 'square' | 'triangle' | 'star';
+
+export interface PatternToken {
+  id: string;
+  color: string;
+  shape: PatternShape;
+  label?: string;
+}
+
+export interface PatternRound {
+  tier: number;
+  sequence: PatternToken[];
+  answer: PatternToken;
+  choices: PatternToken[];
+  spokenPrompt: string;
+}
+
+const PALETTE: readonly PatternToken[] = [
+  { id: 'coral-circle', color: '#e07a5f', shape: 'circle' },
+  { id: 'blue-square', color: '#5b8def', shape: 'square' },
+  { id: 'green-triangle', color: '#3d9970', shape: 'triangle' },
+  { id: 'gold-star', color: '#eab308', shape: 'star' },
+  { id: 'berry-circle', color: '#d9779b', shape: 'circle' },
+];
+
+function shuffle<T>(arr: readonly T[], rng: () => number): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function makeNumberToken(n: number, color: string): PatternToken {
+  return {
+    id: `num-${n}`,
+    color,
+    shape: 'square',
+    label: String(n),
+  };
+}
+
+/**
+ * Tier 1 (Early 3-5): ABAB color+shape train cars (4 shown, 5th missing)
+ * Tier 2 (Emerging 5-7): AABB or ABC patterns (5 shown, 6th missing)
+ * Tier 3 (Independent 7-9): Skip-counting (+2, +3, +5, +10)
+ * Tier 4 (Sharp 9+): Growing step or descending number sequences
+ */
+export function generatePatternRound(tier: number, rng: () => number = Math.random): PatternRound {
+  const clampedTier = Math.max(1, Math.min(4, tier));
+
+  if (clampedTier === 1) {
+    const picked = shuffle(PALETTE, rng);
+    const [a, b, c] = picked;
+    const sequence = [a, b, a, b];
+    const answer = a;
+    const choices = shuffle([answer, b, c], rng);
+    return {
+      tier: 1,
+      sequence,
+      answer,
+      choices,
+      spokenPrompt: 'Which train car comes next?',
+    };
+  }
+
+  if (clampedTier === 2) {
+    const picked = shuffle(PALETTE, rng);
+    const [a, b, c, d] = picked;
+    const isABC = rng() > 0.5;
+    const sequence = isABC ? [a, b, c, a, b] : [a, a, b, b, a];
+    const answer = isABC ? c : a;
+    const distractors = isABC ? [a, b] : [b, d];
+    const choices = shuffle([answer, ...distractors], rng);
+    return {
+      tier: 2,
+      sequence,
+      answer,
+      choices,
+      spokenPrompt: 'Find the next piece in the pattern!',
+    };
+  }
+
+  if (clampedTier === 3) {
+    const steps = [2, 3, 5, 10];
+    const step = steps[Math.floor(rng() * steps.length)];
+    const start = (Math.floor(rng() * 4) + 1) * step;
+    const color = '#5b8def';
+    const nums = [0, 1, 2, 3].map((i) => start + i * step);
+    const answerNum = start + 4 * step;
+    const answer = makeNumberToken(answerNum, color);
+    const d1 = makeNumberToken(answerNum + step, color);
+    const d2 = makeNumberToken(Math.max(1, answerNum - Math.max(1, Math.floor(step / 2))), color);
+    const d3 = makeNumberToken(answerNum + 1, color);
+    const uniqueDistractors = [d1, d2, d3].filter((x) => x.id !== answer.id).slice(0, 2);
+    return {
+      tier: 3,
+      sequence: nums.map((n) => makeNumberToken(n, color)),
+      answer,
+      choices: shuffle([answer, ...uniqueDistractors], rng),
+      spokenPrompt: 'What number comes next?',
+    };
+  }
+
+  // Tier 4: +1, +2, +3, +4 growing difference OR countdown
+  const color = '#e07a5f';
+  const growing = rng() > 0.4;
+  let nums: number[];
+  let answerNum: number;
+  if (growing) {
+    const start = Math.floor(rng() * 5) + 1;
+    nums = [start, start + 1, start + 3, start + 6];
+    answerNum = start + 10;
+  } else {
+    const step = [3, 4, 6][Math.floor(rng() * 3)];
+    const start = 24 + Math.floor(rng() * 12);
+    nums = [0, 1, 2, 3].map((i) => start - i * step);
+    answerNum = start - 4 * step;
+  }
+  const answer = makeNumberToken(answerNum, color);
+  const d1 = makeNumberToken(answerNum + 2, color);
+  const d2 = makeNumberToken(Math.max(1, answerNum - 2), color);
+  return {
+    tier: 4,
+    sequence: nums.map((n) => makeNumberToken(n, color)),
+    answer,
+    choices: shuffle([answer, d1, d2], rng),
+    spokenPrompt: 'What number completes the sequence?',
+  };
+}
+
+export function isCorrectPatternChoice(round: PatternRound, choiceId: string): boolean {
+  return round.answer.id === choiceId;
+}

@@ -1,0 +1,138 @@
+const SOUND_KEY = 'the-kids-quietly-sound';
+
+export type SoundMode = 'on' | 'soft' | 'off';
+
+// C major pentatonic scale across two warm octaves (every note sounds pleasant together)
+export const PENTATONIC_NOTES = [
+  { id: 'C4', label: 'Do', freq: 261.63, color: '#e07a5f' },
+  { id: 'D4', label: 'Re', freq: 293.66, color: '#f2a65a' },
+  { id: 'E4', label: 'Mi', freq: 329.63, color: '#eab308' },
+  { id: 'G4', label: 'Sol', freq: 392.0, color: '#3d9970' },
+  { id: 'A4', label: 'La', freq: 440.0, color: '#5b8def' },
+  { id: 'C5', label: 'Do', freq: 523.25, color: '#9b72cf' },
+] as const;
+
+let audioCtx: AudioContext | null = null;
+
+export function getSoundMode(): SoundMode {
+  try {
+    const raw = localStorage.getItem(SOUND_KEY);
+    if (raw === 'off' || raw === 'soft' || raw === 'on') return raw;
+    return 'on';
+  } catch {
+    return 'on';
+  }
+}
+
+export function setSoundMode(mode: SoundMode): void {
+  try {
+    localStorage.setItem(SOUND_KEY, mode);
+  } catch {
+    // ignore
+  }
+}
+
+function getGainScale(): number {
+  const mode = getSoundMode();
+  if (mode === 'off') return 0;
+  return mode === 'soft' ? 0.45 : 1;
+}
+
+function getCtx(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  if (!audioCtx) {
+    const Ctor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    audioCtx = new Ctor();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+/** Warm marimba-like tone (sine fundamental + soft harmonic overtone). */
+export function playMarimba(freq: number, duration = 0.28, delay = 0, gainVal = 0.14): void {
+  const scale = getGainScale();
+  if (scale <= 0) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+
+  const now = ctx.currentTime + delay;
+
+  const osc = ctx.createOscillator();
+  const harmonic = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const hGain = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+
+  harmonic.type = 'triangle';
+  harmonic.frequency.setValueAtTime(freq * 2, now);
+
+  const peak = Math.max(0.001, gainVal * scale);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(peak, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  hGain.gain.setValueAtTime(0.0001, now);
+  hGain.gain.linearRampToValueAtTime(peak * 0.22, now + 0.008);
+  hGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.5);
+
+  osc.connect(gain);
+  harmonic.connect(hGain);
+  hGain.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  harmonic.start(now);
+  osc.stop(now + duration + 0.02);
+  harmonic.stop(now + duration + 0.02);
+}
+
+export const kidSfx = {
+  tap() {
+    playMarimba(392.0, 0.12, 0, 0.1);
+  },
+  step(index: number) {
+    const note = PENTATONIC_NOTES[Math.abs(index) % PENTATONIC_NOTES.length];
+    playMarimba(note.freq, 0.26, 0, 0.14);
+  },
+  /** Gentle wooden wobble—never harsh or scary. */
+  gentleNudge() {
+    playMarimba(220, 0.14, 0, 0.08);
+    playMarimba(196, 0.16, 0.07, 0.07);
+  },
+  /** Warm ascending pentatonic chime for completing a round. */
+  celebrate() {
+    playMarimba(261.63, 0.22, 0, 0.12);
+    playMarimba(329.63, 0.22, 0.09, 0.13);
+    playMarimba(392.0, 0.25, 0.18, 0.14);
+    playMarimba(523.25, 0.42, 0.27, 0.15);
+  },
+  /** Soft lullaby cadence for session wind-down. */
+  windDown() {
+    playMarimba(392.0, 0.35, 0, 0.1);
+    playMarimba(329.63, 0.35, 0.22, 0.09);
+    playMarimba(261.63, 0.55, 0.44, 0.09);
+  },
+};
+
+/** Optional calm Web Speech narration for pre-readers. */
+export function speakCalm(text: string, enabled: boolean): void {
+  if (!enabled || getSoundMode() === 'off') return;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.92;
+    utter.pitch = 1.05;
+    utter.volume = getSoundMode() === 'soft' ? 0.5 : 0.9;
+    window.speechSynthesis.speak(utter);
+  } catch {
+    // ignore speech errors on unsupported browsers
+  }
+}

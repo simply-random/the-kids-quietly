@@ -1,0 +1,50 @@
+.shapes-board {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.shapes-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px 14px;
+  border-radius: 26px;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.shape-slot,
+.shape-piece {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  border: 3px solid var(--border);
+  background: var(--bg-subtle);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.2s ease;
+}
+
+.shape-slot--matched {
+  border-color: var(--game-accent);
+  background: var(--bg-elevated);
+  animation: tkq-pop 0.3s ease;
+}
+
+.shape-piece--selected {
+  border-color: var(--game-accent);
+  transform: scale(1.08);
+  box-shadow: var(--shadow-lg);
+}
+
+.shape-piece--done {
+  opacity: 0.25;
+  pointer-events: none;
+}

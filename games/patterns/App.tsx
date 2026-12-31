@@ -1,0 +1,159 @@
+import { useCallback, useEffect, useState } from 'react';
+import { kidSfx, speakCalm } from '../../shared/audio';
+import { KidShell } from '../../shared/KidShell';
+import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
+import { awardSticker, useProfiles } from '../../shared/profiles';
+import { incrementSessionRound } from '../../shared/session';
+import { STAGES } from '../../shared/stages';
+import {
+  generatePatternRound,
+  isCorrectPatternChoice,
+  type PatternRound,
+  type PatternToken,
+} from './engine';
+
+function TokenGlyph({ token, size = 46 }: { token: PatternToken; size?: number }) {
+  if (token.label) {
+    return (
+      <div
+        style={{
+          width: size + 8,
+          height: size + 8,
+          borderRadius: 14,
+          background: token.color,
+          display: 'grid',
+          placeItems: 'center',
+        }}
+      >
+        <span className="pattern-num-label">{token.label}</span>
+      </div>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 60 60" width={size} height={size} aria-hidden="true">
+      {token.shape === 'circle' && <circle cx="30" cy="30" r="24" fill={token.color} />}
+      {token.shape === 'square' && <rect x="8" y="8" width="44" height="44" rx="10" fill={token.color} />}
+      {token.shape === 'triangle' && <polygon points="30,6 54,52 6,52" fill={token.color} />}
+      {token.shape === 'star' && (
+        <polygon
+          points="30,5 37,22 55,22 40,33 46,51 30,40 14,51 20,33 5,22 23,22"
+          fill={token.color}
+        />
+      )}
+    </svg>
+  );
+}
+
+export function PatternsApp() {
+  const { active } = useProfiles();
+  const stageCfg = STAGES[active.stage];
+
+  const [tier, setTier] = useState<number>(() =>
+    getInitialTier(active.id, active.stage, 'patterns', active.tierOverrides.patterns),
+  );
+  const [round, setRound] = useState<PatternRound>(() => generatePatternRound(tier));
+  const [solved, setSolved] = useState(false);
+  const [misses, setMisses] = useState(0);
+  const [wobbleId, setWobbleId] = useState<string | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const [sticker, setSticker] = useState<string | null>(null);
+  const [sessionTick, setSessionTick] = useState(0);
+
+  const startFresh = useCallback(
+    (nextTier: number) => {
+      const nextRound = generatePatternRound(nextTier);
+      setRound(nextRound);
+      setSolved(false);
+      setMisses(0);
+      setWobbleId(null);
+      setShowHint(false);
+      setSticker(null);
+      speakCalm(nextRound.spokenPrompt, active.speechEnabled);
+    },
+    [active.speechEnabled],
+  );
+
+  useEffect(() => {
+    speakCalm(round.spokenPrompt, active.speechEnabled);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleChoice = (choice: PatternToken) => {
+    if (solved) return;
+    if (isCorrectPatternChoice(round, choice.id)) {
+      setSolved(true);
+      kidSfx.celebrate();
+      const earned = awardSticker(active.id);
+      setSticker(earned);
+      incrementSessionRound(active.id);
+      setSessionTick((t) => t + 1);
+      const res = recordRoundCompletion(active.id, active.stage, 'patterns', misses);
+      setTier(res.next.tier);
+      window.setTimeout(() => {
+        startFresh(res.next.tier);
+      }, 1250);
+    } else {
+      kidSfx.gentleNudge();
+      const nextMisses = misses + 1;
+      setMisses(nextMisses);
+      setWobbleId(choice.id);
+      if (nextMisses >= stageCfg.hintAfterMisses) {
+        setShowHint(true);
+      }
+      window.setTimeout(() => setWobbleId(null), 360);
+    }
+  };
+
+  return (
+    <KidShell
+      gameId="patterns"
+      tier={tier}
+      onTierChange={(nextTier) => {
+        setTier(nextTier);
+        setManualTier(active.id, 'patterns', nextTier);
+        startFresh(nextTier);
+      }}
+      onRestart={() => startFresh(tier)}
+      onHint={() => setShowHint(true)}
+      celebrationSticker={sticker}
+      sessionTick={sessionTick}
+    >
+      <div className="train-track" aria-label="Pattern sequence">
+        <span style={{ fontSize: '2.2rem' }} aria-hidden="true">
+          🚂
+        </span>
+        {round.sequence.map((tok, i) => (
+          <div key={`${tok.id}-${i}`} className="train-car">
+            <TokenGlyph token={tok} />
+          </div>
+        ))}
+        <div className={`train-car ${solved ? 'train-car--solved' : 'train-car--slot'}`}>
+          {solved ? (
+            <TokenGlyph token={round.answer} />
+          ) : (
+            <span style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--game-accent)' }}>?</span>
+          )}
+        </div>
+      </div>
+
+      <div className="train-choices" role="group" aria-label="Choices">
+        {round.choices.map((choice) => {
+          const isHinted = showHint && choice.id === round.answer.id;
+          const isWobbling = wobbleId === choice.id;
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              className={`pattern-choice-btn${isWobbling ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
+              onClick={() => handleChoice(choice)}
+              aria-label={choice.label ? `Number ${choice.label}` : choice.shape}
+            >
+              <TokenGlyph token={choice} size={56} />
+            </button>
+          );
+        })}
+      </div>
+    </KidShell>
+  );
+}

@@ -1,0 +1,41 @@
+.memory-grid {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.memory-card {
+  aspect-ratio: 1;
+  border-radius: 24px;
+  border: 3px solid var(--border);
+  background: var(--game-accent);
+  color: #ffffff;
+  font-size: clamp(2.1rem, 7vw, 3.2rem);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.memory-card:active {
+  transform: scale(0.94);
+}
+
+.memory-card.is-open {
+  background: var(--bg-elevated);
+  border-color: var(--game-accent);
+  color: var(--ink);
+}
+
+.memory-card.is-matched {
+  background: var(--bg-subtle);
+  border-color: var(--game-accent);
+  animation: tkq-pop 0.3s ease;
+}
+
+.memory-back-mark {
+  font-size: 1.6rem;
+  opacity: 0.7;
+}

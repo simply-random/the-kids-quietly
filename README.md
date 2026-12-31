@@ -1,0 +1,36 @@
+# The Kids, Quietly
+
+A few calm minutes of offline play.
+
+A standalone, 100% client-side, offline-first PWA suite designed to **grow with a child from age 3–4 through 10+**: zero ads, zero accounts, zero fail screens, warm pentatonic Web Audio, and progressive maturity stages.
+
+Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
+
+## The Four Growth Stages
+
+| Stage | Ages | Experience |
+|---|---|---|
+| **Early** | 3–5 | Picture-first Hub, 2-button top bar (Home + Replay), Parent Gate, zero timers, Sticker Jar |
+| **Emerging** | 5–7 | Icons + short readable labels, Hint button, early math & multi-rule tiers |
+| **Independent** | 7–9 | Domain shelves, tier switcher, deeper logic & spatial challenges |
+| **Sharp** | 9+ | Full clean Hub, self-guided challenge tiers, personal milestones |
+
+## Games Included (v1)
+
+| App | Domain | Tiers (Age 4 → 10+) | Subpath | Local Dev |
+|---|---|---|---|---|
+| **Hub & Parent Corner** (`hub/`) | Launcher + Profiles + Sticker Jar | Stage-adaptive | `/` | `npm run dev:hub` (`:5290`) |
+| **Pattern Train** (`games/patterns/`) | Pattern & Logic | ABAB → AABB/ABC → Skip-Counting → Number Sequences | `/patterns/` | `npm run dev:patterns` (`:5291`) |
+| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count 1–5 → Count 1–10 → Make 10 → Balance Equations | `/numbers/` | `npm run dev:numbers` (`:5292`) |
+| **Shadow & Shapes** (`games/shapes/`) | Spatial & Geometry | Shadow Match → Rotate & Match → Shape Builder | `/shapes/` | `npm run dev:shapes` (`:5293`) |
+| **Little Memory** (`games/memory/`) | Memory & Attention | 2×2 → 2×3 → 3×4 → 4×4 Pairs | `/memory/` | `npm run dev:memory` (`:5294`) |
+| **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
+
+## Run & Build Locally
+
+```bash
+npm install
+npm test                    # Run Vitest unit tests across all game engines & shared core
+npm run build:hub:all       # Build unified Hub + all 5 games + offline sw.js into dist-hub/
+npm run preview:hub         # Preview the unified dist-hub/ bundle locally
+```
