@@ -424,54 +424,31 @@ dialog.tkq-dialog::backdrop {
 }
 
 /* Parent Gate controls */
-.gate-hold-btn {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  min-height: 58px;
-  border-radius: 18px;
-  border: 2px solid var(--border);
-  background: var(--bg-subtle);
-  font-size: 1rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.gate-hold-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  background: var(--accent);
-  opacity: 0.28;
-  transition: width 0.05s linear;
-}
-
-.gate-hold-label {
-  position: relative;
-  z-index: 1;
-}
-
-.gate-divider {
+.gate-sum {
+  margin: 0;
   text-align: center;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 1.8rem;
+  font-weight: 800;
 }
 
-.gate-math-row {
+.gate-sum span {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: left;
+}
+
+.gate-keys {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
 }
 
-.gate-math-btn {
+.gate-key {
   min-height: 54px;
   border-radius: 16px;
   border: 2px solid var(--border);
   background: var(--bg-elevated);
+  color: var(--ink);
   font-size: 1.25rem;
   font-weight: 800;
   cursor: pointer;
