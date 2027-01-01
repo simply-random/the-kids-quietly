@@ -25,7 +25,21 @@ export type ItemId =
   | 'water'
   | 'rain'
   | 'cloud'
-  | 'umbrella';
+  | 'umbrella'
+  | 'person'
+  | 'mouth'
+  | 'hand'
+  | 'cow'
+  | 'sheep'
+  | 'horse'
+  | 'bird'
+  | 'bug'
+  | 'eye'
+  | 'ear'
+  | 'field'
+  | 'bamboo'
+  | 'rice'
+  | 'melon';
 
 export type WordPicture =
   | { set: 'sticker'; id: StickerId }
@@ -168,6 +182,119 @@ const ITEM_ART: Record<ItemId, ReactNode> = {
     <>
       <path d="M24 6 V38 A5 5 0 0 1 14 38" fill="none" strokeWidth="3" />
       <path d="M4 26 A20 19 0 0 1 44 26 C40 22 35 22 31 26 C27 22 21 22 17 26 C13 22 8 22 4 26 Z" fill="#d9779b" />
+    </>
+  ),
+  person: (
+    <>
+      <path d="M17 32 L13 45 H20 L24 36 L28 45 H35 L31 32 Z" fill="#6b7fa3" />
+      <path d="M18 19 H30 L39 31 L35 34 L31 29 V35 H17 V29 L13 34 L9 31 Z" fill="#5b8def" />
+      <circle cx="24" cy="11" r="8" fill="#f7d9a8" />
+      <path d="M21 13.5 C22.5 15.5 25.5 15.5 27 13.5 M21 9.5 V10 M27 9.5 V10" fill="none" />
+    </>
+  ),
+  mouth: (
+    <>
+      <path d="M3 22 C10 12 18 9 24 14 C30 9 38 12 45 22 C38 36 32 41 24 41 C16 41 10 36 3 22 Z" fill="#d9779b" />
+      <path d="M9 22 C18 18 30 18 39 22 C34 31 30 34 24 34 C18 34 14 31 9 22 Z" fill="#7a2e3a" />
+      <path d="M14 20.4 C20 18.6 28 18.6 34 20.4 V25 H14 Z" fill="#ffffff" />
+    </>
+  ),
+  hand: (
+    <>
+      <path d="M10 28 V13 A3 3 0 0 1 16 13 V24 V8 A3 3 0 0 1 22 8 V23 V7 A3 3 0 0 1 28 7 V24 V11 A3 3 0 0 1 34 11 V28 L38 23 A3.2 3.2 0 0 1 43 27 L36 38 C33 43 29 45 24 45 C15 45 10 40 10 32 Z" fill="#f7d9a8" />
+    </>
+  ),
+  cow: (
+    <>
+      <path d="M14 13 C8 12 7 7 9 3 C11 8 15 8 19 10 Z M34 13 C40 12 41 7 39 3 C37 8 33 8 29 10 Z" fill="#f7e3c5" />
+      <path d="M12 17 C5 14 2 18 3 22 C7 24 11 23 13 21 Z M36 17 C43 14 46 18 45 22 C41 24 37 23 35 21 Z" fill="#b07d62" />
+      <path d="M24 9 C32 9 37 14 36 22 L33 36 H15 L12 22 C11 14 16 9 24 9 Z" fill="#ffffff" />
+      <path d="M25 9 C32 9 37 14 36 22 L35 27 C27 27 24 18 25 9 Z" fill="#b07d62" />
+      <ellipse cx="24" cy="36" rx="13" ry="8" fill="#eeb4c4" />
+      <path d="M19 35 V36.5 M29 35 V36.5" strokeWidth="3" />
+      <circle cx="18" cy="21" r="1.8" fill="currentColor" />
+      <circle cx="30" cy="21" r="1.8" fill="currentColor" />
+    </>
+  ),
+  sheep: (
+    <>
+      <path d="M19 34 V44 M34 34 V44" strokeWidth="4" />
+      <path d="M14 36 A7 7 0 0 1 10 25 A7 7 0 0 1 15 13 A8 8 0 0 1 28 10 A8 8 0 0 1 40 17 A8 8 0 0 1 43 30 A7 7 0 0 1 35 37 A8 8 0 0 1 24 38 A7 7 0 0 1 14 36 Z" fill="#fbf6ea" />
+      <path d="M6 17 C9 15 15 15 18 17 C18 26 16 31 12 31 C8 31 6 26 6 17 Z" fill="#b9a58c" />
+      <path d="M6 18 L2 21 M18 18 L22 21" strokeWidth="3" />
+      <path d="M10 21 V21.5 M14 21 V21.5" strokeWidth="3" />
+    </>
+  ),
+  horse: (
+    <>
+      <path d="M17 44 C18 35 17 31 14 30 L8 33 C4 33 2 28 5 25 L15 12 L16 4 L22 10 C34 12 42 24 42 44 Z" fill="#b07d62" />
+      <path d="M22 10 C34 12 42 24 42 44 H34 C34 29 30 19 19 13 Z" fill="#6f6860" />
+      <circle cx="17.5" cy="18.5" r="1.8" fill="currentColor" />
+      <path d="M7.5 27 V27.5" strokeWidth="3" />
+    </>
+  ),
+  bird: (
+    <>
+      <path d="M19 36 V44 M26 36 V44" strokeWidth="3" />
+      <path d="M10 14 L2 18 L9 21 Z" fill="#eab308" />
+      <path d="M8 19 C8 11 14 7 20 8 C28 9 30 17 34 22 L46 25 L36 32 C30 40 12 40 9 28 Z" fill="#5b8def" />
+      <path d="M19 22 C25 20 32 24 33 28 C28 33 20 31 19 22 Z" fill="#dcecff" />
+      <circle cx="15" cy="15" r="1.8" fill="currentColor" />
+    </>
+  ),
+  bug: (
+    <>
+      <path d="M9 15 L5 7 M14 15 L17 7" fill="none" />
+      <circle cx="40" cy="33" r="6" fill="#7fae62" />
+      <circle cx="33" cy="29" r="7" fill="#a5cc85" />
+      <circle cx="25" cy="31" r="7" fill="#7fae62" />
+      <circle cx="18" cy="29" r="7" fill="#a5cc85" />
+      <circle cx="11" cy="23" r="9" fill="#7fae62" />
+      <path d="M8 21 V21.5 M14 21 V21.5" strokeWidth="3" />
+      <path d="M8 26 C10 28 12 28 14 26" fill="none" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M10 14 L7 9 M18 10 L16.5 5 M30 10 L31.5 5 M38 14 L41 9" />
+      <path d="M3 25 C12 10 36 10 45 25 C36 40 12 40 3 25 Z" fill="#ffffff" />
+      <circle cx="24" cy="25" r="9" fill="#5b8def" />
+      <circle cx="24" cy="25" r="4" fill="currentColor" />
+    </>
+  ),
+  ear: (
+    <>
+      <path d="M12 20 C11 9 19 4 27 4 C37 4 41 13 37 22 C34 29 31 30 30 36 C29 44 19 46 16 39 C14 34 13 28 12 20 Z" fill="#f7d9a8" />
+      <path d="M18 19 C18 12 23 10 27 11 C32 12 32 19 28 22 C24 25 27 28 24 31 C22 33 20 32 19 30" fill="none" />
+    </>
+  ),
+  field: (
+    <>
+      <rect x="5" y="5" width="38" height="38" rx="3" fill="#a5cc85" />
+      <path d="M24 5 H40 A3 3 0 0 1 43 8 V24 H24 Z M5 24 H24 V43 H8 A3 3 0 0 1 5 40 Z" fill="#eab308" />
+      <path d="M24 5 V43 M5 24 H43" strokeWidth="3" />
+      <path d="M11 11 V18 M18 11 V18 M30 30 V37 M37 30 V37 M30 11 V18 M37 11 V18 M11 30 V37 M18 30 V37" />
+    </>
+  ),
+  bamboo: (
+    <>
+      <path d="M13 3 H20 V45 H13 Z M28 3 H35 V45 H28 Z" fill="#7fae62" />
+      <path d="M12 16 H21 M12 30 H21 M27 11 H36 M27 25 H36 M27 38 H36" strokeWidth="3" />
+      <path d="M13 16 C7 15 3 18 2 24 C8 24 12 21 13 16 Z M35 11 C41 10 45 13 46 19 C40 19 36 16 35 11 Z M35 25 C41 24 45 27 46 33 C40 33 36 30 35 25 Z" fill="#a5cc85" />
+    </>
+  ),
+  rice: (
+    <>
+      <path d="M8 25 C8 15 15 9 24 9 C33 9 40 15 40 25 Z" fill="#ffffff" />
+      <path d="M17 18 L19 16 M25 14 L27 15 M31 20 L33 19 M23 21 H25" fill="none" />
+      <path d="M4 25 H44 C44 34 38 40 32 42 H16 C10 40 4 34 4 25 Z" fill="#5b8def" />
+    </>
+  ),
+  melon: (
+    <>
+      <path d="M24 9 C24 5 27 3 31 4" fill="none" strokeWidth="3" />
+      <circle cx="24" cy="27" r="18" fill="#a5cc85" />
+      <path d="M24 9 C19 20 19 34 24 45 C29 34 29 20 24 9 Z M15 11.5 C8 20 8 34 15 42.5 C12 32 12 22 15 11.5 Z M33 11.5 C40 20 40 34 33 42.5 C36 32 36 22 33 11.5 Z" fill="#4f7f3a" />
     </>
   ),
 };

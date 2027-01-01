@@ -23,7 +23,7 @@ const item = (word: string, pinyin: string, id: Extract<WordPicture, { set: 'ite
   picture: { set: 'item', id },
 });
 
-/** Everyday words with a picture. Level 1 uses all of them, level 2 the one-character ones. */
+/** Everyday words with a picture. Level 1 uses all of them, level 3 the one-character ones. */
 export const PICTURE_WORDS: readonly PictureWord[] = [
   sticker('鱼', 'yú', 'fish'),
   sticker('树', 'shù', 'tree'),
@@ -62,6 +62,53 @@ export const PICTURE_WORDS: readonly PictureWord[] = [
   item('蛋糕', 'dàngāo', 'cake'),
   item('风筝', 'fēngzheng', 'kite'),
   item('铃铛', 'língdang', 'bell'),
+];
+
+/**
+ * Level 2: characters that began as drawings of the thing (象形字), so the picture explains the character.
+ * Simplest and most useful first: a child starts with FIRST_MATCHES of them and meets the rest in this order.
+ */
+export const MATCH_WORDS: readonly PictureWord[] = [
+  sticker('日', 'rì', 'sun'),
+  sticker('月', 'yuè', 'moon'),
+  item('山', 'shān', 'mountain'),
+  item('水', 'shuǐ', 'water'),
+  item('火', 'huǒ', 'fire'),
+  item('人', 'rén', 'person'),
+  item('口', 'kǒu', 'mouth'),
+  item('手', 'shǒu', 'hand'),
+  item('门', 'mén', 'door'),
+  sticker('木', 'mù', 'tree'),
+  item('雨', 'yǔ', 'rain'),
+  sticker('鱼', 'yú', 'fish'),
+  item('牛', 'niú', 'cow'),
+  item('云', 'yún', 'cloud'),
+  item('鸟', 'niǎo', 'bird'),
+  sticker('心', 'xīn', 'heart'),
+  item('田', 'tián', 'field'),
+  item('羊', 'yáng', 'sheep'),
+  item('耳', 'ěr', 'ear'),
+  item('车', 'chē', 'bus'),
+  item('马', 'mǎ', 'horse'),
+  item('目', 'mù', 'eye'),
+  item('米', 'mǐ', 'rice'),
+  item('虫', 'chóng', 'bug'),
+  item('伞', 'sǎn', 'umbrella'),
+  item('竹', 'zhú', 'bamboo'),
+  item('瓜', 'guā', 'melon'),
+  animal('兔', 'tù', 'bunny'),
+];
+
+export const FIRST_MATCHES = 12;
+
+/** How many of them a child meets after this many rounds at the level: two more every five rounds. */
+export const matchesMet = (rounds: number): number =>
+  Math.min(MATCH_WORDS.length, FIRST_MATCHES + 2 * Math.floor(Math.max(0, rounds) / 5));
+
+/** Characters a beginner could mix up by eye or ear, so level 2 never sets them side by side. */
+const SIMILAR_SHAPES = [
+  '日月目田口耳', '水火木米', '水手', '人火木伞', '牛羊手', '牛车', '羊米', '马鸟', '门雨口', '云雨', '鱼雨', '鱼田',
+  '山伞', '虫口', '木目',
 ];
 
 export interface ToneCharacter {
@@ -130,8 +177,8 @@ export const BUILD_WORDS: readonly { word: string; pinyin: string; clue: string 
 
 export interface ChineseRound {
   tier: number;
-  /** find: hear it, tap the picture · read: picture to character · tone: sound to character · build: make a word */
-  mode: 'find' | 'read' | 'tone' | 'build';
+  /** find: hear it, tap the picture · match: tap the character that looks the same · read: picture to character · tone: sound to character · build: make a word */
+  mode: 'find' | 'match' | 'read' | 'tone' | 'build';
   /** The word or character asked for; also what comes back later if it was missed. */
   key: string;
   pinyin: string;
@@ -146,6 +193,8 @@ export interface ChineseRound {
 
 /** Pictures that could each be taken for the other's word. */
 const SIMILAR_PICTURES = ['雨云水'];
+
+export const looksSimilar = (a: string, b: string): boolean => SIMILAR_SHAPES.some((g) => g.includes(a) && g.includes(b));
 
 /** Whether two words would make an unfair pair: they share a character, or their pictures look alike. */
 export function isUnfairPair(a: string, b: string): boolean {
@@ -163,26 +212,45 @@ function shuffle<T>(arr: readonly T[], rng: () => number): T[] {
 
 /**
  * Tier 1 (Early 3-5): hear a word and find its picture
- * Tier 2 (Emerging 5-7): choose the character for a picture
- * Tier 3 (Independent 7-9): choose the character for a sound, among others that differ by tone
- * Tier 4 (Sharp 9+): build a word from its characters
+ * Tier 2 (Early 3-5): see a picture with its character, and tap the same character. Nothing has to be remembered.
+ * Tier 3 (Emerging 5-7): choose the character for a picture
+ * Tier 4 (Independent 7-9): choose the character for a sound, among others that differ by tone
+ * Tier 5 (Sharp 9+): build a word from its characters
  *
  * `avoid` is the previous answer, so the same word never comes up twice in a row.
  * `want` is an earlier round's key to ask again; anything unknown is ignored.
+ * `met` is how many of MATCH_WORDS level 2 draws from.
  */
 export function generateChineseRound(
   tier: number,
   avoid?: string,
   rng: () => number = Math.random,
   want?: string,
+  met = MATCH_WORDS.length,
 ): ChineseRound {
-  const clamped = Math.max(1, Math.min(4, tier));
+  const clamped = Math.max(1, Math.min(5, tier));
   const choose = <T extends { word: string }>(all: readonly T[]): T => {
     const options = all.filter((w) => w.word !== avoid);
     return options.find((w) => w.word === want) ?? options[Math.floor(rng() * options.length)];
   };
 
-  if (clamped <= 2) {
+  if (clamped === 2) {
+    const pool = MATCH_WORDS.slice(0, Math.max(FIRST_MATCHES, met));
+    const entry = choose(pool);
+    const others = pool.filter((w) => w !== entry && !isUnfairPair(w.word, entry.word) && !looksSimilar(w.word, entry.word));
+    return {
+      tier: 2,
+      mode: 'match',
+      key: entry.word,
+      pinyin: entry.pinyin,
+      picture: entry.picture,
+      choices: shuffle([entry.word, shuffle(others, rng)[0].word], rng),
+      spokenPrompt: `${entry.word}。找一找，哪个字一样？`,
+      textPrompt: t('Find the same character'),
+    };
+  }
+
+  if (clamped <= 3) {
     const pool = clamped === 1 ? PICTURE_WORDS : PICTURE_WORDS.filter((w) => w.word.length === 1);
     const entry = choose(pool);
     const choices = [entry.word];
@@ -201,12 +269,12 @@ export function generateChineseRound(
     };
   }
 
-  if (clamped === 3) {
+  if (clamped === 4) {
     const entry = choose(TONE_GROUPS.flat());
     const group = TONE_GROUPS.find((g) => g.includes(entry)) ?? [];
     const others = shuffle(TONE_GROUPS.filter((g) => g !== group).flat(), rng);
     return {
-      tier: 3,
+      tier: 4,
       mode: 'tone',
       key: entry.word,
       pinyin: entry.pinyin,
@@ -219,7 +287,7 @@ export function generateChineseRound(
   const entry = choose(BUILD_WORDS);
   const spare = [...new Set(BUILD_WORDS.flatMap((w) => [...w.word]))].filter((c) => !entry.word.includes(c));
   return {
-    tier: 4,
+    tier: 5,
     mode: 'build',
     key: entry.word,
     pinyin: entry.pinyin,

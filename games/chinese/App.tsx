@@ -3,17 +3,23 @@ import { kidSfx, MANDARIN, speakCalm, useMandarinVoiceMissing } from '../../shar
 import { t } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
+import { getInitialTier, levelRounds, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
 import { WordPictureSvg } from '../../shared/WordPictures';
-import { generateChineseRound, isRightTap, PICTURE_WORDS, tapsNeeded, type ChineseRound } from './engine';
+import { generateChineseRound, isRightTap, matchesMet, PICTURE_WORDS, tapsNeeded, type ChineseRound } from './engine';
 
 /** Something due to come back if there is any, otherwise a fresh round. */
 function nextRound(profileId: string, tier: number, previous?: ChineseRound): ChineseRound {
   const due = nextReview(profileId, 'chinese', tier, previous?.key);
-  return generateChineseRound(due?.tier ?? tier, previous?.key, Math.random, due?.key);
+  return generateChineseRound(
+    due?.tier ?? tier,
+    previous?.key,
+    Math.random,
+    due?.key,
+    matchesMet(levelRounds(profileId, 'chinese')),
+  );
 }
 
 const pictureOf = (word: string) => PICTURE_WORDS.find((w) => w.word === word)?.picture;
@@ -99,9 +105,10 @@ export function ChineseApp() {
   const hintIndex =
     showHint && !solved ? round.choices.findIndex((c, i) => !used.includes(i) && isRightTap(round, placed, c)) : -1;
 
-  // Level 1 shows the word throughout, so a grown-up can read it out if there is no sound.
-  const showWord = round.mode === 'find' || (solved && round.mode !== 'build');
-  const showPinyin = round.mode === 'find' || round.mode === 'tone' || solved;
+  // Levels 1 and 2 show the word throughout, so a grown-up can read it out if there is no sound.
+  const wordShown = round.mode === 'find' || round.mode === 'match';
+  const showWord = wordShown || (solved && round.mode !== 'build');
+  const showPinyin = wordShown || round.mode === 'tone' || solved;
 
   return (
     <KidShell
@@ -123,7 +130,7 @@ export function ChineseApp() {
       {stageCfg.showTextLabels && <p className="kid-prompt">{round.textPrompt}</p>}
 
       <div className={`chinese-card chinese-card--${round.mode}`}>
-        {round.mode === 'read' && round.picture && <WordPictureSvg picture={round.picture} size={104} />}
+        {(round.mode === 'match' || round.mode === 'read') && round.picture && <WordPictureSvg picture={round.picture} size={104} />}
         {round.clue && <p className="chinese-clue">{round.clue}</p>}
 
         {round.mode === 'build' && (

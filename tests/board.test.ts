@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BOARD_GROUPS } from '../games/board/groups';
 import { GAME_CATALOG, TALK_BOARD, TOPICS } from '../shared/stages';
-import { TALK_WORDS } from '../shared/TalkPictures';
+import { NOT_ON_BOARD, TALK_WORDS, type TalkWordId } from '../shared/TalkPictures';
 
 describe('Talking Board', () => {
   it('has a place for every word, and none twice on a page', () => {
     const placed = new Set<string>(BOARD_GROUPS.flatMap((g) => g.words));
-    expect(Object.keys(TALK_WORDS).filter((id) => !placed.has(id))).toEqual([]);
+    expect(Object.keys(TALK_WORDS).filter((id) => !placed.has(id) && !NOT_ON_BOARD.includes(id as TalkWordId))).toEqual([]);
     for (const g of BOARD_GROUPS) expect(new Set(g.words).size, g.id).toBe(g.words.length);
   });
 

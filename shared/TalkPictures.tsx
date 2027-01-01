@@ -109,9 +109,32 @@ export const TALK_WORDS = {
   when: { label: 'When', emoji: '🕐', corner: '❓' },
   why: { label: 'Why', emoji: '🤔', corner: '❓' },
   how: { label: 'How', emoji: '🔧', corner: '❓' },
+  // Only for finding in Say It with Pictures, not on the Talking Board
+  dog: { label: 'Dog', emoji: '🐶' },
+  cat: { label: 'Cat', emoji: '🐱' },
+  fish: { label: 'Fish', emoji: '🐟' },
+  duck: { label: 'Duck', emoji: '🦆' },
+  car: { label: 'Car', emoji: '🚗' },
+  bus: { label: 'Bus', emoji: '🚌' },
+  train: { label: 'Train', emoji: '🚂' },
+  boat: { label: 'Boat', emoji: '⛵' },
+  banana: { label: 'Banana', emoji: '🍌' },
+  bread: { label: 'Bread', emoji: '🍞' },
+  cake: { label: 'Cake', emoji: '🎂' },
+  hat: { label: 'Hat', emoji: '👒' },
+  shoes: { label: 'Shoes', emoji: '👟' },
+  flower: { label: 'Flower', emoji: '🌸' },
+  rain: { label: 'Rain', emoji: '🌧️' },
+  umbrella: { label: 'Umbrella', emoji: '☂️' },
 } as const satisfies Record<string, TalkWord>;
 
 export type TalkWordId = keyof typeof TALK_WORDS;
+
+/** Words the Talking Board leaves out, to keep it short. */
+export const NOT_ON_BOARD: readonly TalkWordId[] = [
+  'dog', 'cat', 'fish', 'duck', 'car', 'bus', 'train', 'boat',
+  'banana', 'bread', 'cake', 'hat', 'shoes', 'flower', 'rain', 'umbrella',
+];
 
 const DRAWN: Partial<Record<TalkWordId, ReactNode>> = {
   me: (

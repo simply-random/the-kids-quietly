@@ -2,10 +2,11 @@ import { practiceTier, setPracticeTier } from './practice';
 import { pickReview, updateReview, type AskedItem, type ReviewItem } from './review';
 import { getGameMeta, type GameId, type StageId } from './stages';
 
-export const MASTERY_KEY = 'the-kids-quietly-mastery-v5';
+export const MASTERY_KEY = 'the-kids-quietly-mastery-v6';
 /** Bumped with the key and with backups whenever levels are renumbered. */
-export const MASTERY_VERSION = 5;
+export const MASTERY_VERSION = 6;
 const OLD_KEYS: readonly (readonly [version: number, key: string])[] = [
+  [5, 'the-kids-quietly-mastery-v5'],
   [4, 'the-kids-quietly-mastery-v4'],
   [3, 'the-kids-quietly-mastery-v3'],
   [2, 'the-kids-quietly-mastery-v2'],
@@ -28,6 +29,8 @@ export interface MasteryRecord {
   passed?: number[];
   /** The level a grown-up last picked by hand. It may be above the top level for the child's age. */
   chosen?: number;
+  /** Rounds played at the current level since reaching it, for games that bring things in gradually. */
+  atLevel?: number;
 }
 
 export interface RecentRound {
@@ -47,6 +50,7 @@ const LEVELS_MOVED: Record<number, LevelMap> = {
   2: { numbers: [1, 2, 3, 4, 5, 6, 8, 9, 10, 11] },
   3: { shapes: [1, 2, 4, 5], patterns: [1, 2, 4, 5], clock: [1, 3, 4, 5], memory: [1, 2, 4, 5] },
   4: { numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12], clock: [1, 2, 3, 4, 6] },
+  5: { chinese: [1, 3, 4, 5] },
 };
 
 /** Keeps every child at the skill they had reached, under its new level number. */
@@ -216,6 +220,7 @@ export function recordRoundCompletion(
     next.review = items.filter((i) => i.tier >= next.tier - 1);
     next.lastReview = wasReview ? next.roundsCompleted : current.lastReview;
   }
+  next.atLevel = next.tier === current.tier ? (current.atLevel ?? 0) + (roundTier === current.tier ? 1 : 0) : 0;
   result.next.lastPlayed = Date.now();
   store[profileId] = {
     ...(store[profileId] ?? {}),
@@ -223,6 +228,11 @@ export function recordRoundCompletion(
   };
   saveStore(store);
   return result;
+}
+
+/** Rounds this child has played at their current level. Trying a level from the All Levels page shows everything. */
+export function levelRounds(profileId: string, gameId: GameId): number {
+  return practiceTier(gameId) ? Infinity : (loadStore()[profileId]?.[gameId]?.atLevel ?? 0);
 }
 
 /** What to bring back in the next round, if anything is due. */
@@ -250,6 +260,7 @@ export function resetTiersForStage(profileId: string, stage: StageId): void {
       smoothStreak: 0,
       review: undefined,
       chosen: undefined,
+      atLevel: undefined,
     };
   }
   store[profileId] = next;
@@ -268,6 +279,7 @@ export function setManualTier(profileId: string, gameId: GameId, tier: number): 
       ...prev,
       tier: clamped,
       chosen: clamped,
+      atLevel: prev?.tier === clamped ? prev.atLevel : 0,
       smoothStreak: 0,
       roundsCompleted: prev?.roundsCompleted ?? 0,
     },

@@ -66,7 +66,7 @@ describe('Languages', () => {
           ...textsIn({ ...numbers, quiz: undefined }).filter((s) => / /.test(s)),
           ...textsIn(quiz).filter((s) => / /.test(s)),
           generateLettersRound(Math.min(tier, 9)).textPrompt,
-          generateChineseRound(Math.min(tier, 4)).textPrompt,
+          generateChineseRound(Math.min(tier, 5)).textPrompt,
           ...textsIn(generateClockRound(Math.min(tier, 6))).filter((s) => / /.test(s)),
           generatePatternRound(Math.min(tier, 5)).spokenPrompt,
           generateShapesRound(Math.min(tier, 5)).spokenPrompt,

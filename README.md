@@ -27,7 +27,7 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
 | **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → Big & Small → First Sounds → Rhymes → Read Words → Build Words → Read Sentences → Spell from Clues → Word Parts (9 levels) | `/letters/` | `npm run dev:letters` (`:5296`) |
 | **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → Short Hand → O'Clock → Half & Quarter → Five Minutes → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
-| **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Read Characters → Sounds & Tones → Make Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
+| **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Match Characters → Read Characters → Sounds & Tones → Make Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
 | **Sort & Solve** (`games/sorting/`) | Sorting & Logic | What Belongs → Odd One Out → Small Tables → Big Tables → Clues → In Order | `/sorting/` | `npm run dev:sorting` (`:5299`) |
 | **Say It with Pictures** (`games/talk/`) | Communication & Feelings | Hear & Find → Feelings → What to Say → Build a Message → Who, What, Where | `/talk/` | `npm run dev:talk` (`:5300`) |
 | **Coins & Rulers** (`games/measure/`) | Money & Measuring | Long & Short → Count Blocks → Name Coins → Read a Ruler → Count Coins → Making Change | `/measure/` | `npm run dev:measure` (`:5302`) |
@@ -40,7 +40,7 @@ In Letters & Words, Count & Balance, Tick Tock, Pattern Train, Chinese Words, So
 
 ## Chinese Words
 
-Spoken by the device's own Mandarin voice, so nothing is downloaded. A device without one shows a note for grown-ups; level 1 always shows the word and its pinyin so it can be read aloud.
+Spoken by the device's own Mandarin voice, so nothing is downloaded. A device without one shows a note for grown-ups; levels 1 and 2 always show the word and its pinyin so it can be read aloud. Level 2 uses 象形字, characters that began as drawings, starting with 12 and adding two every five rounds (`MATCH_WORDS`). It only asks for the character that looks the same, so nothing has to be known beforehand; ages 3–5 stop there, and finding a character from memory starts at level 3.
 
 ## Coins & Rulers
 

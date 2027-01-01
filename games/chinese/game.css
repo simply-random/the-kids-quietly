@@ -47,6 +47,20 @@
   font-size: 2.8rem;
 }
 
+/* Picture and character side by side, both large: the character is what the child looks for below. */
+.chinese-card--match {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 24px;
+}
+
+.chinese-card--match .chinese-listen {
+  flex-basis: 100%;
+  max-width: 120px;
+  margin: 0 calc(50% - 60px);
+}
+
 .chinese-pinyin {
   min-height: 1.4em;
   line-height: 1.4;
@@ -123,6 +137,13 @@
   transition: transform 0.14s ease, opacity 0.2s ease;
 }
 
+/* Only two choices, so they can be bigger. */
+.chinese-choices--match .chinese-choice {
+  width: 120px;
+  height: 120px;
+  font-size: 4.6rem;
+}
+
 /* Two by two reads better than three and one. */
 .chinese-choices--tone {
   max-width: 230px;
@@ -141,6 +162,8 @@
 
 .chinese-choice.is-right {
   border-color: var(--game-accent);
+  /* On a black and white screen the color alone does not show. */
+  outline: 3px solid var(--game-accent);
 }
 
 .chinese-choice.is-used {

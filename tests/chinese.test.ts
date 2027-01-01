@@ -4,6 +4,10 @@ import {
   generateChineseRound,
   isRightTap,
   isUnfairPair,
+  looksSimilar,
+  FIRST_MATCHES,
+  MATCH_WORDS,
+  matchesMet,
   PICTURE_WORDS,
   tapsNeeded,
   TONE_GROUPS,
@@ -15,14 +19,14 @@ const syllable = (pinyin: string) => pinyin.normalize('NFD').replace(/[\u0300\u0
 
 describe('Chinese Words engine', () => {
   it('can always be solved, with one right choice and never the same word twice running', () => {
-    for (let tier = 1; tier <= 4; tier++) {
+    for (let tier = 1; tier <= 5; tier++) {
       let last: string | undefined;
       for (let n = 0; n < 500; n++) {
         const round = generateChineseRound(tier, last);
         expect(round.key).not.toBe(last);
         last = round.key;
         expect(new Set(round.choices).size).toBe(round.choices.length);
-        expect(round.choices).toHaveLength(tier <= 2 ? 3 : tier === 3 ? 4 : round.key.length + 3);
+        expect(round.choices).toHaveLength(tier === 2 ? 2 : tier <= 3 ? 3 : tier === 4 ? 4 : round.key.length + 3);
         for (let placed = 0; placed < tapsNeeded(round); placed++) {
           expect(round.choices.filter((c) => isRightTap(round, placed, c))).toHaveLength(1);
         }
@@ -34,11 +38,33 @@ describe('Chinese Words engine', () => {
 
   it('never offers two pictures or characters that could both seem right', () => {
     for (let n = 0; n < 1000; n++) {
-      const { choices } = generateChineseRound((n % 2) + 1);
+      const { choices } = generateChineseRound((n % 3) + 1);
       for (const a of choices) for (const b of choices) if (a !== b) expect(isUnfairPair(a, b)).toBe(false);
     }
     expect(isUnfairPair('雨', '云')).toBe(true);
     expect(isUnfairPair('鱼', '鲸鱼')).toBe(true);
+  });
+
+  it('only asks beginners to match a simple character that is on show, beside one that looks different', () => {
+    const all = MATCH_WORDS.map((w) => w.word);
+    for (const [i, c] of all.entries()) {
+      for (let n = 0; n < 50; n++) {
+        const round = generateChineseRound(2, undefined, Math.random, c, i + 1);
+        expect(round).toMatchObject({ mode: 'match', key: c });
+        expect(round.picture).toBeDefined();
+        const other = round.choices.find((x) => x !== c)!;
+        expect(all.slice(0, Math.max(FIRST_MATCHES, i + 1))).toContain(other);
+        expect(looksSimilar(c, other), `${c} ${other}`).toBe(false);
+      }
+    }
+  });
+
+  it('brings in new characters two at a time, and every one in the end', () => {
+    expect([0, 4, 5, 10, 40, Infinity].map(matchesMet)).toEqual([12, 12, 14, 16, 28, 28]);
+    const first = MATCH_WORDS.slice(0, FIRST_MATCHES).map((w) => w.word);
+    for (let n = 0; n < 300; n++) {
+      for (const c of generateChineseRound(2, undefined, Math.random, undefined, matchesMet(0)).choices) expect(first).toContain(c);
+    }
   });
 
   it('puts the other tones of a syllable next to the answer, and no exact soundalikes anywhere', () => {
@@ -51,16 +77,16 @@ describe('Chinese Words engine', () => {
       for (const c of group) {
         expect(c.context.endsWith(`的${c.word}`)).toBe(true);
         expect(c.context.slice(0, -2)).toContain(c.word);
-        const round = generateChineseRound(3, undefined, Math.random, c.word);
+        const round = generateChineseRound(4, undefined, Math.random, c.word);
         for (const other of group) expect(round.choices).toContain(other.word);
       }
     }
   });
 
   it('lists each word once and gives shared words the same pinyin', () => {
-    for (const list of [PICTURE_WORDS, BUILD_WORDS]) expect(new Set(list.map((w) => w.word)).size).toBe(list.length);
+    for (const list of [PICTURE_WORDS, MATCH_WORDS, BUILD_WORDS]) expect(new Set(list.map((w) => w.word)).size).toBe(list.length);
     const pinyin = new Map<string, string>();
-    for (const w of [...PICTURE_WORDS, ...TONE_GROUPS.flat(), ...BUILD_WORDS]) {
+    for (const w of [...PICTURE_WORDS, ...MATCH_WORDS, ...TONE_GROUPS.flat(), ...BUILD_WORDS]) {
       expect(w.word).toMatch(/^[\u4e00-\u9fff]+$/);
       expect(pinyin.get(w.word) ?? w.pinyin).toBe(w.pinyin);
       pinyin.set(w.word, w.pinyin);

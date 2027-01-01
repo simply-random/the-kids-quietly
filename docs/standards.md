@@ -97,7 +97,7 @@ Sorting into groups is expected at 5–6 (K.MD.3). Tables, clues, memory and mel
 
 ## Chinese Words
 
-China's guide for ages 3–6 warns against teaching characters early by drill, so the first level is only listening and pictures. Grades 1–2 expect about 1,600 characters recognised, 800 of them written, plus pinyin and tones (second-hand). The game has a small fraction of that and is an introduction, not a course.
+China's guide for ages 3–6 warns against teaching characters early by drill, so the first level is only listening and pictures, and the second only asks for the character that looks the same as the one shown. Ages 3–5 stop there: a 4-year-old found picking a character from memory too hard. Grades 1–2 expect about 1,600 characters recognised, 800 of them written, plus pinyin and tones (second-hand). The game has a small fraction of that and is an introduction, not a course.
 
 ## Say It with Pictures
 

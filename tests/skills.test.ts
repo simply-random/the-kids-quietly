@@ -6,7 +6,7 @@ import { fractionValue } from '../games/numbers/quiz';
 import { canMeet, generateSortingRound, KINDS, type Card } from '../games/sorting/engine';
 import { parseBackup } from '../shared/backup';
 import { OFF_SCREEN_IDEAS } from '../shared/endings';
-import { getInitialTier, loadStore, MASTERY_KEY, recordRoundCompletion, setManualTier } from '../shared/mastery';
+import { getInitialTier, levelRounds, loadStore, MASTERY_KEY, recordRoundCompletion, setManualTier } from '../shared/mastery';
 import { skillSummary } from '../shared/progress';
 import { GAME_CATALOG, getGameMeta, STAGE_LIST } from '../shared/stages';
 
@@ -323,6 +323,30 @@ describe('Progress saved before levels were added', () => {
     expect(file(3)?.mastery.kid?.clock?.tier).toBe(4);
     expect(file(4)?.mastery.kid?.clock?.tier).toBe(3);
     expect(file(5)?.mastery.kid?.clock?.tier).toBe(3);
-    expect(file(6)).toBeNull();
+    expect(file(7)).toBeNull();
+  });
+
+  it('puts ages 3–5 on matching characters, and keeps older children reading them', () => {
+    const at = (tier: number) => ({ tier, smoothStreak: 1, roundsCompleted: 4 });
+    data.set('the-kids-quietly-mastery-v5', JSON.stringify({ a: { chinese: at(2) }, b: { chinese: at(4) }, c: { chinese: at(1) } }));
+    expect(getInitialTier('a', 'early', 'chinese')).toBe(2);
+    expect(getInitialTier('a', 'emerging', 'chinese')).toBe(3);
+    expect(getInitialTier('b', 'sharp', 'chinese')).toBe(5);
+    expect(getInitialTier('c', 'early', 'chinese')).toBe(1);
+  });
+
+  it('counts the rounds played at a level, starting again at a new one', () => {
+    const play = (misses = 0) => recordRoundCompletion('kid', 'early', 'chinese', misses, { tier: getInitialTier('kid', 'early', 'chinese'), key: '山', stumbled: false, pickOne: true });
+    play();
+    expect(levelRounds('kid', 'chinese')).toBe(1);
+    play();
+    expect(getInitialTier('kid', 'early', 'chinese')).toBe(2);
+    expect(levelRounds('kid', 'chinese')).toBe(0);
+    for (let n = 0; n < 5; n++) play();
+    expect(levelRounds('kid', 'chinese')).toBe(5);
+    setManualTier('kid', 'chinese', 2);
+    expect(levelRounds('kid', 'chinese')).toBe(5);
+    setManualTier('kid', 'chinese', 1);
+    expect(levelRounds('kid', 'chinese')).toBe(0);
   });
 });
