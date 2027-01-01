@@ -6,6 +6,7 @@ import {
   resetTiersForStage,
   setManualTier,
 } from '../shared/mastery';
+import { GAME_CATALOG } from '../shared/stages';
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -39,8 +40,28 @@ describe('Changing the growth stage', () => {
 
   it('keeps progress made after a parent picks a level', () => {
     setManualTier('kid', 'numbers', 2);
-    for (let i = 0; i < 3; i++) recordRoundCompletion('kid', 'early', 'numbers', 0);
+    for (let i = 0; i < 2; i++) recordRoundCompletion('kid', 'early', 'numbers', 0);
     expect(getInitialTier('kid', 'early', 'numbers')).toBe(3);
+  });
+
+  it('lets ages 3–5 move up after two smooth rounds, but only to their top level', () => {
+    for (const game of GAME_CATALOG) {
+      const level = () => getInitialTier('kid', 'early', game.id);
+      const start = level();
+      expect(start).toBeLessThanOrEqual(game.earlyTopTier);
+      for (let i = 0; i < 2; i++) recordRoundCompletion('kid', 'early', game.id, 0);
+      expect(level()).toBe(Math.min(start + 1, game.earlyTopTier));
+      for (let i = 0; i < 30; i++) recordRoundCompletion('kid', 'early', game.id, 0);
+      expect(level()).toBe(game.earlyTopTier);
+    }
+  });
+
+  it('keeps a harder level that a grown-up chose', () => {
+    setManualTier('kid', 'clock', 5);
+    for (let i = 0; i < 5; i++) recordRoundCompletion('kid', 'early', 'clock', 0);
+    expect(getInitialTier('kid', 'early', 'clock')).toBe(5);
+    recordRoundCompletion('kid', 'early', 'clock', 5);
+    expect(getInitialTier('kid', 'early', 'clock')).toBe(4);
   });
 
   it('leaves other children alone', () => {

@@ -20,13 +20,13 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 | App | Domain | Tiers (Age 4 → 10+) | Subpath | Local Dev |
 |---|---|---|---|---|
 | **Hub & Parent Corner** (`hub/`) | Launcher + Profiles + Sticker Jar + Progress + Backup | Stage-adaptive | `/` | `npm run dev:hub` (`:5290`) |
-| **Pattern Train** (`games/patterns/`) | Pattern & Logic | ABAB → AABB/ABC → Skip-Counting → Number Sequences | `/patterns/` | `npm run dev:patterns` (`:5291`) |
+| **Pattern Train** (`games/patterns/`) | Pattern & Logic | ABAB → AABB/ABC → Missing Car → Skip-Counting → Number Sequences | `/patterns/` | `npm run dev:patterns` (`:5291`) |
 | **Count & Balance** (`games/numbers/`) | Number & Quantity | Count → More & Fewer → Make 10 → Within 20 → Balance → Tens & Ones → Two-Digit Sums → Times Tables → Fractions → Story Problems (11 levels) | `/numbers/` | `npm run dev:numbers` (`:5292`) |
-| **Shadow & Shapes** (`games/shapes/`) | Spatial & Geometry | Shadow Match → Turn to Fit → Mirror Images | `/shapes/` | `npm run dev:shapes` (`:5293`) |
-| **Little Memory** (`games/memory/`) | Memory & Attention | 2×2 → 2×3 → 3×4 → 4×4 Pairs | `/memory/` | `npm run dev:memory` (`:5294`) |
+| **Shadow & Shapes** (`games/shapes/`) | Spatial & Geometry | Shadow Match (3, 4, then 6) → Turn to Fit → Mirror Images | `/shapes/` | `npm run dev:shapes` (`:5293`) |
+| **Little Memory** (`games/memory/`) | Memory & Attention | 2×2 → 2×3 → 2×4 → 3×4 → 4×4 Pairs | `/memory/` | `npm run dev:memory` (`:5294`) |
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
 | **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → Big & Small → First Sounds → Rhymes → Read Words → Build Words → Read Sentences → Spell from Clues → Word Parts (9 levels) | `/letters/` | `npm run dev:letters` (`:5296`) |
-| **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → O'Clock → Half & Quarter → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
+| **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → Short Hand → O'Clock → Half & Quarter → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
 | **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Read Characters → Sounds & Tones → Make Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
 | **Sort & Solve** (`games/sorting/`) | Sorting & Logic | What Belongs → Odd One Out → Small Tables → Big Tables → Clues → In Order | `/sorting/` | `npm run dev:sorting` (`:5299`) |
 | **Say It with Pictures** (`games/talk/`) | Communication & Feelings | Hear & Find → Feelings → What to Say → Build a Message → Who, What, Where | `/talk/` | `npm run dev:talk` (`:5300`) |
@@ -50,7 +50,7 @@ Tap pictures to build a message, then hear it. It has no rounds, stickers or ses
 
 ## Levels and Skills
 
-Each level practices one named skill (`skills` in `shared/stages.ts`), and the Parent Corner shows what a child is working on and doing well with. A stage only sets the starting level. Three smooth rounds in a row move up; struggling moves down. In pick-one games only a first-try answer counts as smooth.
+Each level practices one named skill (`skills` in `shared/stages.ts`), and the Parent Corner shows what a child is working on and doing well with. A stage sets the starting level. Three smooth rounds in a row move up; struggling moves down. Ages 3–5 move up after two smooth rounds, but no further than `earlyTopTier`, unless a grown-up picks a harder level in Grown-Ups. In pick-one games only a first-try answer counts as smooth.
 
 Adding a level in the middle renumbers saved progress: bump `MASTERY_KEY` and `MASTERY_VERSION` in `shared/mastery.ts` and add a map to `LEVELS_MOVED`. Grown-Ups shows what US and Chinese standards expect at the child's age (`shared/standards.ts`). How the levels compare with published school standards is in [docs/standards.md](docs/standards.md).
 

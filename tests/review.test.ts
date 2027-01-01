@@ -20,10 +20,11 @@ beforeEach(() => {
     removeItem: (k: string) => void data.delete(k),
   });
   vi.stubGlobal('window', new EventTarget());
+  setManualTier('kid', 'letters', 1);
 });
 
 const play = (key: string, stumbled = false, tier = 1) =>
-  recordRoundCompletion('kid', 'early', 'letters', stumbled ? 2 : 0, { tier, key, stumbled });
+  recordRoundCompletion('kid', 'emerging', 'letters', stumbled ? 2 : 0, { tier, key, stumbled });
 const saved = () => loadStore().kid!.letters!;
 
 /** Plays `count` rounds, taking whatever is due; returns the rounds on which something came back. */
@@ -73,7 +74,7 @@ describe('Bringing missed items back', () => {
     play('c', false, 2);
     play('d', false, 2);
     expect(nextReview('kid', 'letters', 2)).toMatchObject({ key: 'B', tier: 1 });
-    recordRoundCompletion('kid', 'early', 'letters', 5, { tier: 1, key: 'B', stumbled: true });
+    recordRoundCompletion('kid', 'emerging', 'letters', 5, { tier: 1, key: 'B', stumbled: true });
     expect(saved()).toMatchObject({ tier: 2, smoothStreak: 2, roundsCompleted: 4 });
     setManualTier('kid', 'letters', 3);
     play('cup', false, 3);

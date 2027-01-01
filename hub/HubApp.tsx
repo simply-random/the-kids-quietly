@@ -473,7 +473,7 @@ export function HubApp() {
             </p>
           </div>
 
-          <ProgressSection profileId={active.id} name={childName(active)} />
+          <ProgressSection profileId={active.id} stage={active.stage} name={childName(active)} />
 
           <StandardsSection stage={active.stage} />
 
@@ -549,6 +549,11 @@ export function HubApp() {
           {/* Per-Game Controls */}
           <div className="parent-section">
             <span className="parent-label">{t('Games & Current Level')}</span>
+            {active.stage === 'early' && (
+              <p className="parent-note">
+                {t('At this age, games stop getting harder after the first few levels. To go further, choose a harder level here.')}
+              </p>
+            )}
             {GAME_CATALOG.map((g) => {
               const isHidden = active.hiddenGames.includes(g.id);
               const tier = getInitialTier(active.id, active.stage, g.id);

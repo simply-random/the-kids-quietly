@@ -95,6 +95,8 @@ export interface GameCatalogEntry {
   minStage: StageId;
   maxTier: number;
   defaultTierByStage: Record<StageId, number>;
+  /** The hardest level ages 3–5 move up to by themselves. A grown-up can still choose a harder one. */
+  earlyTopTier: number;
   tierLabels: readonly string[];
   /** What each level practices, for parents: reads after "Working on" and "Doing well with". */
   skills: readonly string[];
@@ -113,6 +115,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minStage: 'early',
     maxTier: 11,
     defaultTierByStage: { early: 1, emerging: 3, independent: 7, sharp: 9 },
+    earlyTopTier: 3,
     tierLabels: [
       'Count 1–5',
       'Count 1–10',
@@ -150,12 +153,14 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     softBg: '#eff4fe',
     devPort: 5293,
     minStage: 'early',
-    maxTier: 4,
-    defaultTierByStage: { early: 1, emerging: 3, independent: 3, sharp: 4 },
-    tierLabels: ['3 Shadows', '4 Shadows', 'Turn to Fit', 'Mirror Images'],
+    maxTier: 5,
+    defaultTierByStage: { early: 2, emerging: 4, independent: 4, sharp: 5 },
+    earlyTopTier: 3,
+    tierLabels: ['3 Shadows', '4 Shadows', '6 Shadows', 'Turn to Fit', 'Mirror Images'],
     skills: [
       'matching shapes to three shadows',
       'matching shapes to four shadows',
+      'matching shapes to six shadows',
       'turning shapes to fit',
       'telling a turned shape from its mirror image',
     ],
@@ -170,12 +175,14 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     softBg: '#fdf2ee',
     devPort: 5291,
     minStage: 'early',
-    maxTier: 4,
-    defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
-    tierLabels: ['ABAB Colors', 'AABB & ABC', 'Skip Counting', 'Number Patterns'],
+    maxTier: 5,
+    defaultTierByStage: { early: 1, emerging: 2, independent: 4, sharp: 5 },
+    earlyTopTier: 3,
+    tierLabels: ['ABAB Colors', 'AABB & ABC', 'Missing Car', 'Skip Counting', 'Number Patterns'],
     skills: [
       'patterns that take turns, like red blue red blue',
       'longer repeating patterns',
+      'finding what is missing from a pattern',
       'counting by 2s, 3s, 5s and 10s',
       'number patterns that grow or count down',
     ],
@@ -190,11 +197,13 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     softBg: '#ecf6f5',
     devPort: 5297,
     minStage: 'early',
-    maxTier: 4,
-    defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
-    tierLabels: ['Match Clocks', "O'Clock", 'Half & Quarter', 'Minutes Later'],
+    maxTier: 5,
+    defaultTierByStage: { early: 2, emerging: 3, independent: 4, sharp: 5 },
+    earlyTopTier: 3,
+    tierLabels: ['Match Clocks', 'Short Hand', "O'Clock", 'Half & Quarter', 'Minutes Later'],
     skills: [
       'matching clock faces',
+      'finding the number the short hand points to',
       'reading o’clock times',
       'half past, quarter past and quarter to',
       'working out a time some minutes later',
@@ -211,7 +220,8 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     devPort: 5296,
     minStage: 'early',
     maxTier: 9,
-    defaultTierByStage: { early: 1, emerging: 3, independent: 7, sharp: 8 },
+    defaultTierByStage: { early: 2, emerging: 3, independent: 7, sharp: 8 },
+    earlyTopTier: 4,
     tierLabels: [
       'Match Letters',
       'Big & Small',
@@ -247,6 +257,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minStage: 'early',
     maxTier: 5,
     defaultTierByStage: { early: 1, emerging: 2, independent: 4, sharp: 5 },
+    earlyTopTier: 3,
     tierLabels: ['Hear & Find', 'Feelings', 'What to Say', 'Build a Message', 'Who, What, Where'],
     skills: [
       'matching everyday words to pictures',
@@ -268,6 +279,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minStage: 'early',
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
+    earlyTopTier: 2,
     tierLabels: ['Hear & Find', 'Read Characters', 'Sounds & Tones', 'Make Words'],
     skills: [
       'understanding spoken Mandarin words',
@@ -288,6 +300,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minStage: 'early',
     maxTier: 6,
     defaultTierByStage: { early: 1, emerging: 3, independent: 4, sharp: 5 },
+    earlyTopTier: 3,
     tierLabels: ['What Belongs', 'Odd One Out', 'Small Tables', 'Big Tables', 'Clues', 'In Order'],
     skills: [
       'sorting things that belong together',
@@ -308,12 +321,14 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     softBg: '#fcf1f5',
     devPort: 5294,
     minStage: 'early',
-    maxTier: 4,
-    defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
-    tierLabels: ['2×2 Cozy', '2×3 Gentle', '3×4 Classic', '4×4 Sharp'],
+    maxTier: 5,
+    defaultTierByStage: { early: 2, emerging: 2, independent: 4, sharp: 5 },
+    earlyTopTier: 3,
+    tierLabels: ['2×2 Cozy', '2×3 Gentle', '2×4 Steady', '3×4 Classic', '4×4 Sharp'],
     skills: [
       'remembering 2 pairs',
       'remembering 3 pairs',
+      'remembering 4 pairs',
       'remembering 6 pairs',
       'remembering 8 pairs',
     ],
@@ -330,6 +345,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     minStage: 'early',
     maxTier: 4,
     defaultTierByStage: { early: 1, emerging: 2, independent: 3, sharp: 4 },
+    earlyTopTier: 2,
     tierLabels: ['2-Note Echo', '3-Note Echo', '4-Note Melody', '6-Note Melody'],
     skills: [
       'repeating 2 notes',

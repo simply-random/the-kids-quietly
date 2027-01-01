@@ -45,7 +45,7 @@ describe('Progress summary', () => {
     for (let i = 0; i < 14; i++) recordRoundCompletion('kid', 'early', 'numbers', 2);
     setManualTier('kid', 'numbers', 3);
     resetTiersForStage('kid', 'sharp');
-    const [entry] = getProgress('kid');
+    const [entry] = getProgress('kid', 'early');
     expect(entry.record.roundsCompleted).toBe(14);
     expect(entry.record.recent?.length).toBe(10);
     expect(entry.record.lastPlayed).toBeGreaterThan(0);
@@ -75,8 +75,8 @@ describe('Stickers and removal', () => {
     recordRoundCompletion('a', 'early', 'echo', 0);
     recordRoundCompletion('b', 'early', 'echo', 0);
     forgetProfile('a');
-    expect(getProgress('a')).toEqual([]);
-    expect(getProgress('b')).toHaveLength(1);
+    expect(getProgress('a', 'early')).toEqual([]);
+    expect(getProgress('b', 'early')).toHaveLength(1);
   });
 });
 

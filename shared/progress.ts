@@ -1,6 +1,6 @@
 import { t, type TextKey } from './i18n';
-import { loadStore, type MasteryRecord } from './mastery';
-import { GAME_CATALOG, type GameCatalogEntry } from './stages';
+import { getMasteryRecord, type MasteryRecord } from './mastery';
+import { GAME_CATALOG, type GameCatalogEntry, type StageId } from './stages';
 
 export type ProgressStatus = 'few' | 'smooth' | 'practicing' | 'tricky';
 
@@ -44,10 +44,9 @@ export interface GameProgress {
 }
 
 /** Every game this child has finished a round of, most recently played first. */
-export function getProgress(profileId: string): GameProgress[] {
-  const played = loadStore()[profileId] ?? {};
+export function getProgress(profileId: string, stage: StageId): GameProgress[] {
   return GAME_CATALOG.flatMap((game) => {
-    const record = played[game.id];
-    return record && record.roundsCompleted > 0 ? [{ game, record, status: progressStatus(record) }] : [];
+    const record = getMasteryRecord(profileId, stage, game.id);
+    return record.roundsCompleted > 0 ? [{ game, record, status: progressStatus(record) }] : [];
   }).sort((a, b) => (b.record.lastPlayed ?? 0) - (a.record.lastPlayed ?? 0));
 }

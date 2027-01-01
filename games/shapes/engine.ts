@@ -105,17 +105,18 @@ const MIRROR_PUZZLES_PER_ROUND = 3;
 /**
  * Tier 1 (Early 3-5): 3 shadows, no turning
  * Tier 2 (Emerging 5-7): 4 shadows, no turning
- * Tier 3 (Independent 7-9): 4 shadows, each piece must be turned to fit
- * Tier 4 (Sharp 9+): find the copy that is only turned, not flipped
+ * Tier 3: 6 shadows, no turning
+ * Tier 4 (Independent 7-9): 4 shadows, each piece must be turned to fit
+ * Tier 5 (Sharp 9+): find the copy that is only turned, not flipped
  */
 export function generateShapesRound(tier: number, rng: () => number = Math.random): ShapesRound {
-  const clamped = Math.max(1, Math.min(4, tier));
+  const clamped = Math.max(1, Math.min(5, tier));
 
-  if (clamped === 4) {
+  if (clamped === 5) {
     const blocks = shuffle(CHIRAL_BLOCKS, rng);
     const colors = shuffle(BLOCK_COLORS, rng);
     return {
-      tier: 4,
+      tier: 5,
       mode: 'mirror',
       shadows: [],
       pieces: [],
@@ -126,11 +127,11 @@ export function generateShapesRound(tier: number, rng: () => number = Math.rando
     };
   }
 
-  const turning = clamped === 3;
+  const turning = clamped === 4;
   // A hexagon looks the same upside down, so it has no single right way round.
   const pool = turning ? SHAPE_POOL.filter((p) => p.id !== 'hexagon') : SHAPE_POOL;
   const shadows: ShapePiece[] = shuffle(pool, rng)
-    .slice(0, clamped === 1 ? 3 : 4)
+    .slice(0, [3, 4, 6, 4][clamped - 1])
     .map((p) => {
       const shadowRotation = turning ? Math.floor(rng() * 4) * 90 : 0;
       // Always starts one to three quarter turns away from fitting.

@@ -145,13 +145,13 @@ const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
   },
   sorting: (_tier, key) => kindName(KIND_NAMES.sorting, key) ?? key,
   patterns: (tier, key) => {
-    if (tier === 2) return t('{kind} pattern', { kind: key });
+    if (tier <= 3) return t('{kind} pattern', { kind: key });
     if (key === 'growing') return t('growing steps');
     const n = key.slice(1);
     return key.startsWith('-') ? t('counting down by {n}', { n }) : t('counting by {n}s', { n });
   },
   clock: (tier, key) =>
-    tier <= 2 ? t("{h} o'clock", { h: key.split(':')[0] }) : (kindName(KIND_NAMES.clock, key) ?? key),
+    tier <= 3 ? t("{h} o'clock", { h: key.split(':')[0] }) : (kindName(KIND_NAMES.clock, key) ?? key),
   talk: (tier, key) => {
     if (tier >= 4) return kindName(KIND_NAMES.talk, key) ?? key;
     return Object.hasOwn(TALK_WORDS, key) ? `“${t(TALK_WORDS[key as keyof typeof TALK_WORDS].label)}”` : key;

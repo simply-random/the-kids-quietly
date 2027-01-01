@@ -1,9 +1,10 @@
 import { getProgress, lastPlayedLabel, skillSummary, STATUS_LABELS } from '../shared/progress';
 import { joinList, t, tx } from '../shared/i18n';
 import { reviewLabels } from '../shared/review';
+import type { StageId } from '../shared/stages';
 
-export function ProgressSection({ profileId, name }: { profileId: string; name: string }) {
-  const progress = getProgress(profileId);
+export function ProgressSection({ profileId, stage, name }: { profileId: string; stage: StageId; name: string }) {
+  const progress = getProgress(profileId, stage);
   const total = progress.reduce((sum, p) => sum + p.record.roundsCompleted, 0);
   return (
     <div className="parent-section">

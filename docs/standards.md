@@ -40,27 +40,29 @@ Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, gra
 | Level | Expected | Source |
 |---|---|---|
 | 1 Match Clocks | no standard; a warm-up | |
-| 2 O'Clock | 6–7 | 1.MD.3 |
-| 3 Half & Quarter | half past 6–7, quarters 7–8 | 1.MD.3, 2.MD.7 |
-| 4 Minutes Later | 8–9 | 3.MD.1 |
+| 2 Short Hand | no standard; a step towards o'clock | |
+| 3 O'Clock | 6–7 | 1.MD.3 |
+| 4 Half & Quarter | half past 6–7, quarters 7–8 | 1.MD.3, 2.MD.7 |
+| 5 Minutes Later | 8–9 | 3.MD.1 |
 
 ## Pattern Train
 
 | Level | Expected | Source |
 |---|---|---|
 | 1 ABAB, 2 AABB & ABC | by 5 | Head Start P-MATH 7 |
-| 3 Skip Counting | by 5s and 10s 7–8 | 2.NBT.2 |
-| 4 Number Patterns | 9–10 | 4.OA.5 |
+| 3 Missing Car | by 5–6; our judgement, from the same goal | |
+| 4 Skip Counting | by 5s and 10s 7–8 | 2.NBT.2 |
+| 5 Number Patterns | 9–10 | 4.OA.5 |
 
 ## Shadow & Shapes
 
 | Level | Expected | Source |
 |---|---|---|
-| 1–2 Shadows | 3–5 | Head Start P-MATH 9 |
-| 3 Turn to Fit | by 5–6 | Head Start P-MATH 9, K.G.2 |
-| 4 Mirror Images | no standard found in K–4 | |
+| 1–3 Shadows | 3–5 | Head Start P-MATH 9 |
+| 4 Turn to Fit | by 5–6 | Head Start P-MATH 9, K.G.2 |
+| 5 Mirror Images | no standard found in K–4 | |
 
-Ages 5–7 used to start at level 2. They now start at level 3.
+Ages 5–7 start at level 4.
 
 ## Sort & Solve, Little Memory, Sound & Echo
 
@@ -73,6 +75,10 @@ China's guide for ages 3–6 warns against teaching characters early by drill, s
 ## Say It with Pictures
 
 Not yet compared with the standards level by level.
+
+## Where ages 3–5 stop
+
+Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
 
 ## Gaps
 

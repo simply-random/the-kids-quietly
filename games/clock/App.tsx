@@ -149,15 +149,16 @@ export function ClockApp() {
         {round.choices.map((choice, i) => {
           const key = timeKey(choice);
           const isAnswer = isSameTime(choice, round.answer);
+          const label = round.mode === 'hand' ? String(choice.hour) : key;
           return (
             <button
               key={key}
               type="button"
               className={`clock-choice${round.mode === 'match' ? ' clock-choice--face' : ''}${solved && isAnswer ? ' is-right' : ''}${wobbleKey === key ? ' is-wobble' : ''}${showHint && isAnswer ? ' is-hint-pulse' : ''}`}
               onClick={() => handleChoice(choice)}
-              aria-label={round.mode === 'match' ? t('Clock {n}', { n: i + 1 }) : key}
+              aria-label={round.mode === 'match' ? t('Clock {n}', { n: i + 1 }) : label}
             >
-              {round.mode === 'match' ? <ClockFace time={choice} /> : key}
+              {round.mode === 'match' ? <ClockFace time={choice} /> : label}
             </button>
           );
         })}

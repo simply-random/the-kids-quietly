@@ -36,12 +36,13 @@ function shuffle<T>(arr: readonly T[], rng: () => number): T[] {
 /**
  * Tier 1 (Early 3-5): 2x2 (2 pairs)
  * Tier 2 (Emerging 5-7): 3x2 (3 pairs)
- * Tier 3 (Independent 7-9): 4x3 (6 pairs)
- * Tier 4 (Sharp 9+): 4x4 (8 pairs)
+ * Tier 3: 4x2 (4 pairs)
+ * Tier 4 (Independent 7-9): 4x3 (6 pairs)
+ * Tier 5 (Sharp 9+): 4x4 (8 pairs)
  */
 export function createMemoryDeck(tier: number, rng: () => number = Math.random): MemoryDeck {
-  const clamped = Math.max(1, Math.min(4, tier));
-  const pairCount = clamped === 1 ? 2 : clamped === 2 ? 3 : clamped === 3 ? 6 : 8;
+  const clamped = Math.max(1, Math.min(5, tier));
+  const pairCount = [2, 3, 4, 6, 8][clamped - 1];
   const cols = clamped === 1 ? 2 : clamped === 2 ? 3 : 4;
 
   const chosen = shuffle(SYMBOLS, rng).slice(0, pairCount);

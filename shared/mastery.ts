@@ -1,10 +1,11 @@
 import { pickReview, updateReview, type AskedItem, type ReviewItem } from './review';
 import { getGameMeta, type GameId, type StageId } from './stages';
 
-export const MASTERY_KEY = 'the-kids-quietly-mastery-v3';
+export const MASTERY_KEY = 'the-kids-quietly-mastery-v4';
 /** Bumped with the key and with backups whenever levels are renumbered. */
-export const MASTERY_VERSION = 3;
+export const MASTERY_VERSION = 4;
 const OLD_KEYS: readonly (readonly [version: number, key: string])[] = [
+  [3, 'the-kids-quietly-mastery-v3'],
   [2, 'the-kids-quietly-mastery-v2'],
   [1, 'the-kids-quietly-mastery-v1'],
 ];
@@ -23,6 +24,8 @@ export interface MasteryRecord {
   lastReview?: number;
   /** Levels this child has played smoothly enough to move on from. */
   passed?: number[];
+  /** The level a grown-up last picked by hand. It may be above the top level for the child's age. */
+  chosen?: number;
 }
 
 export interface RecentRound {
@@ -40,6 +43,7 @@ type LevelMap = Partial<Record<GameId, readonly number[]>>;
 const LEVELS_MOVED: Record<number, LevelMap> = {
   1: { numbers: [1, 2, 4, 6], letters: [1, 3, 6, 8] },
   2: { numbers: [1, 2, 3, 4, 5, 6, 8, 9, 10, 11] },
+  3: { shapes: [1, 2, 4, 5], patterns: [1, 2, 4, 5], clock: [1, 3, 4, 5], memory: [1, 2, 4, 5] },
 };
 
 /** Keeps every child at the skill they had reached, under its new level number. */
@@ -63,6 +67,7 @@ function moveLevels(store: MasteryStore, moved: LevelMap): MasteryStore {
         ...(record.recent && { recent: record.recent.map((r) => ({ ...r, tier: tier(r.tier) })) }),
         ...(record.review && { review: record.review.map((i) => ({ ...i, tier: tier(i.tier) })) }),
         ...(record.passed && { passed: record.passed.map(tier) }),
+        ...(record.chosen && { chosen: tier(record.chosen) }),
       };
     }
     out[profileId] = next;
@@ -93,46 +98,48 @@ function saveStore(store: MasteryStore): void {
   }
 }
 
+/** How far a child moves up by playing. Ages 3–5 stop early, unless a grown-up chose a harder level. */
+function topTier(stage: StageId, gameId: GameId, chosen = 0): number {
+  const meta = getGameMeta(gameId);
+  return stage === 'early' ? Math.max(meta.earlyTopTier, chosen) : meta.maxTier;
+}
+
+/** Smooth rounds in a row before moving up. Fewer for ages 3–5, whose first levels are soon too easy. */
+export const roundsToPass = (stage: StageId): number => (stage === 'early' ? 2 : 3);
+
 export function getInitialTier(
   profileId: string,
   stage: StageId,
   gameId: GameId,
 ): number {
-  const meta = getGameMeta(gameId);
-  const store = loadStore();
-  const saved = store[profileId]?.[gameId];
-  if (saved && saved.tier >= 1 && saved.tier <= meta.maxTier) {
-    return saved.tier;
-  }
-  return meta.defaultTierByStage[stage];
+  return getMasteryRecord(profileId, stage, gameId).tier;
 }
 
 export function getMasteryRecord(profileId: string, stage: StageId, gameId: GameId): MasteryRecord {
-  const store = loadStore();
-  const saved = store[profileId]?.[gameId];
-  if (saved) return saved;
-  return {
-    tier: getGameMeta(gameId).defaultTierByStage[stage],
-    smoothStreak: 0,
-    roundsCompleted: 0,
-  };
+  const saved = loadStore()[profileId]?.[gameId];
+  if (!saved || !(saved.tier >= 1)) {
+    return { ...saved, tier: getGameMeta(gameId).defaultTierByStage[stage], smoothStreak: 0, roundsCompleted: saved?.roundsCompleted ?? 0 };
+  }
+  const top = topTier(stage, gameId, saved.chosen);
+  return saved.tier > top ? { ...saved, tier: top, smoothStreak: 0 } : saved;
 }
 
 /**
  * Pure adaptive step calculation:
- * - 3 smooth rounds (<= 1 miss) in a row gently steps up one tier (up to maxTier).
+ * - 3 smooth rounds (<= 1 miss) in a row, or `toPass`, gently step up one tier (up to maxTier).
  * - Heavy struggle (>= 4 misses) resets the smooth streak and steps down 1 tier if above 1.
  */
 export function computeNextMastery(
   current: MasteryRecord,
   missesInRound: number,
   maxTier: number,
+  toPass = 3,
 ): { next: MasteryRecord; steppedUp: boolean } {
   const roundsCompleted = current.roundsCompleted + 1;
 
   if (missesInRound <= 1) {
     const nextStreak = current.smoothStreak + 1;
-    if (nextStreak >= 3 && current.tier < maxTier) {
+    if (nextStreak >= toPass && current.tier < maxTier) {
       return {
         next: { tier: current.tier + 1, smoothStreak: 0, roundsCompleted },
         steppedUp: true,
@@ -173,13 +180,9 @@ export function recordRoundCompletion(
   missesInRound: number,
   asked?: AskedItem,
 ): { next: MasteryRecord; steppedUp: boolean } {
-  const meta = getGameMeta(gameId);
   const store = loadStore();
-  const current = store[profileId]?.[gameId] ?? {
-    tier: meta.defaultTierByStage[stage],
-    smoothStreak: 0,
-    roundsCompleted: 0,
-  };
+  const current = getMasteryRecord(profileId, stage, gameId);
+  const toPass = roundsToPass(stage);
   const roundTier = asked?.tier ?? current.tier;
   const misses = asked?.pickOne ? weighMisses(missesInRound) : missesInRound;
   // One muddled guess is not a struggle; two rounds running at this level are.
@@ -189,11 +192,17 @@ export function recordRoundCompletion(
   const result =
     roundTier < current.tier
       ? { next: { ...current, roundsCompleted: current.roundsCompleted + 1 }, steppedUp: false }
-      : computeNextMastery(current, isStruggle ? misses : Math.min(misses, 3), meta.maxTier);
+      : computeNextMastery(
+          current,
+          isStruggle ? misses : Math.min(misses, 3),
+          topTier(stage, gameId, current.chosen),
+          toPass,
+        );
   const { next } = result;
+  if (current.chosen) next.chosen = current.chosen;
   next.recent = [...(current.recent ?? []), { tier: roundTier, misses }].slice(-RECENT_ROUNDS_KEPT);
   const passed = new Set(current.passed);
-  if (result.steppedUp || (roundTier === current.tier && next.smoothStreak >= 3)) passed.add(current.tier);
+  if (result.steppedUp || (roundTier === current.tier && next.smoothStreak >= toPass)) passed.add(current.tier);
   if (next.tier < current.tier) passed.delete(current.tier);
   next.passed = [...passed].sort((a, b) => a - b);
   if (asked) {
@@ -234,6 +243,7 @@ export function resetTiersForStage(profileId: string, stage: StageId): void {
       tier: getGameMeta(id).defaultTierByStage[stage],
       smoothStreak: 0,
       review: undefined,
+      chosen: undefined,
     };
   }
   store[profileId] = next;
@@ -250,6 +260,7 @@ export function setManualTier(profileId: string, gameId: GameId, tier: number): 
     [gameId]: {
       ...prev,
       tier: clamped,
+      chosen: clamped,
       smoothStreak: 0,
       roundsCompleted: prev?.roundsCompleted ?? 0,
     },

@@ -214,6 +214,8 @@ export function ShapesApp() {
     }, 750);
   };
 
+  const rowClass = `shapes-row${round.shadows.length > 4 ? ' shapes-row--two' : ''}`;
+
   return (
     <KidShell
       gameId="shapes"
@@ -264,7 +266,7 @@ export function ShapesApp() {
         </div>
       ) : (
         <div className="shapes-board">
-          <div className="shapes-row" role="group" aria-label={t('Shadows')}>
+          <div className={rowClass} role="group" aria-label={t('Shadows')}>
             {round.shadows.map((sh) => {
               const isDone = matched.includes(sh.id);
               const isHinted = showHint && selectedPiece === sh.id && selectedFits;
@@ -286,7 +288,7 @@ export function ShapesApp() {
             })}
           </div>
 
-          <div className="shapes-row" role="group" aria-label={t('Shapes to place')}>
+          <div className={rowClass} role="group" aria-label={t('Shapes to place')}>
             {round.pieces.map((p) => {
               const isDone = matched.includes(p.id);
               const isSelected = selectedPiece === p.id;

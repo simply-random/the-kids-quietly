@@ -11,7 +11,10 @@ export interface PatternToken {
 
 export interface PatternRound {
   tier: number;
+  /** The cars shown, without the missing one. */
   sequence: PatternToken[];
+  /** Where in the train the missing car goes. At the end if not set. */
+  gap?: number;
   answer: PatternToken;
   choices: PatternToken[];
   spokenPrompt: string;
@@ -48,8 +51,9 @@ function makeNumberToken(n: number, color: string): PatternToken {
 /**
  * Tier 1 (Early 3-5): ABAB color+shape train cars (4 shown, 5th missing)
  * Tier 2 (Emerging 5-7): AABB or ABC patterns (5 shown, 6th missing)
- * Tier 3 (Independent 7-9): Skip-counting (+2, +3, +5, +10)
- * Tier 4 (Sharp 9+): Growing step or descending number sequences
+ * Tier 3: a car missing from the middle of a repeating pattern
+ * Tier 4 (Independent 7-9): Skip-counting (+2, +3, +5, +10)
+ * Tier 5 (Sharp 9+): Growing step or descending number sequences
  *
  * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
@@ -65,7 +69,7 @@ export function generatePatternRound(
 }
 
 function makePatternRound(tier: number, rng: () => number): PatternRound {
-  const clampedTier = Math.max(1, Math.min(4, tier));
+  const clampedTier = Math.max(1, Math.min(5, tier));
 
   if (clampedTier === 1) {
     const picked = shuffle(PALETTE, rng);
@@ -101,6 +105,23 @@ function makePatternRound(tier: number, rng: () => number): PatternRound {
   }
 
   if (clampedTier === 3) {
+    const [a, b, c] = shuffle(PALETTE, rng);
+    const kinds = { AB: [a, b, a, b, a, b], AABB: [a, a, b, b, a, a], ABC: [a, b, c, a, b, c] };
+    const key = (['AB', 'AABB', 'ABC'] as const)[Math.floor(rng() * 3)];
+    const train = kinds[key];
+    const gap = Math.floor(rng() * 4) + 1; // never the first or last car
+    return {
+      tier: 3,
+      sequence: train.filter((_, i) => i !== gap),
+      gap,
+      answer: train[gap],
+      choices: shuffle([a, b, c], rng),
+      spokenPrompt: t('Which train car is missing?'),
+      key,
+    };
+  }
+
+  if (clampedTier === 4) {
     const steps = [2, 3, 5, 10];
     const step = steps[Math.floor(rng() * steps.length)];
     const start = (Math.floor(rng() * 4) + 1) * step;
@@ -113,7 +134,7 @@ function makePatternRound(tier: number, rng: () => number): PatternRound {
     const d3 = makeNumberToken(answerNum + 1, color);
     const uniqueDistractors = [d1, d2, d3].filter((x) => x.id !== answer.id).slice(0, 2);
     return {
-      tier: 3,
+      tier: 4,
       sequence: nums.map((n) => makeNumberToken(n, color)),
       answer,
       choices: shuffle([answer, ...uniqueDistractors], rng),
@@ -122,7 +143,7 @@ function makePatternRound(tier: number, rng: () => number): PatternRound {
     };
   }
 
-  // Tier 4: +1, +2, +3, +4 growing difference OR countdown
+  // Tier 5: +1, +2, +3, +4 growing difference OR countdown
   const color = '#e07a5f';
   const growing = rng() > 0.4;
   let nums: number[];
@@ -144,7 +165,7 @@ function makePatternRound(tier: number, rng: () => number): PatternRound {
   // Near zero, step the other way so a wrong choice never equals the answer.
   const d2 = makeNumberToken(answerNum >= 3 ? answerNum - 2 : answerNum + 1, color);
   return {
-    tier: 4,
+    tier: 5,
     sequence: nums.map((n) => makeNumberToken(n, color)),
     answer,
     choices: shuffle([answer, d1, d2], rng),

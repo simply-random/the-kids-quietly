@@ -101,19 +101,23 @@ describe('Count & Balance engine', () => {
 });
 
 describe('Shadow & Shapes engine', () => {
-  it('never needs turning on the first two tiers', () => {
+  it('never needs turning on the first three tiers', () => {
     const rng = makeSeededRng(303);
     const t1 = generateShapesRound(1, rng);
     expect(t1.shadows.length).toBe(3);
     expect(t1.shadows.every((s) => s.shadowRotation === 0 && s.pieceRotation === 0)).toBe(true);
     expect(isMatchingShadow(t1.shadows[0].id, t1.shadows[0].id)).toBe(true);
-    expect(generateShapesRound(2, rng).pieces.every((p) => p.pieceRotation === 0)).toBe(true);
+    for (const [tier, count] of [[2, 4], [3, 6]]) {
+      const { pieces } = generateShapesRound(tier, rng);
+      expect(pieces).toHaveLength(count);
+      expect(pieces.every((p) => p.pieceRotation === 0)).toBe(true);
+    }
   });
 
-  it('always starts tier 3 pieces turned the wrong way', () => {
+  it('always starts tier 4 pieces turned the wrong way', () => {
     const rng = makeSeededRng(304);
     for (let i = 0; i < 200; i++) {
-      const round = generateShapesRound(3, rng);
+      const round = generateShapesRound(4, rng);
       expect(round.mode).toBe('turn');
       expect(round.pieces.length).toBe(4);
       for (const p of round.pieces) {
@@ -132,10 +136,10 @@ describe('Shadow & Shapes engine', () => {
     }
   });
 
-  it('gives each tier 4 puzzle exactly one choice that is only turned', () => {
+  it('gives each tier 5 puzzle exactly one choice that is only turned', () => {
     const rng = makeSeededRng(305);
     for (let i = 0; i < 200; i++) {
-      const round = generateShapesRound(4, rng);
+      const round = generateShapesRound(5, rng);
       expect(round.puzzles.length).toBe(3);
       for (const puzzle of round.puzzles) {
         const turned = [1, 2, 3].map((t) => JSON.stringify(orientCells(puzzle.target, t)));
@@ -153,11 +157,12 @@ describe('Little Memory engine', () => {
     const rng = makeSeededRng(404);
     expect(createMemoryDeck(1, rng).cards.length).toBe(4);
     expect(createMemoryDeck(2, rng).cards.length).toBe(6);
-    expect(createMemoryDeck(3, rng).cards.length).toBe(12);
-    const t4 = createMemoryDeck(4, rng);
-    expect(t4.cards.length).toBe(16);
-    expect(isAllMatched(t4.cards)).toBe(false);
-    expect(isAllMatched(t4.cards.map((c) => ({ ...c, matched: true })))).toBe(true);
+    expect(createMemoryDeck(3, rng).cards.length).toBe(8);
+    expect(createMemoryDeck(4, rng).cards.length).toBe(12);
+    const t5 = createMemoryDeck(5, rng);
+    expect(t5.cards.length).toBe(16);
+    expect(isAllMatched(t5.cards)).toBe(false);
+    expect(isAllMatched(t5.cards.map((c) => ({ ...c, matched: true })))).toBe(true);
   });
 });
 
@@ -219,12 +224,12 @@ describe('Tick Tock engine', () => {
   it('always offers the answer once among different times', () => {
     const rng = makeSeededRng(707);
     let last: { hour: number; minute: number } | undefined;
-    for (const tier of [1, 2, 3, 4]) {
+    for (const tier of [1, 2, 3, 4, 5]) {
       for (let i = 0; i < 500; i++) {
         const round = generateClockRound(tier, last, rng);
         if (last) expect(isSameTime(round.shown, last)).toBe(false);
         last = round.shown;
-        expect(round.choices.length).toBe(tier <= 2 ? 3 : 4);
+        expect(round.choices.length).toBe(tier <= 3 ? 3 : 4);
         expect(new Set(round.choices.map(timeKey)).size).toBe(round.choices.length);
         expect(round.choices.filter((c) => isSameTime(c, round.answer)).length).toBe(1);
         for (const c of round.choices) {
@@ -251,11 +256,33 @@ describe('Tick Tock engine', () => {
 describe('Fair rounds', () => {
   it('never offers the right pattern answer twice', () => {
     const rng = makeSeededRng(808);
-    for (const tier of [1, 2, 3, 4]) {
+    for (const tier of [1, 2, 3, 4, 5]) {
       for (let i = 0; i < 2000; i++) {
         const ids = generatePatternRound(tier, rng).choices.map((c) => c.id);
         expect(new Set(ids).size).toBe(ids.length);
       }
+    }
+  });
+
+  it('leaves a missing car that only one choice can fill', () => {
+    const rng = makeSeededRng(810);
+    const repeats = { AB: [0, 1], AABB: [0, 0, 1, 1], ABC: [0, 1, 2] };
+    const fitsSome = (ids: string[]) =>
+      Object.values(repeats).some((unit) => {
+        const seen = new Map<number, string>();
+        const ok = ids.every((id, i) => {
+          const slot = unit[i % unit.length];
+          if (!seen.has(slot)) seen.set(slot, id);
+          return seen.get(slot) === id;
+        });
+        return ok && new Set(seen.values()).size === seen.size;
+      });
+    for (let i = 0; i < 2000; i++) {
+      const round = generatePatternRound(3, rng);
+      expect(round.sequence).toHaveLength(5);
+      const shown = round.sequence.map((c) => c.id);
+      const train = (id: string) => [...shown.slice(0, round.gap), id, ...shown.slice(round.gap)];
+      expect(round.choices.filter((c) => fitsSome(train(c.id))).map((c) => c.id)).toEqual([round.answer.id]);
     }
   });
 

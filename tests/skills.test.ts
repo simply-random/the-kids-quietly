@@ -6,7 +6,7 @@ import { fractionValue } from '../games/numbers/quiz';
 import { canMeet, generateSortingRound, KINDS, type Card } from '../games/sorting/engine';
 import { parseBackup } from '../shared/backup';
 import { OFF_SCREEN_IDEAS } from '../shared/endings';
-import { loadStore, MASTERY_KEY, recordRoundCompletion, setManualTier } from '../shared/mastery';
+import { getInitialTier, loadStore, MASTERY_KEY, recordRoundCompletion, setManualTier } from '../shared/mastery';
 import { skillSummary } from '../shared/progress';
 import { GAME_CATALOG, getGameMeta, STAGE_LIST } from '../shared/stages';
 
@@ -290,12 +290,29 @@ describe('Progress saved before levels were added', () => {
     expect(loadStore().b!.numbers!.tier).toBe(8);
   });
 
+  it('keeps the skill when the in-between levels were added, and brings ages 3–5 back to their top level', () => {
+    const at = (tier: number) => ({ tier, smoothStreak: 1, roundsCompleted: 4, passed: [1, 2] });
+    data.set('the-kids-quietly-mastery-v3', JSON.stringify({ kid: { memory: at(3), patterns: at(4), clock: at(2), shapes: at(2) } }));
+    const label = (id: 'memory' | 'patterns' | 'clock' | 'shapes', stage: 'early' | 'independent') =>
+      getGameMeta(id).tierLabels[getInitialTier('kid', stage, id) - 1];
+    expect((['memory', 'patterns', 'clock', 'shapes'] as const).map((id) => label(id, 'independent'))).toEqual([
+      '3×4 Classic', 'Number Patterns', "O'Clock", '4 Shadows',
+    ]);
+    expect((['memory', 'patterns', 'clock', 'shapes'] as const).map((id) => label(id, 'early'))).toEqual([
+      '2×4 Steady', 'Missing Car', "O'Clock", '4 Shadows',
+    ]);
+    expect(loadStore().kid!.clock!.passed).toEqual([1, 3]);
+  });
+
   it('converts old backups but not new ones', () => {
     const file = (version: number) =>
       parseBackup(JSON.stringify({ app: 'the-kids-quietly', version, profiles: { profiles: [{ id: 'kid', stage: 'early' }] }, mastery: old }));
     expect(file(1)?.mastery.kid?.numbers?.tier).toBe(4);
     expect(file(2)?.mastery.kid?.numbers?.tier).toBe(3);
     expect(file(3)?.mastery.kid?.numbers?.tier).toBe(3);
-    expect(file(4)).toBeNull();
+    expect(file(4)?.mastery.kid?.numbers?.tier).toBe(3);
+    expect(file(3)?.mastery.kid?.clock?.tier).toBe(4);
+    expect(file(4)?.mastery.kid?.clock?.tier).toBe(3);
+    expect(file(5)).toBeNull();
   });
 });

@@ -9,8 +9,8 @@ export interface ClockTime {
 
 export interface ClockRound {
   tier: number;
-  /** match: same clock face · read: say the time · later: work out a later time */
-  mode: 'match' | 'read' | 'later';
+  /** match: same clock face · hand: the number the short hand points to · read: say the time · later: work out a later time */
+  mode: 'match' | 'hand' | 'read' | 'later';
   /** The time on the big clock. */
   shown: ClockTime;
   minutesLater: number;
@@ -70,9 +70,10 @@ function withChoices(answer: ClockTime, wrong: ClockTime[], count: number, rng: 
 
 /**
  * Tier 1 (Early 3-5): find the matching clock face
- * Tier 2 (Emerging 5-7): read o'clock times
- * Tier 3 (Independent 7-9): read half and quarter hours
- * Tier 4 (Sharp 9+): work out the time some minutes later
+ * Tier 2: find the number the short hand points to
+ * Tier 3 (Emerging 5-7): read o'clock times
+ * Tier 4 (Independent 7-9): read half and quarter hours
+ * Tier 5 (Sharp 9+): work out the time some minutes later
  *
  * `avoid` is the previous round's clock, so it never comes up twice in a row.
  * `want` is an earlier round's key to ask again; anything unknown is ignored.
@@ -89,36 +90,43 @@ export function generateClockRound(
   return round;
 }
 
+/** The first three levels, all on the hour. */
+const HOUR_MODES = ['match', 'hand', 'read'] as const;
+
 function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => number): ClockRound {
-  const clamped = Math.max(1, Math.min(4, tier));
-  const minutes = clamped <= 2 ? [0] : clamped === 3 ? [15, 30, 45] : Array.from({ length: 12 }, (_, i) => i * 5);
+  const clamped = Math.max(1, Math.min(5, tier));
+  const minutes = clamped <= 3 ? [0] : clamped === 4 ? [15, 30, 45] : Array.from({ length: 12 }, (_, i) => i * 5);
 
   let shown: ClockTime;
   do {
     shown = { hour: randomInt(12, rng) + 1, minute: minutes[randomInt(minutes.length, rng)] };
   } while (avoid && isSameTime(shown, avoid));
 
-  if (clamped <= 2) {
+  if (clamped <= 3) {
     const wrong = shuffle(Array.from({ length: 11 }, (_, i) => addMinutes(shown, (i + 1) * 60)), rng);
     return {
       tier: clamped,
-      mode: clamped === 1 ? 'match' : 'read',
+      mode: HOUR_MODES[clamped - 1],
       shown,
       minutesLater: 0,
       answer: shown,
       choices: withChoices(shown, wrong, 3, rng),
-      prompt: clamped === 1 ? text('Find the clock that looks the same!') : text('What time is it?'),
+      prompt: [
+        text('Find the clock that looks the same!'),
+        text('Which number does the short hand point to?'),
+        text('What time is it?'),
+      ][clamped - 1],
       key: timeKey(shown),
     };
   }
 
-  if (clamped === 3) {
+  if (clamped === 4) {
     const wrong = [
       ...shuffle([swappedHands(shown), addMinutes(shown, 60), addMinutes(shown, 30)], rng),
       addMinutes(shown, -60),
     ];
     return {
-      tier: 3,
+      tier: 4,
       mode: 'read',
       shown,
       minutesLater: 0,
@@ -137,7 +145,7 @@ function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => n
     ...shuffle([addMinutes(answer, 5), addMinutes(answer, -5), addMinutes(answer, 10), addMinutes(answer, -10)], rng),
   ];
   return {
-    tier: 4,
+    tier: 5,
     mode: 'later',
     shown,
     minutesLater,

@@ -116,6 +116,7 @@ function readRecord(raw: unknown, maxTier: number): MasteryRecord | null {
   if (Array.isArray(raw.passed)) {
     record.passed = [...new Set(raw.passed.map(tier))].sort((a, b) => a - b);
   }
+  if (typeof raw.chosen === 'number') record.chosen = tier(raw.chosen);
   if (typeof raw.lastReview === 'number') record.lastReview = wholeNumber(raw.lastReview, record.roundsCompleted);
   if (typeof raw.lastPlayed === 'number' && raw.lastPlayed > 0) record.lastPlayed = raw.lastPlayed;
   return record;
@@ -130,7 +131,7 @@ export function parseBackup(text: string): Backup | null {
     return null;
   }
   if (!isObject(raw) || raw.app !== APP_ID || !isObject(raw.profiles)) return null;
-  const version = [1, 2, MASTERY_VERSION].find((v) => v === raw.version);
+  const version = [1, 2, 3, MASTERY_VERSION].find((v) => v === raw.version);
   if (!version) return null;
 
   const listed = Array.isArray(raw.profiles.profiles) ? raw.profiles.profiles : [];

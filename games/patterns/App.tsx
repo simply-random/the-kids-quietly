@@ -129,6 +129,13 @@ export function PatternsApp() {
     }
   };
 
+  const gap = round.gap ?? round.sequence.length;
+  const cars = round.sequence.map((tok, i) => (
+    <div key={`${tok.id}-${i}`} className="train-car">
+      <TokenGlyph token={tok} />
+    </div>
+  ));
+
   return (
     <KidShell
       gameId="patterns"
@@ -151,11 +158,7 @@ export function PatternsApp() {
         <span style={{ display: 'inline-flex', alignItems: 'center' }} aria-hidden="true">
           <KidIcon name="train" size={38} />
         </span>
-        {round.sequence.map((tok, i) => (
-          <div key={`${tok.id}-${i}`} className="train-car">
-            <TokenGlyph token={tok} />
-          </div>
-        ))}
+        {cars.slice(0, gap)}
         <div className={`train-car ${solved ? 'train-car--solved' : 'train-car--slot'}`}>
           {solved ? (
             <TokenGlyph token={round.answer} />
@@ -163,6 +166,7 @@ export function PatternsApp() {
             <span style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--game-accent)' }}>?</span>
           )}
         </div>
+        {cars.slice(gap)}
       </div>
 
       <div className="train-choices" role="group" aria-label={t('Choices')}>
