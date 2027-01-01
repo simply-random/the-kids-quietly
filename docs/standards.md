@@ -99,13 +99,25 @@ Sorting into groups is expected at 5–6 (K.MD.3). Tables, clues, memory and mel
 
 China's guide for ages 3–6 warns against teaching characters early by drill, so the first level is only listening and pictures, and the second only asks for the character that looks the same as the one shown. Ages 3–5 stop there: a 4-year-old found picking a character from memory too hard. Grades 1–2 expect about 1,600 characters recognised, 800 of them written, plus pinyin and tones (second-hand). The game has a small fraction of that and is an introduction, not a course.
 
+## Trace & Draw
+
+| Level | Expected | Source |
+|---|---|---|
+| 1 Follow the Road | no standard found; a first step | |
+| 2 Lines & Shapes | draws a circle by 3, when shown how | CDC, 3 years |
+| 3 Finish the Picture | draws a person with three or more body parts, and holds a crayon with fingers and thumb, by 4 | CDC, 4 years |
+| 4 Letters & Numbers | some letters of their name by 5; many letters, and numbers to 20, at 5–6; all letters at 6–7 | CDC, 5 years; L.K.1a, L.1.1a, K.CC.3 |
+| 5 Write Characters | 800 characters by the end of grade 2 (second-hand) | China, grades 1–2 |
+
+Read in January 2027: CDC milestones for [3](https://www.cdc.gov/act-early/milestones/3-years.html), [4](https://www.cdc.gov/act-early/milestones/4-years.html) and [5 years](https://www.cdc.gov/act-early/milestones/5-years.html), and the Common Core pages for [kindergarten](https://www.thecorestandards.org/ELA-Literacy/L/K/) and [grade 1](https://www.thecorestandards.org/ELA-Literacy/L/1/) language. Tracing with a finger is not the same as writing with a pencil, so this helps with shapes and stroke order but does not replace paper. Levels 4 and 5 have 62 letters and numbers and 20 characters.
+
 ## Say It with Pictures
 
 Not yet compared with the standards level by level.
 
 ## Where ages 3–5 stop
 
-Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2, Coins & Rulers 2, Little Shop 2. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
+Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2, Coins & Rulers 2, Little Shop 2, Trace & Draw 3. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
 
 ## Gaps
 
@@ -113,5 +125,5 @@ Children aged 3–5 do not move past these levels by playing: Count & Balance 3,
 - Hundreds, and adding within 1,000 (7–9).
 - Money: notes, and amounts over a dollar (7–8). Measuring: weight, liquids, area and perimeter (8–9).
 - Money: earning, banks and interest, ways to pay, and how ads and friends affect what we buy (by 9–10).
-- Writing letters, numbers and characters (from about 4).
+- Writing without a line to trace, and writing words (from about 5).
 - Reading passages longer than a sentence (from 6–7).

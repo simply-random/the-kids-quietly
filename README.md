@@ -32,11 +32,13 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 | **Say It with Pictures** (`games/talk/`) | Communication & Feelings | Hear & Find → Feelings → What to Say → Build a Message → Who, What, Where | `/talk/` | `npm run dev:talk` (`:5300`) |
 | **Coins & Rulers** (`games/measure/`) | Money & Measuring | Long & Short → Count Blocks → Name Coins → Read a Ruler → Count Coins → Making Change | `/measure/` | `npm run dev:measure` (`:5302`) |
 | **Little Shop** (`games/shop/`) | Money Choices | Can I Buy It? → Need or Want → Pick Two → Save Up → Better Buy → Plan the Money | `/shop/` | `npm run dev:shop` (`:5303`) |
+| **Trace & Draw** (`games/draw/`) | Drawing & Writing | Follow the Road → Lines & Shapes → Finish the Picture → Letters & Numbers → Write Characters | `/draw/` | `npm run dev:draw` (`:5304`) |
+| **Free Drawing** (`games/paint/`) | Drawing paper, not a game | No levels | `/paint/` | `npm run dev:paint` (`:5305`) |
 | **Talking Board** (`games/board/`) | Communication tool, not a game | No levels | `/board/` | `npm run dev:board` (`:5301`) |
 
 ## Bringing Missed Items Back
 
-In Letters & Words, Count & Balance, Tick Tock, Pattern Train, Chinese Words, Sort & Solve, Coins & Rulers, Little Shop and Say It with Pictures, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
+In Letters & Words, Count & Balance, Tick Tock, Pattern Train, Chinese Words, Sort & Solve, Coins & Rulers, Little Shop, Trace & Draw and Say It with Pictures, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
 
 ## Chinese Words
 
@@ -53,6 +55,12 @@ About deciding with money, not counting it: what it can buy, needs and wants, sa
 ## Say It with Pictures
 
 Everyday words, feelings and polite phrases, as on a playground communication board. The words and pictures are in `shared/TalkPictures.tsx`: the device's own emoji, or drawings of our own where no emoji is clear. Do not copy symbols from a published board; those sets are copyrighted. Messages in level 4 must have the same picture order in every language.
+
+## Trace & Draw, Free Drawing
+
+Lines are lists of points in a 300 × 300 box (`games/draw/paths.ts`), all drawn by us. `follow` in `engine.ts` moves along a line with the finger: a wobble, a lifted finger or a cut corner is fine, jumping ahead is not. Tapping along the line works too, for children who cannot drag. Nothing is marked wrong; wandering far off only affects how soon the level changes. Ages 3–5 stop before letters. Level 5 follows mainland Chinese stroke order.
+
+Free Drawing has no rounds, stickers or session limit, and drawings are not saved.
 
 ## Talking Board
 
@@ -87,6 +95,6 @@ Wrap visible text in `t('English text')` from `shared/i18n.ts`; the type check f
 ```bash
 npm install
 npm test                    # Run Vitest unit tests across all game engines & shared core
-npm run build:hub:all       # Build unified Hub + all 12 games + the talking board + offline sw.js into dist-hub/
+npm run build:hub:all       # Build unified Hub + all 13 games + the talking board and free drawing + offline sw.js into dist-hub/
 npm run preview:hub         # Preview the unified dist-hub/ bundle locally
 ```

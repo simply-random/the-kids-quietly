@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BOARD_GROUPS } from '../games/board/groups';
-import { GAME_CATALOG, TALK_BOARD, TOPICS } from '../shared/stages';
+import { FREE_DRAWING, GAME_CATALOG, TALK_BOARD, TOPICS } from '../shared/stages';
 import { NOT_ON_BOARD, TALK_WORDS, type TalkWordId } from '../shared/TalkPictures';
 
 describe('Talking Board', () => {
@@ -13,7 +13,7 @@ describe('Talking Board', () => {
 
   it('is built and saved for offline use along with every game', () => {
     const build = readFileSync('scripts/build_hub_all.mjs', 'utf8');
-    for (const id of [TALK_BOARD.id, ...GAME_CATALOG.map((g) => g.id)]) expect(build).toContain(`{ id: '${id}'`);
+    for (const id of [TALK_BOARD.id, FREE_DRAWING.id, ...GAME_CATALOG.map((g) => g.id)]) expect(build).toContain(`{ id: '${id}'`);
   });
 });
 

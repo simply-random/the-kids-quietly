@@ -1,0 +1,128 @@
+.draw-board {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  /* As big as fits without scrolling. Browsers that do not know min() keep the line above. */
+  max-width: min(540px, calc(100vh - 270px));
+  height: auto;
+  border-radius: 28px;
+  border: 2px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.draw-board polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Pictures look the same in every theme, as on paper. */
+.draw-board--picture {
+  background: #ffffff;
+  color: #2c2a29;
+}
+
+.draw-edge {
+  stroke: var(--border);
+}
+
+.draw-road {
+  stroke: var(--bg-subtle);
+}
+
+.draw-middle {
+  stroke: var(--ink-muted);
+  stroke-dasharray: 1 11;
+}
+
+.draw-done {
+  stroke: var(--game-accent);
+}
+
+.draw-ink {
+  stroke: #2c2a29;
+}
+
+.draw-dots {
+  stroke: #6f6860;
+  stroke-dasharray: 1 12;
+}
+
+.draw-rule {
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+/* Fingers land on the board, never on what is drawn there. */
+.draw-board * {
+  pointer-events: none;
+}
+
+.draw-arrow circle {
+  fill: var(--game-accent);
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.draw-arrow path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.draw-start.is-nudge {
+  animation: draw-blink 0.35s ease-in-out 2;
+}
+
+/* A black and white screen shows no animation, so a ring instead. */
+:root[data-theme='eink'] .draw-start.is-nudge .draw-arrow circle {
+  stroke: #000000;
+  stroke-width: 9;
+  stroke-dasharray: 4 4;
+}
+
+@keyframes draw-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.draw-demo circle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+.draw-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.draw-word strong {
+  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--game-accent);
+}
+
+.draw-word span {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.draw-word small {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}

@@ -142,6 +142,35 @@ export const KIND_NAMES = {
     half: 'saving half',
     party: 'planning a party',
   },
+  draw: {
+    straight: 'a straight road',
+    slope: 'a sloping road',
+    hill: 'a road over a hill',
+    valley: 'a road through a valley',
+    wave: 'a wavy road',
+    zigzag: 'a zigzag road',
+    stairs: 'a road like stairs',
+    snake: 'a winding road',
+    down: 'a line down',
+    across: 'a line across',
+    plus: 'a plus sign',
+    cross: 'a slanted cross',
+    circle: 'drawing a circle',
+    square: 'drawing a square',
+    triangle: 'drawing a triangle',
+    diamond: 'drawing a diamond',
+    spiral: 'a spiral',
+    loop: 'a loop',
+    heart: 'drawing a heart',
+    butterfly: 'finishing a butterfly',
+    house: 'finishing a house',
+    fish: 'finishing a fish',
+    flower: 'finishing a flower',
+    face: 'finishing a face',
+    boat: 'finishing a boat',
+    sun: 'finishing a sun',
+    cat: 'finishing a cat',
+  },
   talk: {
     want: 'saying what someone wants',
     feel: 'saying how someone feels',
@@ -188,6 +217,7 @@ const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
   measure: (tier, key) =>
     tier === 2 ? t('measuring {n} blocks', { n: key }) : (kindName(KIND_NAMES.measure, key) ?? key),
   shop: (_tier, key) => kindName(KIND_NAMES.shop, key) ?? key,
+  draw: (tier, key) => (tier >= 4 ? t('writing {what}', { what: key }) : (kindName(KIND_NAMES.draw, key) ?? key)),
   talk: (tier, key) => {
     if (tier >= 4) return kindName(KIND_NAMES.talk, key) ?? key;
     return Object.hasOwn(TALK_WORDS, key) ? `“${t(TALK_WORDS[key as keyof typeof TALK_WORDS].label)}”` : key;

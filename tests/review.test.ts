@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateChineseRound } from '../games/chinese/engine';
 import { generateClockRound } from '../games/clock/engine';
+import { generateDrawRound } from '../games/draw/engine';
 import { generateLettersRound } from '../games/letters/engine';
 import { generateMeasureRound } from '../games/measure/engine';
 import { generateNumbersRound } from '../games/numbers/engine';
@@ -116,6 +117,7 @@ describe('Asking for something again', () => {
     numbers: (tier: number, want?: string) => generateNumbersRound(tier, Math.random, want),
     measure: (tier: number, want?: string) => generateMeasureRound(tier, undefined, Math.random, want),
     shop: (tier: number, want?: string) => generateShopRound(tier, undefined, Math.random, want),
+    draw: (tier: number, want?: string) => generateDrawRound(tier, undefined, Math.random, want),
     sorting: (tier: number, want?: string) => generateSortingRound(tier, Math.random, want),
     talk: (tier: number, want?: string) => generateTalkRound(tier, undefined, Math.random, want),
     patterns: (tier: number, want?: string) => generatePatternRound(tier, Math.random, want),

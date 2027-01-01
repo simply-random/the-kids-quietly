@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { generateChineseRound } from '../games/chinese/engine';
 import { generateClockRound } from '../games/clock/engine';
+import { generateDrawRound } from '../games/draw/engine';
 import { generateLettersRound } from '../games/letters/engine';
 import { generateMeasureRound } from '../games/measure/engine';
 import { generateNumbersRound } from '../games/numbers/engine';
@@ -74,6 +75,7 @@ describe('Languages', () => {
           ...(generateSortingRound(Math.min(tier, 6)).clues ?? []),
           generateMeasureRound(Math.min(tier, 6)).prompt,
           generateShopRound(Math.min(tier, 6)).prompt,
+          generateDrawRound(Math.min(tier, 5)).prompt,
           generateTalkRound(Math.min(tier, 5)).spokenPrompt,
           generateTalkRound(Math.min(tier, 5)).spokenAnswer,
         ];

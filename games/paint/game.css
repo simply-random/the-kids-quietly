@@ -1,0 +1,65 @@
+/* Exactly one screen: a page that scrolls is hard to draw on. */
+.paint {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 420px;
+  padding-bottom: 14px;
+}
+
+.paint-paper {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-radius: 24px;
+  /* Not a border, which would shift the drawing from the finger. */
+  outline: 2px solid var(--border);
+  background: #ffffff;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.paint-tools,
+.paint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.paint-tools {
+  gap: 8px 20px;
+}
+
+.paint-row {
+  gap: 5px;
+}
+
+.paint-color,
+.paint-size {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.paint-size {
+  width: 64px;
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  color: var(--ink);
+}
+
+.paint-color[aria-pressed='true'],
+.paint-size[aria-pressed='true'] {
+  border-color: var(--bg);
+  outline: 4px solid var(--ink);
+}
+
+.kid-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

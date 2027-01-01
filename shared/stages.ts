@@ -1,6 +1,6 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk' | 'measure' | 'shop';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk' | 'measure' | 'shop' | 'draw';
 
 export interface StageConfig {
   id: StageId;
@@ -73,12 +73,13 @@ export const STAGE_LIST: readonly StageConfig[] = [
   STAGES.sharp,
 ];
 
-export type TopicId = 'math' | 'words' | 'thinking';
+export type TopicId = 'math' | 'words' | 'draw' | 'thinking';
 
 /** Headings on the home page, in order. GAME_CATALOG keeps each topic's games together. */
 export const TOPICS: readonly { id: TopicId; name: string }[] = [
   { id: 'math', name: 'Math' },
   { id: 'words', name: 'Words & Talking' },
+  { id: 'draw', name: 'Drawing & Writing' },
   { id: 'thinking', name: 'Logic, Memory & Music' },
 ];
 
@@ -339,6 +340,28 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     ],
   },
   {
+    id: 'draw',
+    topic: 'draw',
+    name: 'Trace & Draw',
+    shortName: 'Trace',
+    intro: 'Trace shapes, pictures, and letters',
+    accent: '#c2571a',
+    softBg: '#fdf1e9',
+    devPort: 5304,
+    minStage: 'early',
+    maxTier: 5,
+    defaultTierByStage: { early: 1, emerging: 3, independent: 4, sharp: 5 },
+    earlyTopTier: 3,
+    tierLabels: ['Follow the Road', 'Lines & Shapes', 'Finish the Picture', 'Letters & Numbers', 'Write Characters'],
+    skills: [
+      'steering a finger along a road',
+      'tracing lines and shapes',
+      'drawing the missing part of a picture',
+      'writing letters and numbers',
+      'writing characters in stroke order',
+    ],
+  },
+  {
     id: 'sorting',
     topic: 'thinking',
     name: 'Sort & Solve',
@@ -408,6 +431,9 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
 
 /** The talking board has a page like the games, but no levels, rounds or progress. */
 export const TALK_BOARD = { id: 'board', topic: 'words', accent: '#2f6f9f', softBg: '#eaf2f8', devPort: 5301 } as const;
+
+/** Free drawing is the same kind of page. */
+export const FREE_DRAWING = { id: 'paint', topic: 'draw', accent: '#3f7be0', softBg: '#ecf2fd', devPort: 5305 } as const;
 
 export function getGameMeta(id: GameId): GameCatalogEntry {
   const found = GAME_CATALOG.find((g) => g.id === id);

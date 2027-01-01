@@ -14,6 +14,7 @@ import {
   GAME_CATALOG,
   STAGE_LIST,
   STAGES,
+  FREE_DRAWING,
   TALK_BOARD,
   TOPICS,
   type GameCatalogEntry,
@@ -104,6 +105,15 @@ function GameArt({ id }: { id: GameId }) {
           <path d="M29 12L25 32H40V12zM53 12H66L72 32H56z" fill="#fff" stroke="#2c2a29" strokeWidth="2" strokeLinejoin="round" />
           <circle cx="40" cy="50" r="11" fill="#f2c84b" stroke="#2c2a29" strokeWidth="2.5" />
           <path d="M40 43l2 4.5 5 .6-3.7 3.3 1 4.8-4.3-2.4-4.3 2.4 1-4.8-3.7-3.3 5-.6z" fill="#fff3c4" stroke="#2c2a29" strokeWidth="1.2" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'draw':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <path d="M10 60C22 20 34 76 50 40" fill="none" stroke="#c2571a" strokeWidth="7" strokeLinecap="round" />
+          <path d="M50 40C54 31 60 25 70 22" fill="none" stroke="#c2571a" strokeWidth="5" strokeLinecap="round" strokeDasharray="1 9" />
+          <path d="M50 40L53 27L67 8L76 15L62 34z" fill="#f2c84b" stroke="#2c2a29" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M50 40L53 27L62 34z" fill="#f7e3c5" stroke="#2c2a29" strokeWidth="2.5" strokeLinejoin="round" />
         </svg>
       );
     case 'chinese':
@@ -270,7 +280,27 @@ export function HubApp() {
     );
   };
 
-  /** Not a game: it has no level, and cannot be hidden. */
+  /** Neither of these is a game: they have no level, and cannot be hidden. */
+  const freeDrawingTile = (
+    <a
+      href={getHref(FREE_DRAWING)}
+      className="hub-tile"
+      style={{ '--tile-accent': FREE_DRAWING.accent, '--tile-soft': FREE_DRAWING.softBg } as CSSProperties}
+      onClick={() => kidSfx.tap()}
+    >
+      <div className="hub-tile-art">
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <rect x="10" y="12" width="60" height="56" rx="6" fill="#fff" stroke="#2c2a29" strokeWidth="2.5" />
+          <circle cx="55" cy="27" r="7" fill="#eab308" />
+          <path d="M18 58C26 40 32 40 38 50S52 60 62 44" fill="none" stroke="#3d9970" strokeWidth="6" strokeLinecap="round" />
+          <path d="M20 30C26 20 30 36 38 24" fill="none" stroke="#3f7be0" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+      </div>
+      <h3 className="hub-tile-name">{t('Free Drawing')}</h3>
+      <p className="hub-tile-intro">{t('Draw anything you like')}</p>
+    </a>
+  );
+
   const talkBoardTile = (
     <a
       href={getHref(TALK_BOARD)}
@@ -356,14 +386,14 @@ export function HubApp() {
       )}
       {TOPICS.map((topic) => {
         const games = visibleGames.filter((g) => g.topic === topic.id);
-        const hasBoard = topic.id === TALK_BOARD.topic;
-        if (games.length === 0 && !hasBoard) return null;
+        const extra = topic.id === TALK_BOARD.topic ? talkBoardTile : topic.id === FREE_DRAWING.topic ? freeDrawingTile : null;
+        if (games.length === 0 && !extra) return null;
         return (
           <section key={topic.id} className="hub-topic" aria-labelledby={`topic-${topic.id}`}>
             <h2 id={`topic-${topic.id}`}>{tx(topic.name)}</h2>
             <div className="hub-grid">
               {games.map(renderTile)}
-              {hasBoard && talkBoardTile}
+              {extra}
             </div>
           </section>
         );
