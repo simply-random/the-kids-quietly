@@ -15,6 +15,10 @@ export const zh = {
   'Just trying this level': '试玩这个等级',
   'Just trying: {level}': '试玩：{level}',
   'Nice work!': '做得好！',
+  'Show me': '教教我',
+  'Skip': '跳过',
+  'Next': '下一步',
+  'Let’s play': '开始玩',
   'All done for now': '先玩到这里吧',
   '{name} played 1 calm round. Time for a little break.': '{name}安静地玩了1轮，休息一下吧。',
   '{name} played {n} calm rounds. Time for a little break.': '{name}安静地玩了{n}轮，休息一下吧。',
@@ -63,6 +67,32 @@ export const zh = {
     '玩够后，游戏会说“先玩到这里吧”，并建议一件不用屏幕的事。休息一小时后可以重新开始。',
   'Minutes count in games and Free Drawing while they are on the screen. A round that has started can still be finished, for up to 2 minutes. Talking Board always stays open.':
     '只计算游戏和自由画画在屏幕上的时间。时间到了，已经开始的一轮还可以玩完，最多再玩2分钟。说话板随时都能用。',
+  'How you can help': '您可以这样帮孩子',
+  'Talking it over with you teaches more than any app. This follows the child’s current level.':
+    '和您一起聊，比任何应用都更有用。这里的建议会跟着孩子当前的等级变化。',
+  'Say:': '说一说：',
+  'Try:': '试一试：',
+  '“Where does the short hand point on this one? And on that one?”': '“这个钟的短针指着哪里？那个呢？”',
+  'Draw two clocks on paper that look the same, and one that does not. Ask which one is different.':
+    '在纸上画两个一样的钟，再画一个不一样的，问孩子哪个不同。',
+  '“The short hand is the slow one. It tells us the hour.”': '“短针走得慢，它告诉我们几点。”',
+  'Find a clock with hands at home, and point to the short hand together at breakfast and at bedtime.':
+    '在家里找一个有指针的钟，吃早饭和睡觉前一起指一指短针。',
+  '“The long hand is at the top, so it is exactly 7 o’clock.”': '“长针在最上面，所以正好是7点。”',
+  'Pick one thing that happens on the hour, such as dinner, and look at the clock together when it starts.':
+    '选一件整点做的事，比如吃晚饭，开始时一起看看钟。',
+  '“The long hand went halfway round, so half the hour is gone.”': '“长针走了半圈，所以半个小时过去了。”',
+  'Cut a paper circle into four quarters, and lay them on a clock one at a time.':
+    '把一张圆纸剪成四等份，一份一份地放到钟面上。',
+  '“Count by fives with me as I go round the numbers.”': '“我指着数字绕一圈，你跟我五个五个地数。”',
+  'Count by fives on the stairs or while clapping, up to 60. Then do the same round a clock.':
+    '上楼梯或拍手时五个五个地数到60，再绕着钟面数一遍。',
+  '“Count by fives first. How many small marks are left?”': '“先五个五个地数。还剩几个小格？”',
+  'Guess how long a minute is with eyes closed, then check it on a clock.':
+    '闭上眼睛猜一分钟有多长，再看钟对一对。',
+  '“How long until the next hour? And how much is left after that?”': '“到下一个整点还有多久？之后还剩多少？”',
+  'Before you go out, ask: if we leave in 25 minutes, what will the clock say?':
+    '出门前问一问：如果我们过25分钟出发，那时是几点？',
   'Look & Sound': '外观和声音',
   'Paper Light': '纸张浅色',
   'Bedtime Dark': '睡前深色',
@@ -510,6 +540,95 @@ export const zh = {
   'times like 4:52': '4:52这样的时间',
   'going past the hour': '跨过整点',
   'minutes in the same hour': '同一小时内的分钟',
+  'A clock has a short hand and a long hand.': '时钟有一根短针和一根长针。',
+  'Look at the short hand. It points to {h}.': '看短针，它指着{h}。',
+  'Move the short hand, so this clock looks the same as the little one.': '转动短针，让这个钟和小钟一样。',
+  'This is the short hand. It is thick, and it tells the hour.': '这是短针。它粗粗的，告诉我们几点。',
+  'Follow it to the edge. It points to {h}.': '顺着它往外看，它指着{h}。',
+  'Your turn! Move the short hand to {h}.': '轮到你啦！把短针转到{h}。',
+  'The long hand points straight up to 12. That means o’clock.': '长针直直地指着12，就是整点。',
+  'The short hand tells which hour. It is {time}.': '短针告诉我们是几点。现在是{time}。',
+  'Watch the long hand go all the way round. The short hand moves on by one: {time}.':
+    '看长针走一整圈，短针往前走一个数字：{time}。',
+  'Your turn! Make it {time}.': '轮到你啦！转到{time}。',
+  'It is {time}. Watch the long hand.': '现在是{time}。看着长针。',
+  'A quarter of the way round: {time}.': '长针走了四分之一圈：{time}。',
+  'Halfway round: {time}. The short hand is halfway to {next}.':
+    '长针走了半圈：{time}。短针也朝{next}走了一半。',
+  'One more quarter to go until {next}: {time}.': '再走四分之一圈就到{next}点：{time}。',
+  'Your turn! Move the long hand to make it {time}.': '轮到你啦！转动长针，转到{time}。',
+  'From one big number to the next, the long hand takes 5 minutes.': '长针从一个大数字走到下一个，是5分钟。',
+  'Count by fives from the top: 5, 10, 15, 20. It is {time}.':
+    '从最上面开始，五个五个地数：5、10、15、20。现在是{time}。',
+  'Now the short hand is close to {next}, but it has not got there. The hour is still {h}: {time}.':
+    '短针快到{next}了，但还没到，所以还是{h}点多：{time}。',
+  'Each small mark is one minute.': '每个小格是1分钟。',
+  'Count by fives first: 5, 10, 15, 20.': '先五个五个地数：5、10、15、20。',
+  'Then count the small marks: 21, 22, 23. It is {time}.': '再数小格：21、22、23。现在是{time}。',
+  'Your turn! It is {from}. Move the long hand on to {time}.': '轮到你啦！现在是{from}，把长针转到{time}。',
+  'It is {time}. What time will it be in {n} minutes?': '现在是{time}。过{n}分钟是几点？',
+  'First go to the next hour. That takes {n} minutes.': '先走到下一个整点，要{n}分钟。',
+  'There are {n} minutes left to add. It will be {time}.': '还剩{n}分钟要加上，就是{time}。',
+  'Your turn! It is {from}. Move the long hand on by {n} minutes.':
+    '轮到你啦！现在是{from}，让长针再走{n}分钟。',
+  'Yes! You made {time}.': '对！你转到了{time}。',
+  'That is {time}. Move it to {goal}.': '这是{time}。再转到{goal}。',
+  'On that clock the short hand points to {h}. Look where it points here.':
+    '那个钟的短针指着{h}。看看这里的短针指着哪里。',
+  'The long hand points to 12. Look at the short, thick hand.': '指着12的是长针。看看又短又粗的那根。',
+  'Follow the short, thick hand all the way to its number.': '顺着又短又粗的针，一直看到它指的数字。',
+  'The long hand points to 12. The short hand tells the hour.': '指着12的是长针。短针才告诉我们几点。',
+  'The short hand tells the hour. Which number does it point to?': '短针告诉我们几点。它指着哪个数字？',
+  'The long hand does not get to 12, so the hour stays the same.': '长针还没走到12，所以还是同一个小时。',
+  'The long hand goes past 12, so the hour changes.': '长针走过了12，所以小时要变。',
+  'Close! Start at the long hand, and count on by fives again.': '很接近！从长针那里开始，再五个五个地往下数。',
+  'That mixes up the hands. The short hand tells the hour, and the long hand tells the minutes.':
+    '两根针看反啦。短针告诉我们几点，长针告诉我们几分。',
+  'The short hand is close to {h}, but has it got there yet?': '短针快到{h}了，可是它到了吗？',
+  'The minutes are right. For the hour, find the number the short hand has just passed.':
+    '分钟对了。想知道几点，找找短针刚走过的数字。',
+  'Look at the long hand. How far round has it gone?': '看长针，它走了多大一圈？',
+  'The long hand points to the big {n}, but each big number is 5 minutes. Count by fives.':
+    '长针指着大大的{n}，可是每个大数字是5分钟。五个五个地数。',
+  'Very close! Count the small marks once more.': '非常接近！再数一遍小格。',
+  'Look at the long hand, and count by fives from the top.': '看长针，从最上面开始五个五个地数。',
+  'This one is the same. Tap it!': '这个是一样的，点一下！',
+  'It points to {h}. Tap {h}!': '它指着{h}。点{h}！',
+  'The answer is {time}. Tap it!': '答案是{time}，点一下！',
+  'Look at the short, thick hand.': '看又短又粗的那根针。',
+  'Start with the short hand. Which number has it just passed? That is the hour.':
+    '先看短针。它刚走过哪个数字？那就是几点。',
+  'Find the long hand first. How many minutes does it show now?': '先找长针。它现在指着几分？',
+  'The short hand points to {h} here. Find another clock where it points to {h}.':
+    '这里的短针指着{h}。再找一个短针也指着{h}的钟。',
+  'Put your finger on the short hand, and slide it out to the number.': '把手指放在短针上，往外滑到数字那里。',
+  'The long hand is at 12, so it is o’clock. Say the short hand’s number, then o’clock.':
+    '长针指着12，所以是整点。先说短针指的数字，再说“点”。',
+  'Now the long hand. Is it a quarter, half, or three quarters of the way round?':
+    '再看长针。它走了四分之一圈、半圈，还是四分之三圈？',
+  'Now the long hand. Count by fives from the top until you reach it.':
+    '再看长针。从最上面开始五个五个地数，数到它那里。',
+  'Now the long hand. Count by fives from the top, then add the small marks.':
+    '再看长针。从最上面开始五个五个地数，再加上小格。',
+  'It starts at {m} minutes. Count on {n} more by fives.': '从{m}分开始，五个五个地再数{n}分钟。',
+  'It is {n} minutes to the next hour. Go there first, then add what is left.':
+    '到下一个整点要{n}分钟。先走到那里，再加上剩下的。',
+  'Yes! Both short hands point to {h}.': '对！两根短针都指着{h}。',
+  'Yes! The short hand points to {h}.': '对！短针指着{h}。',
+  'Yes! Short hand at {h}, long hand at 12: {time}.': '对！短针指着{h}，长针指着12：{time}。',
+  'Yes! The long hand is a quarter of the way round: {time}.': '对！长针走了四分之一圈：{time}。',
+  'Yes! The long hand is halfway round: {time}.': '对！长针走了半圈：{time}。',
+  'Yes! There is one more quarter to go: {time}.': '对！还差四分之一圈：{time}。',
+  'Yes! The short hand has passed {h}, and the long hand shows {m} minutes: {time}.':
+    '对！短针走过了{h}，长针指着{m}分：{time}。',
+  'Yes! Count {n} past the top: {time}.': '对！从最上面数{n}小格：{time}。',
+  'Yes! Count to {m} by fives, then {n} more: {time}.': '对！五个五个地数到{m}，再数{n}小格：{time}。',
+  'Yes! {m} and {n} more is {sum} minutes: {time}.': '对！{m}分再加{n}分钟是{sum}分：{time}。',
+  'Yes! {n} minutes takes it to {hour}.': '对！再过{n}分钟正好是{hour}。',
+  'Yes! {n} minutes to {hour}, then {rest} more: {time}.':
+    '对！过{n}分钟到{hour}，再过{rest}分钟：{time}。',
+  'Turn the clock': '转转时钟',
+  'Turn the hands. What happens?': '转一转指针，看看会怎样？',
 
   // Coins & Rulers
   'Coins & Rulers': '硬币和尺子',

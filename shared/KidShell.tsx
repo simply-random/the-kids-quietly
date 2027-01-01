@@ -16,6 +16,8 @@ interface KidShellProps {
   onTierChange?: (nextTier: number) => void;
   onRestart: () => void;
   onHint?: () => void;
+  /** The hint teaches instead of giving the answer away, so the youngest get the button too. */
+  hintTeaches?: boolean;
   /** Spoken instruction, repeatable from the top bar by children who cannot read yet. */
   spokenPrompt?: string;
   celebrationSticker?: string | null;
@@ -55,6 +57,7 @@ export function KidShell({
   onTierChange,
   onRestart,
   onHint,
+  hintTeaches,
   spokenPrompt,
   celebrationSticker,
   children,
@@ -114,7 +117,7 @@ export function KidShell({
               <KidIcon name="soundOn" size={24} />
             </button>
           )}
-          {stageCfg.showHintButton && onHint && (
+          {(stageCfg.showHintButton || hintTeaches) && onHint && (
             <button
               type="button"
               className="kid-icon-btn"

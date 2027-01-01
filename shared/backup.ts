@@ -117,6 +117,7 @@ function readRecord(raw: unknown, maxTier: number): MasteryRecord | null {
   if (Array.isArray(raw.passed)) {
     record.passed = [...new Set(raw.passed.map(tier))].sort((a, b) => a - b);
   }
+  if (Array.isArray(raw.taught)) record.taught = [...new Set(raw.taught.map(tier))].sort((a, b) => a - b);
   if (typeof raw.chosen === 'number') record.chosen = tier(raw.chosen);
   if (typeof raw.atLevel === 'number') record.atLevel = wholeNumber(raw.atLevel, record.roundsCompleted);
   if (typeof raw.lastReview === 'number') record.lastReview = wholeNumber(raw.lastReview, record.roundsCompleted);

@@ -32,6 +32,8 @@ export interface MasteryRecord {
   chosen?: number;
   /** Rounds played at the current level since reaching it, for games that bring things in gradually. */
   atLevel?: number;
+  /** Levels whose lesson this child has seen or skipped. */
+  taught?: number[];
 }
 
 export interface RecentRound {
@@ -77,6 +79,7 @@ function moveLevels(store: MasteryStore, moved: LevelMap): MasteryStore {
         ...(record.review && { review: record.review.map((i) => ({ ...i, tier: tier(i.tier) })) }),
         ...(record.passed && { passed: record.passed.map(tier) }),
         ...(record.chosen && { chosen: tier(record.chosen) }),
+        ...(record.taught && { taught: record.taught.map(tier) }),
       };
     }
     out[profileId] = next;
@@ -211,6 +214,7 @@ export function recordRoundCompletion(
         );
   const { next } = result;
   if (current.chosen) next.chosen = current.chosen;
+  if (current.taught) next.taught = current.taught;
   next.recent = [...(current.recent ?? []), { tier: roundTier, misses }].slice(-RECENT_ROUNDS_KEPT);
   const passed = new Set(current.passed);
   if (result.steppedUp || (roundTier === current.tier && next.smoothStreak >= toPass)) passed.add(current.tier);
@@ -235,6 +239,22 @@ export function recordRoundCompletion(
 /** Rounds this child has played at their current level. Trying a level from the All Levels page shows everything. */
 export function levelRounds(profileId: string, gameId: GameId): number {
   return practiceTier(gameId) ? Infinity : (loadStore()[profileId]?.[gameId]?.atLevel ?? 0);
+}
+
+/** Whether to show a level's lesson before playing it. Trying a level from the All Levels page never starts with one. */
+export function needsLesson(profileId: string, gameId: GameId, tier: number): boolean {
+  return !practiceTier(gameId) && !loadStore()[profileId]?.[gameId]?.taught?.includes(tier);
+}
+
+export function markTaught(profileId: string, stage: StageId, gameId: GameId, tier: number): void {
+  if (!needsLesson(profileId, gameId, tier)) return;
+  const store = loadStore();
+  const record = store[profileId]?.[gameId] ?? getMasteryRecord(profileId, stage, gameId);
+  store[profileId] = {
+    ...(store[profileId] ?? {}),
+    [gameId]: { ...record, taught: [...(record.taught ?? []), tier].sort((a, b) => a - b) },
+  };
+  saveStore(store);
 }
 
 /** What to bring back in the next round, if anything is due. */

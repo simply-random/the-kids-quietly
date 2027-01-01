@@ -81,6 +81,19 @@ Adding a level in the middle renumbers saved progress: bump `MASTERY_KEY` and `M
 
 The All Levels button on the home page lists every level of every game that is not hidden (`hub/LevelsPage.tsx`). Under 7 it is behind the grown-up check. A level opened there has `#level=N` in its address; its rounds earn stickers and count toward the session, but leave the child's level, history and missed items alone (`shared/practice.ts`).
 
+## Teaching
+
+Tick Tock teaches each level before asking (the other games do not yet). The rules are in `games/clock/teach.ts`:
+
+- **Lesson** (`shared/Lesson.tsx`): a few steps to watch and one to do, shown the first time a child reaches a level (`taught` in `shared/mastery.ts`), and again from Show Me. It is never scored and can be skipped. Levels opened from All Levels do not start with one.
+- **Mistakes** say what went wrong, without the answer.
+- **Hints** go from where to look, to how to work it out, to the answer.
+- **Right answers** say why before the next round.
+- **Turn the Clock** is a clock to play with. Nothing is right or wrong there.
+- **Grown-Ups** shows one thing to say and one to try for the child's current level (`shared/helpTips.ts`).
+
+Texts always show, even at 3–5, so a grown-up can read them aloud.
+
 ## Calm Endings
 
 A session ends after 5 rounds unless a parent picks 3, 8, a time (5 to 30 minutes) or unlimited, and suggests something to do off-screen (`shared/endings.ts`). A new session starts after an hour's break; closing the app does not start one (`shared/session.ts`).

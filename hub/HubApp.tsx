@@ -26,6 +26,7 @@ import {
 } from '../shared/stages';
 import { useTheme, type ThemeMode } from '../shared/theme';
 import { BackupSection } from './BackupSection';
+import { HelpTipsSection } from './HelpTipsSection';
 import { LevelsPage } from './LevelsPage';
 import { MoneyTipsSection } from './MoneyTipsSection';
 import { ProgressSection } from './ProgressSection';
@@ -609,6 +610,8 @@ export function HubApp() {
           </div>
 
           <ProgressSection profileId={active.id} stage={active.stage} name={childName(active)} />
+
+          <HelpTipsSection child={active} />
 
           <StandardsSection stage={active.stage} />
 
