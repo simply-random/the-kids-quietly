@@ -31,11 +31,12 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 | **Sort & Solve** (`games/sorting/`) | Sorting & Logic | What Belongs → Odd One Out → Small Tables → Big Tables → Clues → In Order | `/sorting/` | `npm run dev:sorting` (`:5299`) |
 | **Say It with Pictures** (`games/talk/`) | Communication & Feelings | Hear & Find → Feelings → What to Say → Build a Message → Who, What, Where | `/talk/` | `npm run dev:talk` (`:5300`) |
 | **Coins & Rulers** (`games/measure/`) | Money & Measuring | Long & Short → Count Blocks → Name Coins → Read a Ruler → Count Coins → Making Change | `/measure/` | `npm run dev:measure` (`:5302`) |
+| **Little Shop** (`games/shop/`) | Money Choices | Can I Buy It? → Need or Want → Pick Two → Save Up → Better Buy → Plan the Money | `/shop/` | `npm run dev:shop` (`:5303`) |
 | **Talking Board** (`games/board/`) | Communication tool, not a game | No levels | `/board/` | `npm run dev:board` (`:5301`) |
 
 ## Bringing Missed Items Back
 
-In Letters & Words, Count & Balance, Tick Tock, Pattern Train, Chinese Words, Sort & Solve, Coins & Rulers and Say It with Pictures, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
+In Letters & Words, Count & Balance, Tick Tock, Pattern Train, Chinese Words, Sort & Solve, Coins & Rulers, Little Shop and Say It with Pictures, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
 
 ## Chinese Words
 
@@ -44,6 +45,10 @@ Spoken by the device's own Mandarin voice, so nothing is downloaded. A device wi
 ## Coins & Rulers
 
 Uses US coins and centimetres. The coins are in `games/measure/engine.ts` and our own drawings of their backs in `games/measure/pictures.tsx`; change both for another currency.
+
+## Little Shop
+
+About deciding with money, not counting it: what it can buy, needs and wants, saving, prices and plans. Young levels use play coins; later ones use cents and dollars. In Pick Two any pair the child can pay for is right. Need or Want uses only clear cases, because families differ. Stickers are never money and nothing is for sale. Grown-Ups has things to try with real money for each age (`shared/moneyTips.ts`).
 
 ## Say It with Pictures
 
@@ -82,6 +87,6 @@ Wrap visible text in `t('English text')` from `shared/i18n.ts`; the type check f
 ```bash
 npm install
 npm test                    # Run Vitest unit tests across all game engines & shared core
-npm run build:hub:all       # Build unified Hub + all 11 games + the talking board + offline sw.js into dist-hub/
+npm run build:hub:all       # Build unified Hub + all 12 games + the talking board + offline sw.js into dist-hub/
 npm run preview:hub         # Preview the unified dist-hub/ bundle locally
 ```

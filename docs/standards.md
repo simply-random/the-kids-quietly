@@ -4,6 +4,8 @@ Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, gra
 
 **Read in full:** [Common Core maths](https://www.nj.gov/education/news/2014/standards/Math.pdf) (New Jersey's copy), [Common Core reading foundations](https://kern.org/alternative-education/wp-content/uploads/sites/30/2014/02/Reading-Standards-Foundational-Skills-K-5.pdf) (Kern County's copy), [Head Start framework](https://education.delaware.gov/wp-content/uploads/2026/06/elof-ohs-framework.pdf) (to age 5), and the maths section of China's [guide for ages 3–6](http://www.moe.gov.cn/srcsite/A06/s3327/201210/t20121009_143254.html).
 
+**Money, read in January 2027:** the spending and saving standards for grades 4 and 8 in the [National Standards for Personal Financial Education](https://files.consumerfinance.gov/f/documents/2021_Natl_Standards_Downloadable_final.pdf) (2021), and the US Consumer Financial Protection Bureau's advice for [ages 3–5](https://www.consumerfinance.gov/consumer-tools/money-as-you-grow/young-children/) and [6–12](https://www.consumerfinance.gov/consumer-tools/money-as-you-grow/school-age-children-preteens/).
+
 **Second-hand only:** China's 2022 primary standards are published as scans, so the notes on grades 1–2 come from teachers' summaries.
 
 ## Count & Balance
@@ -57,6 +59,19 @@ Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, gra
 | 4 Read a Ruler | 7–8 | 2.MD.1 |
 | 5 Count Coins, 6 Making Change | 7–8 | 2.MD.8 |
 
+## Little Shop
+
+The national money standards start at the end of grade 4 (9–10), so the younger levels are first steps towards them. CFPB is advice for parents, not a standard.
+
+| Level | Expected | Source |
+|---|---|---|
+| 1 Can I Buy It? | comparing numbers by 5–6; choosing when you spend is advised from 3–5 | K.CC.6, CFPB |
+| 2 Need or Want | advised from 3–5 | CFPB |
+| 3 Pick Two | by 9–10; adding within 20 is 6–7 | Spending 4-1c, 4-3; 1.OA.6 |
+| 4 Save Up | by 9–10; the division is 8–9 | Saving 4-1, 4-2a; 3.OA.3 |
+| 5 Better Buy | comparing prices is advised from 6–12; weighing price as a buyer is by 13–14, so this is early and the numbers are small | CFPB, Spending 8-2 |
+| 6 Plan the Money | a budget is by 13–14; the steps are 8–9 | Spending 8-1b; 3.OA.8 |
+
 ## Pattern Train
 
 | Level | Expected | Source |
@@ -90,12 +105,13 @@ Not yet compared with the standards level by level.
 
 ## Where ages 3–5 stop
 
-Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2, Coins & Rulers 2. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
+Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2, Coins & Rulers 2, Little Shop 2. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
 
 ## Gaps
 
 - Clock: reading times to the minute (8–9).
 - Hundreds, and adding within 1,000 (7–9).
 - Money: notes, and amounts over a dollar (7–8). Measuring: weight, liquids, area and perimeter (8–9).
+- Money: earning, banks and interest, ways to pay, and how ads and friends affect what we buy (by 9–10).
 - Writing letters, numbers and characters (from about 4).
 - Reading passages longer than a sentence (from 6–7).

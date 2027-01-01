@@ -7,6 +7,7 @@ import { generateMeasureRound } from '../games/measure/engine';
 import { generateNumbersRound } from '../games/numbers/engine';
 import { generatePatternRound } from '../games/patterns/engine';
 import { generateShapesRound } from '../games/shapes/engine';
+import { generateShopRound } from '../games/shop/engine';
 import { generateSortingRound, KINDS } from '../games/sorting/engine';
 import { generateTalkRound } from '../games/talk/engine';
 import { OFF_SCREEN_IDEAS } from '../shared/endings';
@@ -72,6 +73,7 @@ describe('Languages', () => {
           generateSortingRound(Math.min(tier, 6)).prompt,
           ...(generateSortingRound(Math.min(tier, 6)).clues ?? []),
           generateMeasureRound(Math.min(tier, 6)).prompt,
+          generateShopRound(Math.min(tier, 6)).prompt,
           generateTalkRound(Math.min(tier, 5)).spokenPrompt,
           generateTalkRound(Math.min(tier, 5)).spokenAnswer,
         ];

@@ -1,6 +1,6 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk' | 'measure';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk' | 'measure' | 'shop';
 
 export interface StageConfig {
   id: StageId;
@@ -233,6 +233,29 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'measuring with a ruler',
       'counting a handful of coins',
       'working out change and how much more is needed',
+    ],
+  },
+  {
+    id: 'shop',
+    topic: 'math',
+    name: 'Little Shop',
+    shortName: 'Shop',
+    intro: 'Choose, save, and plan with money',
+    accent: '#b5522b',
+    softBg: '#fbf0ea',
+    devPort: 5303,
+    minStage: 'early',
+    maxTier: 6,
+    defaultTierByStage: { early: 1, emerging: 2, independent: 4, sharp: 5 },
+    earlyTopTier: 2,
+    tierLabels: ['Can I Buy It?', 'Need or Want', 'Pick Two', 'Save Up', 'Better Buy', 'Plan the Money'],
+    skills: [
+      'telling whether there is enough money',
+      'telling needs from wants',
+      'choosing things that fit the money there is',
+      'working out how long saving up takes',
+      'finding the lowest price for each one',
+      'planning money to save, share, and spend',
     ],
   },
   {

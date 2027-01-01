@@ -23,6 +23,7 @@ import {
 import { useTheme, type ThemeMode } from '../shared/theme';
 import { BackupSection } from './BackupSection';
 import { LevelsPage } from './LevelsPage';
+import { MoneyTipsSection } from './MoneyTipsSection';
 import { ProgressSection } from './ProgressSection';
 import { StandardsSection } from './StandardsSection';
 
@@ -93,6 +94,16 @@ function GameArt({ id }: { id: GameId }) {
           <circle cx="53" cy="29" r="13" fill="#d5d8dc" stroke="#2c2a29" strokeWidth="2.5" />
           <rect x="8" y="48" width="64" height="20" rx="4" fill="#f2c84b" stroke="#2c2a29" strokeWidth="2.5" />
           <path d="M18 48v9M29 48v6M40 48v9M51 48v6M62 48v9" stroke="#2c2a29" strokeWidth="2.5" />
+        </svg>
+      );
+    case 'shop':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <path d="M16 34V68H64V34" fill="#f7e3c5" stroke="#2c2a29" strokeWidth="2.5" />
+          <path d="M14 12H66L72 32H8z" fill="#e07a5f" stroke="#2c2a29" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M29 12L25 32H40V12zM53 12H66L72 32H56z" fill="#fff" stroke="#2c2a29" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="40" cy="50" r="11" fill="#f2c84b" stroke="#2c2a29" strokeWidth="2.5" />
+          <path d="M40 43l2 4.5 5 .6-3.7 3.3 1 4.8-4.3-2.4-4.3 2.4 1-4.8-3.7-3.3 5-.6z" fill="#fff3c4" stroke="#2c2a29" strokeWidth="1.2" strokeLinejoin="round" />
         </svg>
       );
     case 'chinese':
@@ -540,6 +551,8 @@ export function HubApp() {
           <ProgressSection profileId={active.id} stage={active.stage} name={childName(active)} />
 
           <StandardsSection stage={active.stage} />
+
+          <MoneyTipsSection stage={active.stage} />
 
           {/* Session limit ("Quietly" timer) */}
           <div className="parent-section">

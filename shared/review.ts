@@ -127,6 +127,21 @@ export const KIND_NAMES = {
     change: 'change from a dollar',
     more: 'how much more money is needed',
   },
+  shop: {
+    enough: 'what there is enough money for',
+    'too-much': 'what costs too much',
+    need: 'things we need',
+    want: 'things that are nice to have',
+    'to-10': 'choosing with up to 10 coins',
+    'to-20': 'choosing with up to 20 coins',
+    nothing: 'saving up from nothing',
+    some: 'saving up with some already saved',
+    packs: 'comparing packs',
+    single: 'comparing one with a pack',
+    jars: 'saving, sharing and spending',
+    half: 'saving half',
+    party: 'planning a party',
+  },
   talk: {
     want: 'saying what someone wants',
     feel: 'saying how someone feels',
@@ -172,6 +187,7 @@ const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
     tier <= 3 ? t("{h} o'clock", { h: key.split(':')[0] }) : (kindName(KIND_NAMES.clock, key) ?? key),
   measure: (tier, key) =>
     tier === 2 ? t('measuring {n} blocks', { n: key }) : (kindName(KIND_NAMES.measure, key) ?? key),
+  shop: (_tier, key) => kindName(KIND_NAMES.shop, key) ?? key,
   talk: (tier, key) => {
     if (tier >= 4) return kindName(KIND_NAMES.talk, key) ?? key;
     return Object.hasOwn(TALK_WORDS, key) ? `“${t(TALK_WORDS[key as keyof typeof TALK_WORDS].label)}”` : key;
