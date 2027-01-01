@@ -1,7 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBackup, parseBackup } from '../shared/backup';
 import { DEFAULT_ROUND_LIMIT, getActiveProfile, loadProfileStore, PROFILES_KEY, saveProfileStore } from '../shared/profiles';
-import { incrementSessionRound, isSessionLimitReached, resetSession, SESSION_BREAK_MS } from '../shared/session';
+import {
+  addPlayTime,
+  incrementSessionRound,
+  isSessionLimitReached,
+  isTimeUp,
+  LAST_ROUND_MS,
+  minutesLeft,
+  resetSession,
+  SESSION_BREAK_MS,
+} from '../shared/session';
 
 const storage = () => {
   const data = new Map<string, string>();
@@ -15,7 +24,6 @@ const storage = () => {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal('localStorage', storage());
-  vi.stubGlobal('sessionStorage', storage());
   vi.stubGlobal('window', new EventTarget());
 });
 afterEach(() => {
@@ -58,5 +66,47 @@ describe('Calm ending', () => {
     expect(isSessionLimitReached('a', 1)).toBe(true);
     resetSession('a');
     expect(isSessionLimitReached('a', 1)).toBe(false);
+  });
+});
+
+describe('Time limit', () => {
+  const MINUTE = 60_000;
+
+  it('is off until a grown-up picks one, and is kept through a backup', () => {
+    limitFor({});
+    expect(getActiveProfile().sessionMinutes).toBe(0);
+    limitFor({ sessionMinutes: 15 });
+    expect(parseBackup(JSON.stringify(createBackup()))!.profiles.profiles[0].sessionMinutes).toBe(15);
+    expect(isTimeUp('a', 0)).toBe(false);
+  });
+
+  it('lets a round that has started be finished', () => {
+    addPlayTime('a', 9 * MINUTE);
+    incrementSessionRound('a');
+    expect(minutesLeft('a', 10)).toBe(1);
+    addPlayTime('a', MINUTE);
+    expect(minutesLeft('a', 10)).toBe(0);
+    expect(isTimeUp('a', 10)).toBe(false);
+    incrementSessionRound('a');
+    expect(isTimeUp('a', 10)).toBe(true);
+  });
+
+  it('does not wait for ever for a round, or at all where there are none', () => {
+    addPlayTime('a', 10 * MINUTE);
+    expect(isTimeUp('a', 10, false)).toBe(true);
+    addPlayTime('a', LAST_ROUND_MS - 1);
+    expect(isTimeUp('a', 10)).toBe(false);
+    addPlayTime('a', 1);
+    expect(isTimeUp('a', 10)).toBe(true);
+  });
+
+  it('is counted for each child, and starts again after a break or when a grown-up says so', () => {
+    addPlayTime('a', 20 * MINUTE);
+    addPlayTime('b', 4 * MINUTE);
+    expect([minutesLeft('a', 10), minutesLeft('b', 10)]).toEqual([0, 6]);
+    resetSession('a');
+    expect([minutesLeft('a', 10), minutesLeft('b', 10)]).toEqual([10, 6]);
+    vi.advanceTimersByTime(SESSION_BREAK_MS);
+    expect(minutesLeft('b', 10)).toBe(10);
   });
 });

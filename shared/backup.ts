@@ -79,6 +79,7 @@ function readProfile(raw: unknown): ChildProfile | null {
     stage: known.id,
     speechEnabled: raw.speechEnabled !== false,
     sessionRoundLimit: wholeNumber(raw.sessionRoundLimit, 100),
+    sessionMinutes: wholeNumber(raw.sessionMinutes, 120),
     ...(raw.limitChosen === true && { limitChosen: true }),
     hiddenGames: PAGE_IDS.filter((g) => Array.isArray(raw.hiddenGames) && raw.hiddenGames.includes(g)),
     stickers: Array.isArray(raw.stickers)

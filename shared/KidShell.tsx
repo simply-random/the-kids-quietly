@@ -1,13 +1,12 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { getSoundMode, kidSfx, setQuiet, setSoundMode, speakCalm, type SoundMode } from './audio';
-import { pickIdea } from './endings';
+import { CalmEnding, TimeLeft, useCalmSession } from './CalmEnding';
 import { t, tx, useLang } from './i18n';
 import { KidIcon, StickerSvg } from './Icons';
-import { ParentGate } from './ParentGate';
 import { ALL_LEVELS_HASH, practiceTier } from './practice';
-import { childName, useProfiles } from './profiles';
+import { useProfiles } from './profiles';
 import { registerOfflineSW, reloadWhenRestored } from './pwa';
-import { isSessionLimitReached, loadSession, resetSession } from './session';
+import { loadSession } from './session';
 import { getGameMeta, STAGES, type GameId } from './stages';
 import { useTheme } from './theme';
 
@@ -67,8 +66,6 @@ export function KidShell({
   const meta = getGameMeta(gameId);
 
   const [soundMode, setSoundState] = useState<SoundMode>(() => getSoundMode());
-  const [gateOpen, setGateOpen] = useState(false);
-  const [idea] = useState(() => pickIdea(active.stage));
 
   useEffect(() => {
     registerOfflineSW('game');
@@ -79,14 +76,13 @@ export function KidShell({
   }, [meta.name]);
 
   const sessionState = loadSession(active.id);
-  const limit = active.sessionRoundLimit;
-  const limitReached = isSessionLimitReached(active.id, limit);
+  const limit = active.sessionMinutes > 0 ? 0 : active.sessionRoundLimit;
+  const { over, restart } = useCalmSession(active);
 
   useEffect(() => {
-    if (limitReached) kidSfx.windDown();
     // The next round is already queued behind this screen: keep it from talking over it.
-    setQuiet(limitReached);
-  }, [limitReached]);
+    setQuiet(over);
+  }, [over]);
 
   const practicing = practiceTier(gameId) !== null;
   // Younger children go to the ordinary home page: All levels is behind the grown-up check for them.
@@ -183,6 +179,7 @@ export function KidShell({
         </p>
       )}
 
+      <TimeLeft child={active} />
       {limit > 0 && (
         <div className="kid-session-dots" aria-label={t('{n} of {total} rounds', { n: sessionState.roundsPlayed, total: limit })}>
           {Array.from({ length: limit }, (_, i) => (
@@ -204,43 +201,7 @@ export function KidShell({
         {children}
       </main>
 
-      {limitReached && (
-        <div className="kid-winddown" role="dialog" aria-modal="true" aria-label={t('All done for now')}>
-          <div className="kid-winddown-card">
-            <KidIcon name="moon" size={60} />
-            <h2>{t('All done for now')}</h2>
-            <p>
-              {limit === 1
-                ? t('{name} played 1 calm round. Time for a little break.', { name: childName(active) })
-                : t('{name} played {n} calm rounds. Time for a little break.', { name: childName(active), n: limit })}
-            </p>
-            <p className="kid-winddown-idea">
-              <strong>{t('Something to try next')}</strong>
-              {tx(idea)}
-            </p>
-            <a href={hubHref} className="tkq-btn tkq-btn--primary" style={{ width: '100%', textDecoration: 'none' }}>
-              {t('Back to Home')}
-            </a>
-            <button
-              type="button"
-              className="tkq-btn"
-              style={{ width: '100%' }}
-              onClick={() => setGateOpen(true)}
-            >
-              {t('Grown-up: Add more rounds')}
-            </button>
-          </div>
-        </div>
-      )}
-
-      <ParentGate
-        open={gateOpen}
-        onClose={() => setGateOpen(false)}
-        onUnlock={() => {
-          resetSession(active.id);
-          setGateOpen(false);
-        }}
-      />
+      {over && <CalmEnding child={active} hubHref={hubHref} onRestart={restart} />}
     </div>
   );
 }

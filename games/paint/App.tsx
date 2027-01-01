@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { kidSfx } from '../../shared/audio';
 import { keepDrawing, loadDrawings, throwAway, type Mark, type Spot } from '../../shared/drawings';
+import { CalmEnding, TimeLeft, useCalmSession } from '../../shared/CalmEnding';
 import { t, useLang } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { getHubHref } from '../../shared/KidShell';
@@ -20,6 +21,7 @@ export function PaintApp() {
   const [size, setSize] = useState<(typeof SIZES)[number]>(SIZES[1]);
   const [steps, setSteps] = useState<readonly Step[]>([]);
   const { store, active } = useProfiles();
+  const { over, restart } = useCalmSession(active, false);
   const [keptOpen, setKeptOpen] = useState(false);
   const [drawings, setDrawings] = useState(() => loadDrawings(active.id));
   /** The paper as it was last kept or opened, so the same drawing is not kept twice. */
@@ -28,6 +30,7 @@ export function PaintApp() {
   /** Lines being drawn now, one for each finger. */
   const drawing = useRef(new Map<number, Mark>());
   useStillPage(canvas);
+  const canKeep = visible(steps).length > 0 && steps !== keptSteps;
 
   const title = t('Free Drawing');
   useEffect(() => {
@@ -132,6 +135,7 @@ export function PaintApp() {
         </div>
       </header>
 
+      <TimeLeft child={active} />
       <canvas
         ref={canvas}
         className="paint-paper"
@@ -197,10 +201,19 @@ export function PaintApp() {
         </div>
       </div>
 
+      {over && (
+        <CalmEnding child={active} hubHref={getHubHref()} onRestart={restart}>
+          {canKeep && (
+            <button type="button" className="tkq-btn" style={{ width: '100%' }} onClick={() => setKeptOpen(true)}>
+              {t('Keep this drawing')}
+            </button>
+          )}
+        </CalmEnding>
+      )}
       <Kept
         open={keptOpen}
         drawings={drawings}
-        canKeep={visible(steps).length > 0 && steps !== keptSteps}
+        canKeep={canKeep}
         onKeep={() => {
           const box = canvas.current!.getBoundingClientRect();
           const kept = keepDrawing(active.id, visible(steps), box.height / box.width, store.profiles.map((p) => p.id));

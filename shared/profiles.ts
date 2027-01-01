@@ -24,6 +24,8 @@ export interface ChildProfile {
   speechEnabled: boolean;
   /** Rounds before a session ends calmly (0 = unlimited). */
   sessionRoundLimit: number;
+  /** Minutes before a session ends calmly, instead of rounds (0 = go by rounds). */
+  sessionMinutes: number;
   /** A grown-up picked the limit. Without this, 0 is only the old default, not a choice. */
   limitChosen?: boolean;
   /** Cards a parent has taken off the home page. */
@@ -47,6 +49,7 @@ const DEFAULT_PROFILE: ChildProfile = {
   stage: 'early',
   speechEnabled: true,
   sessionRoundLimit: DEFAULT_ROUND_LIMIT,
+  sessionMinutes: 0,
   hiddenGames: [],
   stickers: [],
 };

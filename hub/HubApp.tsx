@@ -8,7 +8,7 @@ import { forgetProfile, getInitialTier, resetTiersForStage, setManualTier } from
 import { ALL_LEVELS_HASH } from '../shared/practice';
 import { ParentGate } from '../shared/ParentGate';
 import { SOUND_LABELS } from '../shared/KidShell';
-import { AVATARS, childName, useProfiles, type AvatarId } from '../shared/profiles';
+import { AVATARS, childName, useProfiles, type AvatarId, type ChildProfile } from '../shared/profiles';
 import { registerOfflineSW, reloadWhenRestored } from '../shared/pwa';
 import { resetSession } from '../shared/session';
 import {
@@ -292,6 +292,21 @@ export function HubApp() {
       </a>
     );
   };
+
+  const limitChip = (label: string, chosen: boolean, limit: Partial<ChildProfile>) => (
+    <button
+      key={label}
+      type="button"
+      className={`parent-chip${chosen ? ' is-active' : ''}`}
+      aria-pressed={chosen}
+      onClick={() => {
+        updateActive(limit);
+        resetSession(active.id);
+      }}
+    >
+      {label}
+    </button>
+  );
 
   /** Neither of these is a game: they have no level. */
   const freeDrawingTile = (
@@ -603,22 +618,31 @@ export function HubApp() {
           <div className="parent-section">
             <span className="parent-label">{t('Calm Session Limit')}</span>
             <div className="parent-pill-row">
-              {[3, 5, 8, 0].map((lim) => (
-                <button
-                  key={lim}
-                  type="button"
-                  className={`parent-chip${active.sessionRoundLimit === lim ? ' is-active' : ''}`}
-                  onClick={() => {
-                    updateActive({ sessionRoundLimit: lim, limitChosen: true });
-                    resetSession(active.id);
-                  }}
-                >
-                  {lim === 0 ? t('Unlimited') : t('{n} rounds', { n: lim })}
-                </button>
-              ))}
+              {[3, 5, 8].map((n) =>
+                limitChip(t('{n} rounds', { n }), !active.sessionMinutes && active.sessionRoundLimit === n, {
+                  sessionMinutes: 0,
+                  sessionRoundLimit: n,
+                  limitChosen: true,
+                }),
+              )}
+            </div>
+            <div className="parent-pill-row">
+              {[5, 10, 15, 20, 30].map((n) =>
+                limitChip(t('{n} minutes', { n }), active.sessionMinutes === n, { sessionMinutes: n }),
+              )}
+            </div>
+            <div className="parent-pill-row">
+              {limitChip(t('Unlimited'), !active.sessionMinutes && !active.sessionRoundLimit, {
+                sessionMinutes: 0,
+                sessionRoundLimit: 0,
+                limitChosen: true,
+              })}
             </div>
             <p className="parent-note">
               {t('Then the game says “All done for now” and suggests something to do away from the screen. An hour’s break starts a new session.')}
+            </p>
+            <p className="parent-note">
+              {t('Minutes count in games and Free Drawing while they are on the screen. A round that has started can still be finished, for up to 2 minutes. Talking Board always stays open.')}
             </p>
           </div>
 

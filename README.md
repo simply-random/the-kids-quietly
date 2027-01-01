@@ -65,7 +65,7 @@ Twelve short stories of four pictures each, about ordinary days: a lost teddy, a
 
 Lines are lists of points in a 300 × 300 box (`games/draw/paths.ts`), all drawn by us. `follow` in `engine.ts` moves along a line with the finger: a wobble, a lifted finger or a cut corner is fine, jumping ahead is not. Tapping along the line works too, for children who cannot drag. Nothing is marked wrong; wandering far off only affects how soon the level changes. Ages 3–5 stop before letters. Level 5 follows mainland Chinese stroke order.
 
-Free Drawing has no rounds, stickers or session limit. A child can keep up to six drawings (`shared/drawings.ts`). They stay on the device as lines, not images, and are not in backups.
+Free Drawing has no rounds or stickers, and only a time limit ends it. A child can keep up to six drawings (`shared/drawings.ts`). They stay on the device as lines, not images, and are not in backups.
 
 ## Talking Board
 
@@ -83,7 +83,9 @@ The All Levels button on the home page lists every level of every game that is n
 
 ## Calm Endings
 
-A session ends after 5 rounds unless a parent picks 3, 8 or unlimited, and suggests something to do off-screen (`shared/endings.ts`). A new session starts after an hour's break.
+A session ends after 5 rounds unless a parent picks 3, 8, a time (5 to 30 minutes) or unlimited, and suggests something to do off-screen (`shared/endings.ts`). A new session starts after an hour's break; closing the app does not start one (`shared/session.ts`).
+
+Time counts only while a game or Free Drawing is on the screen (`shared/CalmEnding.tsx`). When it is up, a round that has started can be finished, for two more minutes at most. Free Drawing stops at once and offers to keep the drawing. Talking Board is never counted or closed.
 
 ## Languages
 
