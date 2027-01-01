@@ -7,6 +7,7 @@ import { generateMeasureRound } from '../games/measure/engine';
 import { generateNumbersRound } from '../games/numbers/engine';
 import { generateShopRound } from '../games/shop/engine';
 import { generateSortingRound } from '../games/sorting/engine';
+import { generateStoryRound } from '../games/story/engine';
 import { generateTalkRound } from '../games/talk/engine';
 import { generatePatternRound } from '../games/patterns/engine';
 import { createBackup, parseBackup } from '../shared/backup';
@@ -119,6 +120,7 @@ describe('Asking for something again', () => {
     shop: (tier: number, want?: string) => generateShopRound(tier, undefined, Math.random, want),
     draw: (tier: number, want?: string) => generateDrawRound(tier, undefined, Math.random, want),
     sorting: (tier: number, want?: string) => generateSortingRound(tier, Math.random, want),
+    story: (tier: number, want?: string) => generateStoryRound(tier, undefined, Math.random, want),
     talk: (tier: number, want?: string) => generateTalkRound(tier, undefined, Math.random, want),
     patterns: (tier: number, want?: string) => generatePatternRound(tier, Math.random, want),
   };

@@ -10,6 +10,7 @@ import { generatePatternRound } from '../games/patterns/engine';
 import { generateShapesRound } from '../games/shapes/engine';
 import { generateShopRound } from '../games/shop/engine';
 import { generateSortingRound, KINDS } from '../games/sorting/engine';
+import { generateStoryRound, spokenStep } from '../games/story/engine';
 import { generateTalkRound } from '../games/talk/engine';
 import { OFF_SCREEN_IDEAS } from '../shared/endings';
 import { getLang, setLang, t, tx } from '../shared/i18n';
@@ -76,6 +77,7 @@ describe('Languages', () => {
           generateMeasureRound(Math.min(tier, 6)).prompt,
           generateShopRound(Math.min(tier, 6)).prompt,
           generateDrawRound(Math.min(tier, 5)).prompt,
+          ...[generateStoryRound(Math.min(tier, 5))].flatMap((r) => r.steps.map((s) => spokenStep(r, s))),
           generateTalkRound(Math.min(tier, 5)).spokenPrompt,
           generateTalkRound(Math.min(tier, 5)).spokenAnswer,
         ];

@@ -1,21 +1,29 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { kidSfx } from '../../shared/audio';
+import { keepDrawing, loadDrawings, throwAway, type Mark, type Spot } from '../../shared/drawings';
 import { t, useLang } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
 import { getHubHref } from '../../shared/KidShell';
+import { useProfiles } from '../../shared/profiles';
 import { registerOfflineSW, reloadWhenRestored } from '../../shared/pwa';
 import { FREE_DRAWING } from '../../shared/stages';
 import { useStillPage } from '../../shared/stillPage';
 import { useTheme } from '../../shared/theme';
-import { COLORS, paint, SIZES, visible, type Mark, type Spot, type Step } from './sheet';
+import { Kept } from './Kept';
+import { COLORS, paint, SIZES, visible, type Step } from './sheet';
 
-/** Paper and crayons, not a game: nothing is right or wrong, counted or saved. */
+/** Paper and crayons, not a game: nothing is right or wrong, or counted. A drawing stays only if the child keeps it. */
 export function PaintApp() {
   useTheme();
   useLang();
   const [color, setColor] = useState<(typeof COLORS)[number]>(COLORS[0]);
   const [size, setSize] = useState<(typeof SIZES)[number]>(SIZES[1]);
   const [steps, setSteps] = useState<readonly Step[]>([]);
+  const { store, active } = useProfiles();
+  const [keptOpen, setKeptOpen] = useState(false);
+  const [drawings, setDrawings] = useState(() => loadDrawings(active.id));
+  /** The paper as it was last kept or opened, so the same drawing is not kept twice. */
+  const [keptSteps, setKeptSteps] = useState<readonly Step[] | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   /** Lines being drawn now, one for each finger. */
   const drawing = useRef(new Map<number, Mark>());
@@ -79,6 +87,21 @@ export function PaintApp() {
           <button
             type="button"
             className="kid-icon-btn"
+            onClick={() => {
+              kidSfx.tap();
+              setDrawings(loadDrawings(active.id));
+              setKeptOpen(true);
+            }}
+            aria-label={t('My drawings')}
+            title={t('My drawings')}
+          >
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 3H21V16H7Z M17 20H3V8 M7 14L12 9L15 12L17 10L21 14" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="kid-icon-btn"
             disabled={steps.length === 0}
             onClick={() => {
               kidSfx.tap();
@@ -97,7 +120,7 @@ export function PaintApp() {
             disabled={visible(steps).length === 0}
             onClick={() => {
               kidSfx.tap();
-              setSteps([...steps, 'clear']);
+              setSteps([...steps, []]);
             }}
             aria-label={t('New paper')}
             title={t('New paper')}
@@ -173,6 +196,32 @@ export function PaintApp() {
           ))}
         </div>
       </div>
+
+      <Kept
+        open={keptOpen}
+        drawings={drawings}
+        canKeep={visible(steps).length > 0 && steps !== keptSteps}
+        onKeep={() => {
+          const box = canvas.current!.getBoundingClientRect();
+          const kept = keepDrawing(active.id, visible(steps), box.height / box.width, store.profiles.map((p) => p.id));
+          if (kept) {
+            setKeptSteps(steps);
+            setDrawings(loadDrawings(active.id));
+          }
+          return kept;
+        }}
+        onOpen={(d) => {
+          const next = [...steps, d.marks];
+          setSteps(next);
+          setKeptSteps(next);
+          setKeptOpen(false);
+        }}
+        onThrowAway={(d) => {
+          throwAway(active.id, d.id);
+          setDrawings(loadDrawings(active.id));
+        }}
+        onClose={() => setKeptOpen(false)}
+      />
     </div>
   );
 }

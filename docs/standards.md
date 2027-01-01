@@ -111,13 +111,25 @@ China's guide for ages 3–6 warns against teaching characters early by drill, s
 
 Read in January 2027: CDC milestones for [3](https://www.cdc.gov/act-early/milestones/3-years.html), [4](https://www.cdc.gov/act-early/milestones/4-years.html) and [5 years](https://www.cdc.gov/act-early/milestones/5-years.html), and the Common Core pages for [kindergarten](https://www.thecorestandards.org/ELA-Literacy/L/K/) and [grade 1](https://www.thecorestandards.org/ELA-Literacy/L/1/) language. Tracing with a finger is not the same as writing with a pencil, so this helps with shapes and stroke order but does not replace paper. Levels 4 and 5 have 62 letters and numbers and 20 characters.
 
+## Story Time
+
+| Level | Expected | Source |
+|---|---|---|
+| 1 How They Feel | how characters respond to events 7–8; with pictures and simple words, this is a first step | RL.2.3 |
+| 2 What They Say | no standard found; our judgement | |
+| 3 What Comes Next | tells what comes next in a well-known story by 4; ours are new to the child, so harder | CDC, 4 years |
+| 4 Put in Order | tells a story with at least two events by 5; retells familiar stories, with help, at 5–6 | CDC, 5 years; RL.K.2 |
+| 5 Why It Happened | answers simple questions about a story by 5; answers “why” questions, and recounts stories, at 7–8 | CDC, 5 years; RL.2.1, RL.2.2 |
+
+Read in January 2027: the CDC pages above, and the Common Core reading pages for [kindergarten](https://www.thecorestandards.org/ELA-Literacy/RL/K/) and [grade 2](https://www.thecorestandards.org/ELA-Literacy/RL/2/). The stories are read aloud and are four sentences or so, far shorter than what children read at 7–8.
+
 ## Say It with Pictures
 
 Not yet compared with the standards level by level.
 
 ## Where ages 3–5 stop
 
-Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2, Coins & Rulers 2, Little Shop 2, Trace & Draw 3. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
+Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Story Time 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2, Coins & Rulers 2, Little Shop 2, Trace & Draw 3. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
 
 ## Gaps
 

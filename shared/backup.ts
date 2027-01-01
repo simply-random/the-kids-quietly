@@ -3,7 +3,7 @@ import { getLang, LANGUAGES, type Lang } from './i18n';
 import { loadStore, MASTERY_KEY, MASTERY_VERSION, migrateFrom, RECENT_ROUNDS_KEPT, type MasteryRecord, type MasteryStore } from './mastery';
 import { AVATARS, loadProfileStore, MAX_STICKERS, PROFILES_KEY, type ChildProfile, type ProfileStore } from './profiles';
 import { MAX_REVIEW_ITEMS, REVIEW_GAPS, REVIEW_KEY_PATTERN } from './review';
-import { GAME_CATALOG, STAGE_LIST, type GameId } from './stages';
+import { GAME_CATALOG, PAGE_IDS, STAGE_LIST, type GameId } from './stages';
 import { THEME_KEY, type ThemeMode } from './theme';
 
 const APP_ID = 'the-kids-quietly';
@@ -80,7 +80,7 @@ function readProfile(raw: unknown): ChildProfile | null {
     speechEnabled: raw.speechEnabled !== false,
     sessionRoundLimit: wholeNumber(raw.sessionRoundLimit, 100),
     ...(raw.limitChosen === true && { limitChosen: true }),
-    hiddenGames: GAME_CATALOG.map((g) => g.id).filter((g) => Array.isArray(raw.hiddenGames) && raw.hiddenGames.includes(g)),
+    hiddenGames: PAGE_IDS.filter((g) => Array.isArray(raw.hiddenGames) && raw.hiddenGames.includes(g)),
     stickers: Array.isArray(raw.stickers)
       ? raw.stickers.filter((s): s is string => typeof s === 'string').slice(-MAX_STICKERS)
       : [],

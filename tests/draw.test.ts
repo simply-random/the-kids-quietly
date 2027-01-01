@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { follow, generateDrawRound, heading, isAstray, isDone, missesFrom, NOT_YET, REACH } from '../games/draw/engine';
 import { CHARACTERS, distance, LETTERS, PICTURES, ROADS, SHAPES, type Pt, type Stroke } from '../games/draw/paths';
-import { visible, type Mark, type Step } from '../games/paint/sheet';
+import type { Mark } from '../shared/drawings';
+import { visible, type Step } from '../games/paint/sheet';
 
 const ALL: [name: string, tier: number, strokes: readonly Stroke[]][] = [
   ...Object.entries(ROADS).map(([k, s]): [string, number, readonly Stroke[]] => [k, 1, [s]]),
@@ -117,7 +118,7 @@ describe('Free drawing', () => {
   const mark = (color: string): Mark => ({ color, width: 0.04, points: [[0, 0]] });
 
   it('brings back a picture that was wiped by accident', () => {
-    const steps: Step[] = [mark('a'), mark('b'), 'clear', mark('c')];
+    const steps: Step[] = [mark('a'), mark('b'), [], mark('c')];
     expect(visible(steps).map((m) => m.color)).toEqual(['c']);
     expect(visible(steps.slice(0, 3))).toEqual([]);
     expect(visible(steps.slice(0, 2)).map((m) => m.color)).toEqual(['a', 'b']);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getSoundMode, kidSfx, setSoundMode, useMandarinVoiceMissing, type SoundMode } from '../shared/audio';
 import { closeDialog, openDialog } from '../shared/dialog';
+import { forgetDrawings } from '../shared/drawings';
 import { LANGUAGES, setLang, t, tx, useLang } from '../shared/i18n';
 import { AvatarSvg, KidIcon, StickerSvg } from '../shared/Icons';
 import { forgetProfile, getInitialTier, resetTiersForStage, setManualTier } from '../shared/mastery';
@@ -15,10 +16,12 @@ import {
   STAGE_LIST,
   STAGES,
   FREE_DRAWING,
+  PAGE_IDS,
   TALK_BOARD,
   TOPICS,
   type GameCatalogEntry,
   type GameId,
+  type PageId,
   type StageId,
 } from '../shared/stages';
 import { useTheme, type ThemeMode } from '../shared/theme';
@@ -141,6 +144,16 @@ function GameArt({ id }: { id: GameId }) {
           <path d="M34 30v2M46 30v2M32 38c4 6 12 6 16 0" fill="none" stroke="#2c2a29" strokeWidth="3" strokeLinecap="round" />
         </svg>
       );
+    case 'story':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <path d="M40 22C30 14 18 13 8 16V62C18 59 30 60 40 68C50 60 62 59 72 62V16C62 13 50 14 40 22Z" fill="#fff" stroke="#9c4668" strokeWidth="5" strokeLinejoin="round" />
+          <path d="M40 22V67" stroke="#9c4668" strokeWidth="3" />
+          <circle cx="24" cy="31" r="6" fill="#eab308" />
+          <path d="M14 51C20 40 27 42 33 52Z" fill="#3d9970" />
+          <path d="M47 33C53 30 59 29 65 30M47 42C53 39 59 38 65 39M47 51C51 49 55 48 59 48" fill="none" stroke="#2c2a29" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
     case 'echo':
       return (
         <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
@@ -236,7 +249,7 @@ export function HubApp() {
     }
   };
 
-  const toggleGameHidden = (gameId: GameId) => {
+  const toggleGameHidden = (gameId: PageId) => {
     const hidden = active.hiddenGames.includes(gameId)
       ? active.hiddenGames.filter((id) => id !== gameId)
       : [...active.hiddenGames, gameId];
@@ -280,7 +293,7 @@ export function HubApp() {
     );
   };
 
-  /** Neither of these is a game: they have no level, and cannot be hidden. */
+  /** Neither of these is a game: they have no level. */
   const freeDrawingTile = (
     <a
       href={getHref(FREE_DRAWING)}
@@ -381,12 +394,13 @@ export function HubApp() {
         </div>
       </header>
 
-      {visibleGames.length === 0 && (
+      {active.hiddenGames.length >= PAGE_IDS.length && (
         <p className="hub-empty">{t('All games are hidden. A grown-up can turn them back on.')}</p>
       )}
       {TOPICS.map((topic) => {
         const games = visibleGames.filter((g) => g.topic === topic.id);
-        const extra = topic.id === TALK_BOARD.topic ? talkBoardTile : topic.id === FREE_DRAWING.topic ? freeDrawingTile : null;
+        const page = [TALK_BOARD, FREE_DRAWING].find((p) => p.topic === topic.id && !active.hiddenGames.includes(p.id));
+        const extra = page && (page.id === TALK_BOARD.id ? talkBoardTile : freeDrawingTile);
         if (games.length === 0 && !extra) return null;
         return (
           <section key={topic.id} className="hub-topic" aria-labelledby={`topic-${topic.id}`}>
@@ -544,6 +558,7 @@ export function HubApp() {
                     className="tkq-btn tkq-btn--danger"
                     onClick={() => {
                       forgetProfile(active.id);
+                      forgetDrawings(active.id);
                       deleteProfile(active.id);
                       setRemovingId(null);
                     }}
@@ -694,6 +709,18 @@ export function HubApp() {
                 </div>
               );
             })}
+            {[TALK_BOARD, FREE_DRAWING].map((page) => (
+              <div key={page.id} className="parent-game-row">
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: '0.9rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={!active.hiddenGames.includes(page.id)}
+                    onChange={() => toggleGameHidden(page.id)}
+                  />
+                  {tx(page.name)}
+                </label>
+              </div>
+            ))}
           </div>
 
           {/* Add another child */}

@@ -1,6 +1,9 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk' | 'measure' | 'shop' | 'draw';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk' | 'measure' | 'shop' | 'draw' | 'story';
+
+/** Every card on the home page: the games, and two pages that are not games. */
+export type PageId = GameId | 'board' | 'paint';
 
 export interface StageConfig {
   id: StageId;
@@ -318,6 +321,28 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     ],
   },
   {
+    id: 'story',
+    topic: 'words',
+    name: 'Story Time',
+    shortName: 'Stories',
+    intro: 'Help tell a short picture story',
+    accent: '#9c4668',
+    softBg: '#faeef3',
+    devPort: 5306,
+    minStage: 'early',
+    maxTier: 5,
+    defaultTierByStage: { early: 1, emerging: 3, independent: 5, sharp: 5 },
+    earlyTopTier: 3,
+    tierLabels: ['How They Feel', 'What They Say', 'What Comes Next', 'Put in Order', 'Why It Happened'],
+    skills: [
+      'telling how someone in a story feels',
+      'choosing what someone in a story could say',
+      'telling what comes next in a story',
+      'putting a story in order',
+      'saying why something happened in a story',
+    ],
+  },
+  {
     id: 'chinese',
     topic: 'words',
     name: 'Chinese Words',
@@ -430,10 +455,13 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
 ];
 
 /** The talking board has a page like the games, but no levels, rounds or progress. */
-export const TALK_BOARD = { id: 'board', topic: 'words', accent: '#2f6f9f', softBg: '#eaf2f8', devPort: 5301 } as const;
+export const TALK_BOARD = { id: 'board', name: 'Talking Board', topic: 'words', accent: '#2f6f9f', softBg: '#eaf2f8', devPort: 5301 } as const;
 
 /** Free drawing is the same kind of page. */
-export const FREE_DRAWING = { id: 'paint', topic: 'draw', accent: '#3f7be0', softBg: '#ecf2fd', devPort: 5305 } as const;
+export const FREE_DRAWING = { id: 'paint', name: 'Free Drawing', topic: 'draw', accent: '#3f7be0', softBg: '#ecf2fd', devPort: 5305 } as const;
+
+/** Every card a grown-up can hide. */
+export const PAGE_IDS: readonly PageId[] = [...GAME_CATALOG.map((g) => g.id), TALK_BOARD.id, FREE_DRAWING.id];
 
 export function getGameMeta(id: GameId): GameCatalogEntry {
   const found = GAME_CATALOG.find((g) => g.id === id);

@@ -171,6 +171,20 @@ export const KIND_NAMES = {
     sun: 'finishing a sun',
     cat: 'finishing a cat',
   },
+  story: {
+    teddy: 'the lost teddy story',
+    swing: 'the swing story',
+    tower: 'the tall tower story',
+    knee: 'the scraped knee story',
+    rain: 'the rainy walk story',
+    birthday: 'the birthday story',
+    storm: 'the thunder story',
+    picnic: 'the picnic story',
+    ball: 'the ball story',
+    puppy: 'the muddy puppy story',
+    thirsty: 'the water tap story',
+    shoes: 'the walk to school story',
+  },
   talk: {
     want: 'saying what someone wants',
     feel: 'saying how someone feels',
@@ -218,6 +232,7 @@ const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
     tier === 2 ? t('measuring {n} blocks', { n: key }) : (kindName(KIND_NAMES.measure, key) ?? key),
   shop: (_tier, key) => kindName(KIND_NAMES.shop, key) ?? key,
   draw: (tier, key) => (tier >= 4 ? t('writing {what}', { what: key }) : (kindName(KIND_NAMES.draw, key) ?? key)),
+  story: (_tier, key) => kindName(KIND_NAMES.story, key) ?? key,
   talk: (tier, key) => {
     if (tier >= 4) return kindName(KIND_NAMES.talk, key) ?? key;
     return Object.hasOwn(TALK_WORDS, key) ? `“${t(TALK_WORDS[key as keyof typeof TALK_WORDS].label)}”` : key;

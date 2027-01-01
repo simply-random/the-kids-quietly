@@ -1,14 +1,12 @@
-export type Spot = readonly [x: number, y: number];
+import type { Mark } from '../../shared/drawings';
 
-export interface Mark {
-  color: string;
-  /** Part of the paper's width, so a drawing keeps its looks when the screen turns. */
-  width: number;
-  points: Spot[];
-}
+/**
+ * A line, or a list of lines that replaces the whole paper: none for a clean sheet, or a kept drawing.
+ * Being steps, those can be undone too, so nothing is lost by accident.
+ */
+export type Step = Mark | readonly Mark[];
 
-/** Each wiping of the paper is a step too, so a picture cleared by accident can be brought back. */
-export type Step = Mark | 'clear';
+const isSheet = (s: Step): s is readonly Mark[] => Array.isArray(s);
 
 export const PAPER = '#ffffff';
 export const COLORS = [
@@ -26,9 +24,9 @@ export const SIZES = [
   { id: 'thick', name: 'Thick line', width: 0.04 },
 ] as const;
 
-/** What is on the paper now: everything since it was last wiped. */
+/** What is on the paper now. */
 export const visible = (steps: readonly Step[]): readonly Mark[] =>
-  steps.slice(steps.lastIndexOf('clear') + 1).filter((s): s is Mark => s !== 'clear');
+  steps.reduce<readonly Mark[]>((on, s) => (isSheet(s) ? s : [...on, s]), []);
 
 /** Draws a mark from its point number `from` on. */
 export function paint(ctx: CanvasRenderingContext2D, size: number, mark: Mark, from = 0): void {

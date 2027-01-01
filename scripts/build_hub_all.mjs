@@ -19,6 +19,7 @@ const GAMES = [
   { id: 'talk', config: 'vite.talk.config.ts' },
   { id: 'measure', config: 'vite.measure.config.ts' },
   { id: 'shop', config: 'vite.shop.config.ts' },
+  { id: 'story', config: 'vite.story.config.ts' },
   { id: 'draw', config: 'vite.draw.config.ts' },
   { id: 'paint', config: 'vite.paint.config.ts' },
   { id: 'board', config: 'vite.board.config.ts' },

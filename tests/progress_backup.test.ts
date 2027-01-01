@@ -115,7 +115,7 @@ describe('Backup', () => {
         profiles: {
           activeId: 'gone',
           profiles: [
-            { id: 'a', name: 7, stage: 'early', avatar: 'dragon', hiddenGames: ['echo', 'poker'], stickers: ['star', 4] },
+            { id: 'a', name: 7, stage: 'early', avatar: 'dragon', hiddenGames: ['echo', 'poker', 'paint'], stickers: ['star', 4] },
             { id: 'b', name: 'B', stage: 'constructor' },
             { id: '__proto__', name: 'C', stage: 'early' },
           ],
@@ -126,7 +126,7 @@ describe('Backup', () => {
     expect(backup?.theme).toBeUndefined();
     expect(backup?.profiles.activeId).toBe('a');
     expect(backup?.profiles.profiles).toHaveLength(1);
-    expect(backup?.profiles.profiles[0]).toMatchObject({ name: 'Little Explorer', avatar: 'fox', hiddenGames: ['echo'], stickers: ['star'] });
+    expect(backup?.profiles.profiles[0]).toMatchObject({ name: 'Little Explorer', avatar: 'fox', hiddenGames: ['echo', 'paint'], stickers: ['star'] });
     expect(backup?.mastery.a).toEqual({
       echo: { tier: 4, smoothStreak: 0, roundsCompleted: 0, recent: [{ tier: 2, misses: 1 }] },
     });

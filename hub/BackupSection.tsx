@@ -33,7 +33,7 @@ export function BackupSection({ onRestored }: { onRestored: (backup: Backup) => 
     <div className="parent-section">
       <span className="parent-label">{t('Backup')}</span>
       <p className="parent-note">
-        {t('Profiles, stickers and levels are kept only on this device. Save a copy, or use one to move to another device.')}
+        {t('Profiles, stickers and levels are kept only on this device. Save a copy, or use one to move to another device. Kept drawings are not in the copy.')}
       </p>
       <div className="parent-pill-row">
         <button

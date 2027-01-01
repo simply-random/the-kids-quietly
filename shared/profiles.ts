@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { STICKER_IDS } from './Icons';
 import { t } from './i18n';
-import type { GameId, StageId } from './stages';
+import type { PageId, StageId } from './stages';
 
 export const PROFILES_KEY = 'the-kids-quietly-profiles-v1';
 
@@ -26,8 +26,8 @@ export interface ChildProfile {
   sessionRoundLimit: number;
   /** A grown-up picked the limit. Without this, 0 is only the old default, not a choice. */
   limitChosen?: boolean;
-  /** Games explicitly hidden by a parent. */
-  hiddenGames: GameId[];
+  /** Cards a parent has taken off the home page. */
+  hiddenGames: PageId[];
   /** Collected sticker emojis earned from completing rounds. */
   stickers: string[];
 }
