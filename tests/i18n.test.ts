@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { generateChineseRound } from '../games/chinese/engine';
 import { generateClockRound } from '../games/clock/engine';
 import { generateLettersRound } from '../games/letters/engine';
+import { generateMeasureRound } from '../games/measure/engine';
 import { generateNumbersRound } from '../games/numbers/engine';
 import { generatePatternRound } from '../games/patterns/engine';
 import { generateShapesRound } from '../games/shapes/engine';
@@ -57,7 +58,7 @@ describe('Languages', () => {
     setLang('zh');
     const english = /[a-z]{2,}/i;
     for (let i = 0; i < 40; i++) {
-      for (let tier = 1; tier <= 11; tier++) {
+      for (let tier = 1; tier <= 12; tier++) {
         const numbers = generateNumbersRound(tier);
         const quiz = { ...numbers.quiz };
         const said = [
@@ -65,11 +66,12 @@ describe('Languages', () => {
           ...textsIn(quiz).filter((s) => / /.test(s)),
           generateLettersRound(Math.min(tier, 9)).textPrompt,
           generateChineseRound(Math.min(tier, 4)).textPrompt,
-          ...textsIn(generateClockRound(Math.min(tier, 5))).filter((s) => / /.test(s)),
+          ...textsIn(generateClockRound(Math.min(tier, 6))).filter((s) => / /.test(s)),
           generatePatternRound(Math.min(tier, 5)).spokenPrompt,
           generateShapesRound(Math.min(tier, 5)).spokenPrompt,
           generateSortingRound(Math.min(tier, 6)).prompt,
           ...(generateSortingRound(Math.min(tier, 6)).clues ?? []),
+          generateMeasureRound(Math.min(tier, 6)).prompt,
           generateTalkRound(Math.min(tier, 5)).spokenPrompt,
           generateTalkRound(Math.min(tier, 5)).spokenAnswer,
         ];

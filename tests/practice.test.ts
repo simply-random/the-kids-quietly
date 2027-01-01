@@ -29,7 +29,7 @@ describe('Playing a level from the All levels page', () => {
   });
 
   it('ignores levels that do not exist', () => {
-    for (const hash of ['', '#levels', '#level=0', '#level=6', '#level=99', '#level=x', '#level=2x']) {
+    for (const hash of ['', '#levels', '#level=0', '#level=7', '#level=99', '#level=x', '#level=2x']) {
       location.hash = hash;
       expect(practiceTier('clock'), hash).toBeNull();
       expect(getInitialTier('kid', 'early', 'clock'), hash).toBe(2);

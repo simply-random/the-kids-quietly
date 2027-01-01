@@ -107,8 +107,25 @@ export const KIND_NAMES = {
     ':15': 'quarter past',
     ':30': 'half past',
     ':45': 'quarter to',
+    early: 'times like 4:10',
+    late: 'times like 4:50',
     cross: 'going past the hour',
     within: 'minutes in the same hour',
+  },
+  measure: {
+    longest: 'which is the longest',
+    shortest: 'which is the shortest',
+    penny: 'the penny',
+    nickel: 'the nickel',
+    dime: 'the dime',
+    quarter: 'the quarter',
+    start: 'measuring from 0',
+    offset: 'measuring from another number',
+    same: 'counting coins of one kind',
+    mixed: 'counting different coins',
+    quarters: 'counting quarters and other coins',
+    change: 'change from a dollar',
+    more: 'how much more money is needed',
   },
   talk: {
     want: 'saying what someone wants',
@@ -141,6 +158,7 @@ const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
   numbers: (tier, key) => {
     if (tier <= 2) return t('counting {n}', { n: key });
     if (tier === 4) return `${key} + ${10 - Number(key)}`;
+    if (tier === 10) return key.replace('d', ' ÷ ');
     return kindName(KIND_NAMES.numbers, key) ?? key.replace('+', ' + ').replace('-', ' − ').replace('x', ' × ');
   },
   sorting: (_tier, key) => kindName(KIND_NAMES.sorting, key) ?? key,
@@ -152,6 +170,8 @@ const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
   },
   clock: (tier, key) =>
     tier <= 3 ? t("{h} o'clock", { h: key.split(':')[0] }) : (kindName(KIND_NAMES.clock, key) ?? key),
+  measure: (tier, key) =>
+    tier === 2 ? t('measuring {n} blocks', { n: key }) : (kindName(KIND_NAMES.measure, key) ?? key),
   talk: (tier, key) => {
     if (tier >= 4) return kindName(KIND_NAMES.talk, key) ?? key;
     return Object.hasOwn(TALK_WORDS, key) ? `“${t(TALK_WORDS[key as keyof typeof TALK_WORDS].label)}”` : key;

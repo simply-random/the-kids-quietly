@@ -131,7 +131,7 @@ export function parseBackup(text: string): Backup | null {
     return null;
   }
   if (!isObject(raw) || raw.app !== APP_ID || !isObject(raw.profiles)) return null;
-  const version = [1, 2, 3, MASTERY_VERSION].find((v) => v === raw.version);
+  const version = [1, 2, 3, 4, MASTERY_VERSION].find((v) => v === raw.version);
   if (!version) return null;
 
   const listed = Array.isArray(raw.profiles.profiles) ? raw.profiles.profiles : [];

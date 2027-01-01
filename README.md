@@ -21,24 +21,29 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 |---|---|---|---|---|
 | **Hub & Parent Corner** (`hub/`) | Launcher + Profiles + Sticker Jar + Progress + Backup | Stage-adaptive | `/` | `npm run dev:hub` (`:5290`) |
 | **Pattern Train** (`games/patterns/`) | Pattern & Logic | ABAB → AABB/ABC → Missing Car → Skip-Counting → Number Sequences | `/patterns/` | `npm run dev:patterns` (`:5291`) |
-| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count → More & Fewer → Make 10 → Within 20 → Balance → Tens & Ones → Two-Digit Sums → Times Tables → Fractions → Story Problems (11 levels) | `/numbers/` | `npm run dev:numbers` (`:5292`) |
+| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count → More & Fewer → Make 10 → Within 20 → Balance → Tens & Ones → Two-Digit Sums → Times Tables → Division → Fractions → Story Problems (12 levels) | `/numbers/` | `npm run dev:numbers` (`:5292`) |
 | **Shadow & Shapes** (`games/shapes/`) | Spatial & Geometry | Shadow Match (3, 4, then 6) → Turn to Fit → Mirror Images | `/shapes/` | `npm run dev:shapes` (`:5293`) |
 | **Little Memory** (`games/memory/`) | Memory & Attention | 2×2 → 2×3 → 2×4 → 3×4 → 4×4 Pairs | `/memory/` | `npm run dev:memory` (`:5294`) |
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
 | **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → Big & Small → First Sounds → Rhymes → Read Words → Build Words → Read Sentences → Spell from Clues → Word Parts (9 levels) | `/letters/` | `npm run dev:letters` (`:5296`) |
-| **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → Short Hand → O'Clock → Half & Quarter → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
+| **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → Short Hand → O'Clock → Half & Quarter → Five Minutes → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
 | **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Read Characters → Sounds & Tones → Make Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
 | **Sort & Solve** (`games/sorting/`) | Sorting & Logic | What Belongs → Odd One Out → Small Tables → Big Tables → Clues → In Order | `/sorting/` | `npm run dev:sorting` (`:5299`) |
 | **Say It with Pictures** (`games/talk/`) | Communication & Feelings | Hear & Find → Feelings → What to Say → Build a Message → Who, What, Where | `/talk/` | `npm run dev:talk` (`:5300`) |
+| **Coins & Rulers** (`games/measure/`) | Money & Measuring | Long & Short → Count Blocks → Name Coins → Read a Ruler → Count Coins → Making Change | `/measure/` | `npm run dev:measure` (`:5302`) |
 | **Talking Board** (`games/board/`) | Communication tool, not a game | No levels | `/board/` | `npm run dev:board` (`:5301`) |
 
 ## Bringing Missed Items Back
 
-In Letters & Words, Count & Balance, Tick Tock, Pattern Train, Chinese Words, Sort & Solve and Say It with Pictures, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
+In Letters & Words, Count & Balance, Tick Tock, Pattern Train, Chinese Words, Sort & Solve, Coins & Rulers and Say It with Pictures, anything a child stumbles on comes back a couple of rounds later, then after longer gaps (2, 5 and 12 rounds) until it goes well three times. It never comes back twice in a row, and the Parent Corner lists what each child is still learning. The rules are in `shared/review.ts`.
 
 ## Chinese Words
 
 Spoken by the device's own Mandarin voice, so nothing is downloaded. A device without one shows a note for grown-ups; level 1 always shows the word and its pinyin so it can be read aloud.
+
+## Coins & Rulers
+
+Uses US coins and centimetres. The coins are in `games/measure/engine.ts` and our own drawings of their backs in `games/measure/pictures.tsx`; change both for another currency.
 
 ## Say It with Pictures
 
@@ -77,6 +82,6 @@ Wrap visible text in `t('English text')` from `shared/i18n.ts`; the type check f
 ```bash
 npm install
 npm test                    # Run Vitest unit tests across all game engines & shared core
-npm run build:hub:all       # Build unified Hub + all 10 games + the talking board + offline sw.js into dist-hub/
+npm run build:hub:all       # Build unified Hub + all 11 games + the talking board + offline sw.js into dist-hub/
 npm run preview:hub         # Preview the unified dist-hub/ bundle locally
 ```

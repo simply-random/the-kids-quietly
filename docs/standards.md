@@ -19,8 +19,9 @@ Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, gra
 | 7 Tens & Ones | 5–7 | K.NBT.1, 1.NBT.2, 1.NBT.3, 1.NBT.5 |
 | 8 Two-Digit Sums | 6–8 | 1.NBT.4, 2.NBT.5 |
 | 9 Times Tables | 8–9; China expects simple multiplication by 8 | 3.OA.7 |
-| 10 Fractions | naming and equal fractions 8–9; unlike fractions and decimals 9–10 | 3.NF.1, 3.NF.3, 4.NF.2, 4.NF.6 |
-| 11 Story Problems | 8–9 | 3.OA.8 |
+| 10 Division | 8–9 | 3.OA.2, 3.OA.7 |
+| 11 Fractions | naming and equal fractions 8–9; unlike fractions and decimals 9–10 | 3.NF.1, 3.NF.3, 4.NF.2, 4.NF.6 |
+| 12 Story Problems | 8–9 | 3.OA.8 |
 
 ## Letters & Words
 
@@ -43,7 +44,18 @@ Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, gra
 | 2 Short Hand | no standard; a step towards o'clock | |
 | 3 O'Clock | 6–7 | 1.MD.3 |
 | 4 Half & Quarter | half past 6–7, quarters 7–8 | 1.MD.3, 2.MD.7 |
-| 5 Minutes Later | 8–9 | 3.MD.1 |
+| 5 Five Minutes | 7–8 | 2.MD.7 |
+| 6 Minutes Later | 8–9 | 3.MD.1 |
+
+## Coins & Rulers
+
+| Level | Expected | Source |
+|---|---|---|
+| 1 Long & Short | by 5–6 | K.MD.2 |
+| 2 Count Blocks | 6–7 | 1.MD.2 |
+| 3 Name Coins | 7–8 | 2.MD.8 |
+| 4 Read a Ruler | 7–8 | 2.MD.1 |
+| 5 Count Coins, 6 Making Change | 7–8 | 2.MD.8 |
 
 ## Pattern Train
 
@@ -78,12 +90,12 @@ Not yet compared with the standards level by level.
 
 ## Where ages 3–5 stop
 
-Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
+Children aged 3–5 do not move past these levels by playing: Count & Balance 3, Pattern Train 3, Shadow & Shapes 3, Tick Tock 3, Letters & Words 4, Say It with Pictures 3, Chinese Words 2, Sort & Solve 3, Little Memory 3, Sound & Echo 2, Coins & Rulers 2. Each is at most a first step into ages 5–7. These limits are our judgement, guided by the tables above.
 
 ## Gaps
 
-- Clock: reading times to five minutes (7–8) and to the minute (8–9) has no level of its own.
-- Division, hundreds, and adding within 1,000 (7–9).
-- Money and measuring (6–8).
+- Clock: reading times to the minute (8–9).
+- Hundreds, and adding within 1,000 (7–9).
+- Money: notes, and amounts over a dollar (7–8). Measuring: weight, liquids, area and perimeter (8–9).
 - Writing letters, numbers and characters (from about 4).
 - Reading passages longer than a sentence (from 6–7).

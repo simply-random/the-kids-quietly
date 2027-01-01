@@ -86,6 +86,15 @@ function GameArt({ id }: { id: GameId }) {
           <path d="M40 40V25" stroke="#2c2a29" strokeWidth="4" strokeLinecap="round" />
         </svg>
       );
+    case 'measure':
+      return (
+        <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+          <circle cx="30" cy="27" r="16" fill="#c98a5a" stroke="#2c2a29" strokeWidth="2.5" />
+          <circle cx="53" cy="29" r="13" fill="#d5d8dc" stroke="#2c2a29" strokeWidth="2.5" />
+          <rect x="8" y="48" width="64" height="20" rx="4" fill="#f2c84b" stroke="#2c2a29" strokeWidth="2.5" />
+          <path d="M18 48v9M29 48v6M40 48v9M51 48v6M62 48v9" stroke="#2c2a29" strokeWidth="2.5" />
+        </svg>
+      );
     case 'chinese':
       return (
         <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">

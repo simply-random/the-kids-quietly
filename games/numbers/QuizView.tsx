@@ -55,6 +55,7 @@ function Picture({ quiz, helped }: { quiz: Quiz; helped: boolean }) {
   if (picture?.kind === 'fraction') return <FractionBar value={picture.value} />;
   if (picture?.kind === 'blocks') return picture.asHelp && !helped ? null : <Blocks value={picture.value} />;
   if (picture?.kind === 'rows') {
+    if (picture.asHelp && !helped) return null;
     return (
       <span className="quiz-rows" aria-hidden="true">
         {Array.from({ length: picture.rows }, (_, r) => (

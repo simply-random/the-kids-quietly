@@ -1,6 +1,6 @@
 export type StageId = 'early' | 'emerging' | 'independent' | 'sharp';
 
-export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk';
+export type GameId = 'patterns' | 'numbers' | 'shapes' | 'memory' | 'echo' | 'letters' | 'clock' | 'chinese' | 'sorting' | 'talk' | 'measure';
 
 export interface StageConfig {
   id: StageId;
@@ -108,12 +108,12 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     topic: 'math',
     name: 'Count & Balance',
     shortName: 'Numbers',
-    intro: 'Count, add, multiply, and solve problems',
+    intro: 'Count, add, multiply, and divide',
     accent: '#3d9970',
     softBg: '#eef8f3',
     devPort: 5292,
     minStage: 'early',
-    maxTier: 11,
+    maxTier: 12,
     defaultTierByStage: { early: 1, emerging: 3, independent: 7, sharp: 9 },
     earlyTopTier: 3,
     tierLabels: [
@@ -126,6 +126,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'Tens & Ones',
       'Two-Digit Sums',
       'Times Tables',
+      'Division',
       'Fractions',
       'Story Problems',
     ],
@@ -139,6 +140,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
       'tens and ones in two-digit numbers',
       'adding and taking away two-digit numbers',
       'times tables up to 10 × 10',
+      'sharing equally, like 24 ÷ 4',
       'fractions and simple decimals',
       'two-step story problems',
     ],
@@ -197,16 +199,40 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     softBg: '#ecf6f5',
     devPort: 5297,
     minStage: 'early',
-    maxTier: 5,
-    defaultTierByStage: { early: 2, emerging: 3, independent: 4, sharp: 5 },
+    maxTier: 6,
+    defaultTierByStage: { early: 2, emerging: 3, independent: 4, sharp: 6 },
     earlyTopTier: 3,
-    tierLabels: ['Match Clocks', 'Short Hand', "O'Clock", 'Half & Quarter', 'Minutes Later'],
+    tierLabels: ['Match Clocks', 'Short Hand', "O'Clock", 'Half & Quarter', 'Five Minutes', 'Minutes Later'],
     skills: [
       'matching clock faces',
       'finding the number the short hand points to',
       'reading o’clock times',
       'half past, quarter past and quarter to',
+      'reading times like 4:35',
       'working out a time some minutes later',
+    ],
+  },
+  {
+    id: 'measure',
+    topic: 'math',
+    name: 'Coins & Rulers',
+    shortName: 'Measure',
+    intro: 'Compare lengths, measure, and count coins',
+    accent: '#8a6d14',
+    softBg: '#f8f3e1',
+    devPort: 5302,
+    minStage: 'early',
+    maxTier: 6,
+    defaultTierByStage: { early: 1, emerging: 2, independent: 4, sharp: 6 },
+    earlyTopTier: 2,
+    tierLabels: ['Long & Short', 'Count Blocks', 'Name Coins', 'Read a Ruler', 'Count Coins', 'Making Change'],
+    skills: [
+      'telling which is longest or shortest',
+      'measuring with blocks',
+      'knowing each coin and its value',
+      'measuring with a ruler',
+      'counting a handful of coins',
+      'working out change and how much more is needed',
     ],
   },
   {

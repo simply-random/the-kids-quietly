@@ -17,6 +17,7 @@
     "dev:chinese": "vite --config vite.chinese.config.ts --host",
     "dev:sorting": "vite --config vite.sorting.config.ts --host",
     "dev:talk": "vite --config vite.talk.config.ts --host",
+    "dev:measure": "vite --config vite.measure.config.ts --host",
     "dev:board": "vite --config vite.board.config.ts --host",
     "icons": "node scripts/generate_hub_icons.mjs",
     "test": "vitest run",
@@ -33,6 +34,7 @@
     "build:chinese": "tsc --noEmit && vite build --config vite.chinese.config.ts",
     "build:sorting": "tsc --noEmit && vite build --config vite.sorting.config.ts",
     "build:talk": "tsc --noEmit && vite build --config vite.talk.config.ts",
+    "build:measure": "tsc --noEmit && vite build --config vite.measure.config.ts",
     "build:board": "tsc --noEmit && vite build --config vite.board.config.ts",
     "preview:hub": "vite preview --config vite.hub.config.ts --host"
   },

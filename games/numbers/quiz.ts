@@ -13,7 +13,8 @@ export interface Quiz {
   key: string;
   picture?:
     | { kind: 'sum'; a: number; b: number; op: '+' | '-' }
-    | { kind: 'rows'; rows: number; cols: number }
+    /** Rows of dots. As help, they only show after a stumble. */
+    | { kind: 'rows'; rows: number; cols: number; asHelp?: boolean }
     | { kind: 'fraction'; value: string }
     /** Tens as rods and ones as cubes. As help, it only shows after a stumble. */
     | { kind: 'blocks'; value: number; asHelp: boolean };
@@ -177,6 +178,23 @@ export function timesQuiz(rng: Rng): Quiz {
     answer: String(answer),
     key: `${rows}x${cols}`,
     picture: { kind: 'rows', rows, cols },
+  };
+}
+
+export function divideQuiz(rng: Rng): Quiz {
+  const by = between(2, 10, rng);
+  const answer = between(2, 10, rng);
+  const total = by * answer;
+  return {
+    question: `${total} ÷ ${by}`,
+    prompt: t('Share {total} into {n} equal groups', { total, n: by }),
+    spoken: t('What is {a} divided by {b}?', { a: total, b: by }),
+    // The usual slips: a neighbouring fact, or giving back the number of groups.
+    choices: numberChoices(answer, shuffle([answer + 1, answer - 1, by, answer + 2], rng), rng),
+    answer: String(answer),
+    key: `${total}d${by}`,
+    // A row for each group. It shows the answer, so only as help.
+    picture: { kind: 'rows', rows: by, cols: answer, asHelp: true },
   };
 }
 

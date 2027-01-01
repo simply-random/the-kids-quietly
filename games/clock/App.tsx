@@ -9,10 +9,29 @@ import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
 import { generateClockRound, handAngles, isSameTime, sayTime, timeKey, type ClockRound, type ClockTime } from './engine';
 
-function ClockFace({ time }: { time: ClockTime }) {
+/** `minutes` adds the minutes round the outside: nothing, room for them, or the numbers themselves. */
+function ClockFace({ time, minutes }: { time: ClockTime; minutes?: 'room' | 'shown' }) {
   const angles = handAngles(time);
   return (
-    <svg viewBox="0 0 100 100" className="clock-face" aria-hidden="true">
+    <svg viewBox={minutes ? '-13 -13 126 126' : '0 0 100 100'} className="clock-face" aria-hidden="true">
+      {minutes === 'shown' &&
+        Array.from({ length: 12 }, (_, i) => {
+          const a = ((i + 1) * Math.PI) / 6;
+          return (
+            <text
+              key={i}
+              x={50 + Math.sin(a) * 55.5}
+              y={50 - Math.cos(a) * 55.5}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="9"
+              fontWeight="700"
+              fill="var(--game-accent)"
+            >
+              {((i + 1) % 12) * 5}
+            </text>
+          );
+        })}
       <circle cx="50" cy="50" r="46" fill="var(--bg-elevated)" stroke="currentColor" strokeWidth="4" />
       {Array.from({ length: 12 }, (_, i) => {
         const a = ((i + 1) * Math.PI) / 6;
@@ -136,7 +155,8 @@ export function ClockApp() {
       {stageCfg.showTextLabels && <p className="kid-prompt">{round.prompt}</p>}
 
       <div className="clock-big" role="img" aria-label={t('Clock')}>
-        <ClockFace time={bigTime} />
+        {/* Counting round in fives is the skill here, so the minutes only show as help. */}
+        <ClockFace time={bigTime} minutes={round.tier !== 5 ? undefined : showHint || solved ? 'shown' : 'room'} />
         {/* Shown at every stage: without it a "later" round cannot be solved. */}
         {round.mode === 'later' && (
           <span className="clock-later">

@@ -224,7 +224,7 @@ describe('Tick Tock engine', () => {
   it('always offers the answer once among different times', () => {
     const rng = makeSeededRng(707);
     let last: { hour: number; minute: number } | undefined;
-    for (const tier of [1, 2, 3, 4, 5]) {
+    for (const tier of [1, 2, 3, 4, 5, 6]) {
       for (let i = 0; i < 500; i++) {
         const round = generateClockRound(tier, last, rng);
         if (last) expect(isSameTime(round.shown, last)).toBe(false);
@@ -235,7 +235,8 @@ describe('Tick Tock engine', () => {
         for (const c of round.choices) {
           expect(c.hour).toBeGreaterThanOrEqual(1);
           expect(c.hour).toBeLessThanOrEqual(12);
-          expect(c.minute % 5).toBe(0);
+          // Level 5 also offers 4:07 for 4:35: the number the long hand points to.
+          expect(tier === 5 && c.minute === round.shown.minute / 5 ? 0 : c.minute % 5).toBe(0);
         }
         expect(round.answer).toEqual(addMinutes(round.shown, round.minutesLater));
       }
