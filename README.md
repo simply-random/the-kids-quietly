@@ -54,6 +54,10 @@ Each level practices one named skill (`skills` in `shared/stages.ts`), and the P
 
 Adding a level in the middle renumbers saved progress: bump `MASTERY_KEY` and `MASTERY_VERSION` in `shared/mastery.ts` and add a map to `LEVELS_MOVED`. Grown-Ups shows what US and Chinese standards expect at the child's age (`shared/standards.ts`). How the levels compare with published school standards is in [docs/standards.md](docs/standards.md).
 
+## All Levels
+
+The All Levels button on the home page lists every level of every game that is not hidden (`hub/LevelsPage.tsx`). Under 7 it is behind the grown-up check. A level opened there has `#level=N` in its address; its rounds earn stickers and count toward the session, but leave the child's level, history and missed items alone (`shared/practice.ts`).
+
 ## Calm Endings
 
 A session ends after 5 rounds unless a parent picks 3, 8 or unlimited, and suggests something to do off-screen (`shared/endings.ts`). A new session starts after an hour's break.

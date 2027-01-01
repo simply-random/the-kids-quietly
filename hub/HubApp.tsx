@@ -4,6 +4,7 @@ import { closeDialog, openDialog } from '../shared/dialog';
 import { LANGUAGES, setLang, t, tx, useLang } from '../shared/i18n';
 import { AvatarSvg, KidIcon, StickerSvg } from '../shared/Icons';
 import { forgetProfile, getInitialTier, resetTiersForStage, setManualTier } from '../shared/mastery';
+import { ALL_LEVELS_HASH } from '../shared/practice';
 import { ParentGate } from '../shared/ParentGate';
 import { SOUND_LABELS } from '../shared/KidShell';
 import { AVATARS, childName, useProfiles, type AvatarId } from '../shared/profiles';
@@ -21,6 +22,7 @@ import {
 } from '../shared/stages';
 import { useTheme, type ThemeMode } from '../shared/theme';
 import { BackupSection } from './BackupSection';
+import { LevelsPage } from './LevelsPage';
 import { ProgressSection } from './ProgressSection';
 import { StandardsSection } from './StandardsSection';
 
@@ -121,6 +123,8 @@ function GameArt({ id }: { id: GameId }) {
   }
 }
 
+const clearHash = () => history.replaceState(null, '', window.location.pathname + window.location.search);
+
 export function HubApp() {
   const [theme, setTheme] = useTheme();
   const lang = useLang();
@@ -128,7 +132,10 @@ export function HubApp() {
   const { store, active, updateActive, switchProfile, addProfile, deleteProfile } = useProfiles();
   const [soundMode, setSoundState] = useState<SoundMode>(() => getSoundMode());
 
-  const [gateOpen, setGateOpen] = useState(false);
+  /** What the grown-up check will open. */
+  const [gateFor, setGateFor] = useState<'parent' | 'levels' | null>(null);
+  const needsGate = STAGES[active.stage].requireParentGateForSettings;
+  const [levelsOpen, setLevelsOpen] = useState(() => !needsGate && window.location.hash === ALL_LEVELS_HASH);
   const [parentOpen, setParentOpen] = useState(false);
   const [jarOpen, setJarOpen] = useState(false);
   /** The child a grown-up has asked to remove, until they confirm. */
@@ -162,6 +169,24 @@ export function HubApp() {
     else if (!jarOpen && dlg.open) closeDialog(dlg);
   }, [jarOpen]);
 
+  // The browser's Back closes All levels. Neither Forward nor the address gets past the grown-up check.
+  useEffect(() => {
+    const sync = () => {
+      const asked = window.location.hash === ALL_LEVELS_HASH;
+      if (asked && needsGate) clearHash();
+      setLevelsOpen(asked && !needsGate);
+    };
+    if (needsGate && !levelsOpen && window.location.hash === ALL_LEVELS_HASH) clearHash();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsGate]);
+
+  const openLevels = () => {
+    history.pushState(null, '', ALL_LEVELS_HASH);
+    setLevelsOpen(true);
+  };
+
   const stageCfg = STAGES[active.stage];
   const avatarInfo = AVATARS.find((a) => a.id === active.avatar) ?? AVATARS[0];
 
@@ -174,8 +199,8 @@ export function HubApp() {
   const visibleGames = GAME_CATALOG.filter((g) => !active.hiddenGames.includes(g.id));
 
   const openParentCorner = () => {
-    if (stageCfg.requireParentGateForSettings) {
-      setGateOpen(true);
+    if (needsGate) {
+      setGateFor('parent');
     } else {
       setParentOpen(true);
     }
@@ -247,6 +272,22 @@ export function HubApp() {
     </a>
   );
 
+  if (levelsOpen) {
+    return (
+      <LevelsPage
+        child={active}
+        games={visibleGames}
+        getHref={getHref}
+        art={(id) => <GameArt id={id} />}
+        onClose={() => {
+          clearHash();
+          setLevelsOpen(false);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  }
+
   return (
     <main className="hub-page">
       <header className="hub-header">
@@ -308,6 +349,19 @@ export function HubApp() {
         );
       })}
 
+      <button
+        type="button"
+        className="hub-parent-btn hub-levels-btn"
+        onClick={() => {
+          kidSfx.tap();
+          if (needsGate) setGateFor('levels');
+          else openLevels();
+        }}
+      >
+        {needsGate && <KidIcon name="lock" size={16} />}
+        {t('All Levels')}
+      </button>
+
       <footer className="hub-footer">© 2026 simply-random. All rights reserved.</footer>
 
       {/* Sticker Jar Dialog */}
@@ -350,11 +404,12 @@ export function HubApp() {
 
       {/* Parent Gate */}
       <ParentGate
-        open={gateOpen}
-        onClose={() => setGateOpen(false)}
+        open={gateFor !== null}
+        onClose={() => setGateFor(null)}
         onUnlock={() => {
-          setGateOpen(false);
-          setParentOpen(true);
+          setGateFor(null);
+          if (gateFor === 'levels') openLevels();
+          else setParentOpen(true);
         }}
       />
 

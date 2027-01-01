@@ -4,6 +4,7 @@ import { pickIdea } from './endings';
 import { t, tx, useLang } from './i18n';
 import { KidIcon, StickerSvg } from './Icons';
 import { ParentGate } from './ParentGate';
+import { ALL_LEVELS_HASH, practiceTier } from './practice';
 import { childName, useProfiles } from './profiles';
 import { registerOfflineSW, reloadWhenRestored } from './pwa';
 import { isSessionLimitReached, loadSession, resetSession } from './session';
@@ -87,7 +88,9 @@ export function KidShell({
     setQuiet(limitReached);
   }, [limitReached]);
 
-  const hubHref = getHubHref();
+  const practicing = practiceTier(gameId) !== null;
+  // Younger children go to the ordinary home page: All levels is behind the grown-up check for them.
+  const hubHref = getHubHref() + (practicing && !stageCfg.requireParentGateForSettings ? ALL_LEVELS_HASH : '');
 
   return (
     <div className="kid-shell" style={{ '--game-accent': meta.accent } as CSSProperties}>
@@ -170,6 +173,14 @@ export function KidShell({
             <small>{t('Level {n} of {total}', { n: tier, total: meta.maxTier })}</small>
           </span>
         </div>
+      )}
+
+      {practicing && (
+        <p className="kid-practice-note">
+          {stageCfg.showTierPicker
+            ? t('Just trying this level')
+            : t('Just trying: {level}', { level: tx(meta.tierLabels[tier - 1]) })}
+        </p>
       )}
 
       {limit > 0 && (

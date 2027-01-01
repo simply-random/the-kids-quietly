@@ -1,3 +1,4 @@
+import { practiceTier, setPracticeTier } from './practice';
 import { pickReview, updateReview, type AskedItem, type ReviewItem } from './review';
 import { getGameMeta, type GameId, type StageId } from './stages';
 
@@ -112,7 +113,7 @@ export function getInitialTier(
   stage: StageId,
   gameId: GameId,
 ): number {
-  return getMasteryRecord(profileId, stage, gameId).tier;
+  return practiceTier(gameId) ?? getMasteryRecord(profileId, stage, gameId).tier;
 }
 
 export function getMasteryRecord(profileId: string, stage: StageId, gameId: GameId): MasteryRecord {
@@ -180,8 +181,10 @@ export function recordRoundCompletion(
   missesInRound: number,
   asked?: AskedItem,
 ): { next: MasteryRecord; steppedUp: boolean } {
-  const store = loadStore();
   const current = getMasteryRecord(profileId, stage, gameId);
+  const practice = practiceTier(gameId);
+  if (practice) return { next: { ...current, tier: practice }, steppedUp: false };
+  const store = loadStore();
   const toPass = roundsToPass(stage);
   const roundTier = asked?.tier ?? current.tier;
   const misses = asked?.pickOne ? weighMisses(missesInRound) : missesInRound;
@@ -227,6 +230,7 @@ export function nextReview(
   tier: number,
   avoidKey?: string,
 ): ReviewItem | undefined {
+  if (practiceTier(gameId)) return undefined;
   const record = loadStore()[profileId]?.[gameId];
   return record && pickReview(record, tier, avoidKey);
 }
@@ -253,6 +257,7 @@ export function resetTiersForStage(profileId: string, stage: StageId): void {
 export function setManualTier(profileId: string, gameId: GameId, tier: number): void {
   const meta = getGameMeta(gameId);
   const clamped = Math.max(1, Math.min(meta.maxTier, tier));
+  if (practiceTier(gameId)) return setPracticeTier(clamped);
   const store = loadStore();
   const prev = store[profileId]?.[gameId];
   store[profileId] = {

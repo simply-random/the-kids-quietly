@@ -194,6 +194,14 @@ select {
   font-size: 0.78rem;
 }
 
+.kid-practice-note {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .kid-stage-main {
   flex: 1;
   display: flex;

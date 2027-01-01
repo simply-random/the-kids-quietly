@@ -12,6 +12,8 @@ export const zh = {
   '{n} of {total} rounds': '已玩{n}轮，共{total}轮',
   '{n} rounds': '{n}轮',
   '1 round': '1轮',
+  'Just trying this level': '试玩这个等级',
+  'Just trying: {level}': '试玩：{level}',
   'Nice work!': '做得好！',
   'All done for now': '先玩到这里吧',
   '{name} played 1 calm round. Time for a little break.': '{name}安静地玩了1轮，休息一下吧。',
@@ -32,6 +34,10 @@ export const zh = {
 
   // Home page and Grown-Ups
   'Grown-Ups': '家长',
+  'All Levels': '全部等级',
+  'Current level': '当前等级',
+  'Play any level. Rounds here earn stickers, but do not change the child’s own level or progress.':
+    '可以玩任何等级。这里玩的轮次也能得到贴纸，但不会改变孩子自己的等级或进度。',
   'Parent Corner': '家长天地',
   'Sticker jar: {n} stickers': '贴纸罐：{n}张贴纸',
   '{name}’s Sticker Jar': '{name}的贴纸罐',
