@@ -382,7 +382,7 @@ export function HubApp() {
         {t('All Levels')}
       </button>
 
-      <footer className="hub-footer">© 2026 simply-random. All rights reserved.</footer>
+      <footer className="hub-footer">© 2026 The Kids, Quietly. All rights reserved.</footer>
 
       {/* Sticker Jar Dialog */}
       <dialog
