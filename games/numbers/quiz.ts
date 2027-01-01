@@ -17,7 +17,9 @@ export interface Quiz {
     | { kind: 'rows'; rows: number; cols: number; asHelp?: boolean }
     | { kind: 'fraction'; value: string }
     /** Tens as rods and ones as cubes. As help, it only shows after a stumble. */
-    | { kind: 'blocks'; value: number; asHelp: boolean };
+    | { kind: 'blocks'; value: number; asHelp: boolean }
+    /** Help only: the digits under hundreds, tens and ones. Two numbers are set out to add or take away. */
+    | { kind: 'places'; values: number[]; op?: '+' | '-' };
   /** The choices are groups of things to compare. */
   groups?: boolean;
 }
@@ -142,6 +144,102 @@ export function tensOnesQuiz(rng: Rng): Quiz {
   return rng() < 0.5
     ? ask(`${tens * 10} + ${b}`, prompt, t('What is {a} plus {b}?', { a: tens * 10, b }), n, slips, n)
     : ask('', t('Which number is {a} tens and {b} ones?', { a: tens, b }), t('Which number is {a} tens and {b} ones?', { a: tens, b }), n, slips, n);
+}
+
+/** Hundreds, tens and ones, before adding with them. A zero in the middle is the hard part, so it comes up often. */
+export function hundredsQuiz(rng: Rng): Quiz {
+  const kind = pick(['h-blocks', 'h-parts', 'h-compare', 'h-more', 'h-less'] as const, rng);
+  const ask = (question: string, prompt: string, spoken: string, answer: number, slips: number[], picture: Quiz['picture']): Quiz => ({
+    question,
+    prompt,
+    spoken,
+    choices: numberChoices(answer, slips, rng),
+    answer: String(answer),
+    key: kind,
+    picture,
+  });
+
+  if (kind === 'h-more' || kind === 'h-less') {
+    const more = kind === 'h-more';
+    const step = pick([10, 100], rng);
+    const n = more ? between(110, 890, rng) : between(210, 990, rng);
+    const prompt =
+      step === 10
+        ? more ? t('What is 10 more than {n}?', { n }) : t('What is 10 less than {n}?', { n })
+        : more ? t('What is 100 more than {n}?', { n }) : t('What is 100 less than {n}?', { n });
+    const way = more ? 1 : -1;
+    // The usual slips: changing the wrong digit, or going the wrong way.
+    return ask('', prompt, prompt, n + way * step, [n + way * (step === 10 ? 100 : 10), n - way * step, n + way], {
+      kind: 'places',
+      values: [n],
+    });
+  }
+
+  // Three different digits, so swapping any two makes another number.
+  const [a, b, c] = shuffle([2, 3, 4, 5, 6, 7, 8, 9], rng);
+  if (kind === 'h-compare') {
+    const biggest = rng() < 0.5;
+    const prompt = biggest ? t('Which number is the biggest?') : t('Which number is the smallest?');
+    const all = [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]].map(([h, te, o]) => h * 100 + te * 10 + o);
+    const choices = shuffle(all, rng).slice(0, 4);
+    return {
+      question: '',
+      prompt,
+      spoken: prompt,
+      choices: choices.map(String),
+      answer: String(biggest ? Math.max(...choices) : Math.min(...choices)),
+      key: kind,
+    };
+  }
+
+  const zero = pick(['tens', 'ones', '', ''] as const, rng);
+  // Few enough hundreds to fit across a phone.
+  const hundreds = kind === 'h-blocks' ? between(1, 3, rng) : a;
+  const tens = zero === 'tens' ? 0 : b;
+  const ones = zero === 'ones' ? 0 : c;
+  const n = hundreds * 100 + tens * 10 + ones;
+  const slips = [
+    // Leaving out the zero, or writing the hundreds in full, as 4037 for 437.
+    zero ? hundreds * 10 + tens + ones : hundreds * 1000 + tens * 10 + ones,
+    hundreds * 100 + ones * 10 + tens,
+    tens * 100 + hundreds * 10 + ones,
+    n + 100,
+  ].filter((s) => s > 9);
+  if (kind === 'h-blocks') {
+    const prompt = t('How many cubes are there?');
+    return ask('', prompt, prompt, n, slips, { kind: 'blocks', value: n, asHelp: false });
+  }
+  const places: Quiz['picture'] = { kind: 'places', values: [n] };
+  if (rng() < 0.5) {
+    const prompt = t('Which number is {a} hundreds, {b} tens, and {c} ones?', { a: hundreds, b: tens, c: ones });
+    return ask('', prompt, prompt, n, slips, places);
+  }
+  const parts = [hundreds * 100, tens * 10, ones].filter(Boolean);
+  const spoken =
+    parts.length === 3
+      ? t('What is {a} plus {b} plus {c}?', { a: parts[0], b: parts[1], c: parts[2] })
+      : t('What is {a} plus {b}?', { a: parts[0], b: parts[1] });
+  return ask(parts.join(' + '), t('Which number is this?'), spoken, n, slips, places);
+}
+
+/** Works on each digit by itself, as a child does who forgets to carry or borrow. */
+const digitByDigit = (a: number, b: number, f: (x: number, y: number) => number): number =>
+  [100, 10, 1].reduce((sum, p) => sum + f(Math.floor(a / p) % 10, Math.floor(b / p) % 10) * p, 0);
+
+export function threeDigitQuiz(rng: Rng): Quiz {
+  const kind = pick(['h-add', 'h-carry', 'h-subtract', 'h-borrow'] as const, rng);
+  const op = kind === 'h-add' || kind === 'h-carry' ? '+' : '-';
+  for (;;) {
+    const a = between(112, 899, rng);
+    const b = between(12, 699, rng);
+    const right = op === '+' ? a + b : a - b;
+    if (right < 20 || right > 999) continue;
+    const slip = op === '+' ? digitByDigit(a, b, (x, y) => (x + y) % 10) : digitByDigit(a, b, (x, y) => Math.abs(x - y));
+    // Carrying or borrowing changes the answer exactly when the digits cannot be worked out one by one.
+    if ((slip !== right) !== (kind === 'h-carry' || kind === 'h-borrow')) continue;
+    const quiz = sumQuiz(a, b, op, kind, [slip, ...shuffle([right + 10, right - 10, right + 100, right - 100], rng).filter((n) => n > 0)], rng);
+    return { ...quiz, picture: { kind: 'places', values: [a, b], op } };
+  }
 }
 
 export function twoDigitQuiz(rng: Rng): Quiz {

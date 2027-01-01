@@ -177,6 +177,12 @@
   color: var(--game-accent);
 }
 
+/* Three parts, like 400 + 30 + 7, on one line of a small phone. */
+.quiz-question--long {
+  font-size: 2.3rem;
+  white-space: nowrap;
+}
+
 .quiz-fraction {
   display: inline-flex;
   flex-direction: column;
@@ -261,6 +267,55 @@
 .quiz-cubes > span {
   border: 2px solid var(--ink);
   border-radius: 3px;
+}
+
+.quiz-hundreds,
+.quiz-hundreds > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+}
+
+.quiz-hundreds {
+  flex-direction: column;
+  align-items: center;
+}
+
+.quiz-hundreds > span + span {
+  gap: 4px;
+}
+
+.quiz-hundreds .quiz-ones {
+  display: flex;
+  flex-flow: column-reverse wrap;
+  height: 72px;
+  gap: 5px;
+  margin-left: 8px;
+}
+
+.quiz-places {
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.quiz-places th {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.quiz-places td {
+  min-width: 26px;
+}
+
+.quiz-places tbody td + td,
+.quiz-places th {
+  padding: 2px 12px;
+  border: 2px solid var(--border);
 }
 
 .quiz-bar {

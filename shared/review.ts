@@ -81,6 +81,15 @@ export const KIND_NAMES = {
     carry: 'adding with carrying',
     subtract: 'taking away tens and ones',
     borrow: 'taking away with borrowing',
+    'h-blocks': 'counting hundreds, tens, and ones',
+    'h-parts': 'hundreds, tens, and ones as a number',
+    'h-compare': 'comparing three-digit numbers',
+    'h-more': '10 or 100 more',
+    'h-less': '10 or 100 less',
+    'h-add': 'adding hundreds',
+    'h-carry': 'adding hundreds with carrying',
+    'h-subtract': 'taking away hundreds',
+    'h-borrow': 'taking away hundreds with borrowing',
     shaded: 'naming a fraction',
     biggest: 'comparing fractions',
     equal: 'equal fractions',
@@ -109,6 +118,8 @@ export const KIND_NAMES = {
     ':45': 'quarter to',
     early: 'times like 4:10',
     late: 'times like 4:50',
+    'early-minute': 'times like 4:12',
+    'late-minute': 'times like 4:52',
     cross: 'going past the hour',
     within: 'minutes in the same hour',
   },
@@ -126,6 +137,13 @@ export const KIND_NAMES = {
     quarters: 'counting quarters and other coins',
     change: 'change from a dollar',
     more: 'how much more money is needed',
+    bills: 'counting bills and quarters',
+    cash: 'counting bills and mixed coins',
+    written: 'writing prices like $3.05',
+    'from-5': 'change from a 5-dollar bill',
+    'from-10': 'change from a 10-dollar bill',
+    'from-20': 'change from a 20-dollar bill',
+    'two-prices': 'adding two prices',
   },
   shop: {
     enough: 'what there is enough money for',
@@ -216,7 +234,7 @@ const LABELS: Partial<Record<GameId, (tier: number, key: string) => string>> = {
   numbers: (tier, key) => {
     if (tier <= 2) return t('counting {n}', { n: key });
     if (tier === 4) return `${key} + ${10 - Number(key)}`;
-    if (tier === 10) return key.replace('d', ' ÷ ');
+    if (tier === 12) return key.replace('d', ' ÷ ');
     return kindName(KIND_NAMES.numbers, key) ?? key.replace('+', ' + ').replace('-', ' − ').replace('x', ' × ');
   },
   sorting: (_tier, key) => kindName(KIND_NAMES.sorting, key) ?? key,

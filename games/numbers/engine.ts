@@ -1,5 +1,8 @@
 import { t } from '../../shared/i18n';
-import { compareQuiz, divideQuiz, fractionQuiz, storyQuiz, tensOnesQuiz, timesQuiz, twoDigitQuiz, within20Quiz, type Quiz } from './quiz';
+import {
+  compareQuiz, divideQuiz, fractionQuiz, hundredsQuiz, storyQuiz, tensOnesQuiz, threeDigitQuiz, timesQuiz, twoDigitQuiz, within20Quiz,
+  type Quiz,
+} from './quiz';
 import type { AvatarId } from '../../shared/profiles';
 
 export type TreatKind = 'berry' | 'apple' | 'star' | 'acorn';
@@ -31,10 +34,12 @@ const TREATS: readonly TreatKind[] = ['berry', 'apple', 'star', 'acorn'];
  * Tier 6: Balance equation (e.g. 6 + 5 = 4 + ?)
  * Tier 7 (Independent 7-9): Tens and ones
  * Tier 8: Add and take away two-digit numbers
- * Tier 9 (Sharp 9+): Times tables
- * Tier 10: Division
- * Tier 11: Fractions and simple decimals
- * Tier 12: Two-step story problems
+ * Tier 9: Hundreds, tens and ones
+ * Tier 10: Add and take away within 1,000
+ * Tier 11 (Sharp 9+): Times tables
+ * Tier 12: Division
+ * Tier 13: Fractions and simple decimals
+ * Tier 14: Two-step story problems
  *
  * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
@@ -50,7 +55,7 @@ export function generateNumbersRound(
 }
 
 function makeNumbersRound(tier: number, rng: () => number): NumbersRound {
-  const clamped = Math.max(1, Math.min(12, tier));
+  const clamped = Math.max(1, Math.min(14, tier));
   const animalId = ANIMALS[Math.floor(rng() * ANIMALS.length)];
   const treatKind = TREATS[Math.floor(rng() * TREATS.length)];
 
@@ -141,10 +146,12 @@ const QUIZZES: Partial<Record<number, (rng: () => number) => Quiz>> = {
   5: within20Quiz,
   7: tensOnesQuiz,
   8: twoDigitQuiz,
-  9: timesQuiz,
-  10: divideQuiz,
-  11: fractionQuiz,
-  12: storyQuiz,
+  9: hundredsQuiz,
+  10: threeDigitQuiz,
+  11: timesQuiz,
+  12: divideQuiz,
+  13: fractionQuiz,
+  14: storyQuiz,
 };
 
 export type CountCheck = 'match' | 'under' | 'over';

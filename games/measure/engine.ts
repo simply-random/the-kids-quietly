@@ -12,6 +12,8 @@ export const COINS: Record<CoinId, { cents: number; name: TextKey; find: TextKey
 };
 const COIN_IDS = Object.keys(COINS) as CoinId[];
 export const money = (cents: number): string => `${cents}¢`;
+/** With a dollar sign, as on a price tag: $3.05. */
+export const dollars = (cents: number): string => `$${(cents / 100).toFixed(2)}`;
 export const total = (coins: readonly CoinId[]): number => coins.reduce((sum, c) => sum + COINS[c].cents, 0);
 
 const THING_ASKS: Record<Thing, TextKey> = {
@@ -32,7 +34,13 @@ export type Scene =
   | { kind: 'pickCoin' }
   | { kind: 'coins'; coins: CoinId[] }
   | { kind: 'ruler'; thing: Thing; start: number; length: number }
-  | { kind: 'price'; cents: number };
+  | { kind: 'price'; cents: number }
+  /** Bills by their worth in dollars. */
+  | { kind: 'cash'; bills: number[]; coins: CoinId[] }
+  | { kind: 'written'; dollars: number; cents: number }
+  /** What it costs and what is handed over, in cents. */
+  | { kind: 'pay'; price: number; paid: number }
+  | { kind: 'prices'; prices: [number, number] };
 
 export interface MeasureRound {
   tier: number;
@@ -74,6 +82,8 @@ function numbers(answer: number, slips: number[], min: number, max: number, rng:
  * Tier 4 (Independent 7-9): read a ruler, also when the thing does not start at 0
  * Tier 5: add up some coins
  * Tier 6 (Sharp 9+): change from a dollar, and how much more is needed
+ * Tier 7: bills and coins together, and writing an amount like $3.05
+ * Tier 8: change from bills, and adding two prices
  *
  * `want` is an earlier round's key to ask again; anything unknown is ignored.
  */
@@ -200,4 +210,81 @@ function changeRound(rng: Rng): MeasureRound {
   };
 }
 
-const MAKERS = [lengthsRound, blocksRound, pickCoinRound, rulerRound, coinsRound, changeRound];
+function cashRound(rng: Rng): MeasureRound {
+  const kind = pick(['bills', 'cash', 'written'] as const, rng);
+  const choices = (sum: number, slips: number[]) => numbers(sum, slips, 1, 10_000, rng).map(dollars);
+  if (kind === 'written') {
+    const whole = between(2, 9, rng);
+    // Under ten cents half the time, where the zero is easily forgotten.
+    const cents = rng() < 0.5 ? between(2, 9, rng) : between(11, 99, rng);
+    const sum = whole * 100 + cents;
+    return {
+      tier: 7,
+      scene: { kind, dollars: whole, cents },
+      prompt: t('Which price is {d} dollars and {c} cents?', { d: whole, c: cents }),
+      // The usual slips: $3.50 for 5 cents, or the dollars and cents the wrong way round.
+      choices: choices(sum, cents < 10 ? [whole * 100 + cents * 10, whole * 10 + cents, cents * 100 + whole] : [whole * 10 + Math.floor(cents / 10), cents * 100 + whole, sum + 100]),
+      answer: dollars(sum),
+      key: kind,
+    };
+  }
+  const big = [...(rng() < 0.4 ? [10] : []), ...(rng() < 0.5 ? [5] : [])];
+  // Four at most, which fit side by side on a small phone.
+  const bills = [...big, ...Array.from({ length: between(1, Math.min(3, 4 - big.length), rng) }, () => 1)];
+  const coins = kind === 'bills' ? repeat('quarter', between(1, 3, rng)) : someCoins(pick(['mixed', 'quarters'] as const, rng), rng);
+  const sum = bills.reduce((a, b) => a + b, 0) * 100 + total(coins);
+  return {
+    tier: 7,
+    scene: { kind: 'cash', bills, coins },
+    prompt: t('How much money is this?'),
+    choices: choices(sum, shuffle(kind === 'bills' ? [sum + 25, sum - 25, sum + 100, sum - 100] : [sum + 5, sum - 5, sum + 10, sum + 100], rng)),
+    answer: dollars(sum),
+    key: kind,
+  };
+}
+
+/** Prices end in 5 or 0, and never in a whole dollar. */
+const somePrice = (from: number, to: number, rng: Rng): number => between(from, to, rng) * 100 + between(1, 19, rng) * 5;
+
+function billChangeRound(rng: Rng): MeasureRound {
+  const kind = pick(['from-5', 'from-10', 'from-20', 'two-prices'] as const, rng);
+  if (kind === 'two-prices') {
+    const prices: [number, number] = [somePrice(1, 9, rng), somePrice(1, 9, rng)];
+    const sum = prices[0] + prices[1];
+    const carries = (prices[0] % 100) + (prices[1] % 100) >= 100;
+    return {
+      tier: 8,
+      scene: { kind: 'prices', prices },
+      prompt: t('How much do these two cost together?'),
+      // The usual slip: forgetting that the cents made another dollar, or adding one that they did not.
+      choices: numbers(sum, [carries ? sum - 100 : sum + 100, ...shuffle([sum + 10, sum - 10, sum + 5], rng)], 1, 10_000, rng).map(dollars),
+      answer: dollars(sum),
+      key: kind,
+    };
+  }
+  const bill = { 'from-5': 5, 'from-10': 10, 'from-20': 20 }[kind];
+  // A 20 only pays for what a 10 could not.
+  const price = somePrice(bill === 20 ? 10 : 1, bill - 1, rng);
+  const back = bill * 100 - price;
+  // The usual slip is a dollar too many: 5.00 − 3.45 as 2.55.
+  const flipped = (bill - Math.floor(price / 100)) * 100 + (price % 100);
+  return {
+    tier: 8,
+    scene: { kind: 'pay', price, paid: bill * 100 },
+    prompt: t('This costs {price}. You pay with a {n}-dollar bill. How much change do you get?', { price: dollars(price), n: bill }),
+    choices: numbers(back, [back + 100, ...shuffle([flipped, back + 10, back - 10], rng)], 1, 10_000, rng).map(dollars),
+    answer: dollars(back),
+    key: kind,
+  };
+}
+
+/** Counting up from the price: first to the next whole dollar, then to what was paid. */
+export function countUp(price: number, paid: number): { add: number; to: number }[] {
+  const next = Math.ceil(price / 100) * 100;
+  return [
+    { add: next - price, to: next },
+    { add: paid - next, to: paid },
+  ].filter((step) => step.add > 0);
+}
+
+const MAKERS = [lengthsRound, blocksRound, pickCoinRound, rulerRound, coinsRound, changeRound, cashRound, billChangeRound];

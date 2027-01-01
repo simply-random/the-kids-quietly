@@ -72,6 +72,11 @@
     gap: 8px;
   }
 
+  /* Big enough to count single minutes. */
+  .clock-big--marks {
+    width: 66vw;
+  }
+
   .clock-choice:not(.clock-choice--face) {
     min-height: 62px;
   }

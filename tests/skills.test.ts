@@ -39,7 +39,7 @@ describe('Maths questions', () => {
   const quizzes = (tier: number) => many(() => generateNumbersRound(tier).quiz!);
 
   it('always offer the answer once among different, sensible choices', () => {
-    for (const tier of [3, 5, 7, 8, 9, 10, 11, 12]) {
+    for (const tier of [3, 5, 7, 8, 9, 10, 11, 12, 13, 14]) {
       for (const q of quizzes(tier)) {
         expect(q.choices).toHaveLength(tier === 3 ? 3 : 4);
         expect(q.choices.filter((c) => c === q.answer)).toHaveLength(1);
@@ -51,7 +51,7 @@ describe('Maths questions', () => {
   });
 
   it('have the right answers', () => {
-    for (const tier of [5, 8, 9, 10]) {
+    for (const tier of [5, 8, 10, 11, 12]) {
       for (const q of quizzes(tier)) {
         const [a, op, b] = q.question.split(' ');
         const right = op === '+' ? +a + +b : op === '−' ? +a - +b : op === '÷' ? +a / +b : +a * +b;
@@ -63,9 +63,18 @@ describe('Maths questions', () => {
           const carries = op === '+' ? (+a % 10) + (+b % 10) > 9 : +a % 10 < +b % 10;
           expect(carries).toBe(q.key === 'carry' || q.key === 'borrow');
         }
+        if (tier === 10) {
+          expect(right).toBeLessThan(1000);
+          const clash = [1, 10, 100].some((p) => {
+            const [x, y] = [+a, +b].map((n) => Math.floor(n / p) % 10);
+            return op === '+' ? x + y > 9 : x < y;
+          });
+          expect(clash, q.question).toBe(q.key === 'h-carry' || q.key === 'h-borrow');
+          expect(q.picture).toEqual({ kind: 'places', values: [+a, +b], op: op === '+' ? '+' : '-' });
+        }
       }
     }
-    for (const q of quizzes(11)) {
+    for (const q of quizzes(13)) {
       const answer = fractionValue(q.answer);
       if (q.key === 'biggest') expect(answer).toBe(Math.max(...q.choices.map(fractionValue)));
       else if (q.key === 'shaded') expect(q.picture).toMatchObject({ value: q.answer });
@@ -98,8 +107,32 @@ describe('Maths questions', () => {
     expect(seen.size).toBe(5);
   });
 
+  it('hundreds match what is asked and shown, also with a zero in the middle', () => {
+    const seen = new Set<string>();
+    let zeros = 0;
+    for (const q of quizzes(9)) {
+      seen.add(q.key);
+      const n = (q.question || q.prompt).match(/\d+/g)?.map(Number) ?? [];
+      const values = q.choices.map(Number);
+      const right = {
+        'h-blocks': q.picture?.kind === 'blocks' ? q.picture.value : NaN,
+        'h-parts': q.question ? n.reduce((a, b) => a + b, 0) : n[0] * 100 + n[1] * 10 + n[2],
+        'h-compare': q.prompt.includes('biggest') ? Math.max(...values) : Math.min(...values),
+        'h-more': n[1] + n[0],
+        'h-less': n[1] - n[0],
+      }[q.key];
+      expect(Number(q.answer), q.prompt).toBe(right);
+      expect(right).toBeGreaterThan(99);
+      expect(right).toBeLessThan(1000);
+      if (q.picture?.kind === 'blocks') expect(q.picture.value).toBeLessThan(400);
+      if (q.key === 'h-parts' && q.answer[1] === '0') zeros++;
+    }
+    expect(seen.size).toBe(5);
+    expect(zeros).toBeGreaterThan(0);
+  });
+
   it('story problems come out as told', () => {
-    for (const q of quizzes(12)) {
+    for (const q of quizzes(14)) {
       const [x, y, z] = q.prompt.match(/\d+/g)!.map(Number);
       const right = {
         'times-minus': x * y - z,
@@ -281,7 +314,7 @@ describe('Progress saved before levels were added', () => {
     const at = (tier: number) => ({ tier, smoothStreak: 0, roundsCompleted: 4, passed: [6, 7], recent: [{ tier, misses: 0 }] });
     data.set('the-kids-quietly-mastery-v2', JSON.stringify({ a: { numbers: at(6) }, b: { numbers: at(7) }, c: { numbers: at(10), letters: at(7) } }));
     const store = loadStore();
-    expect([store.a, store.b, store.c].map((g) => g!.numbers!.tier)).toEqual([6, 8, 12]);
+    expect([store.a, store.b, store.c].map((g) => g!.numbers!.tier)).toEqual([6, 8, 14]);
     expect(store.b!.numbers).toMatchObject({ passed: [6, 8], recent: [{ tier: 8 }] });
     expect(store.c!.letters!.tier).toBe(7);
     setManualTier('a', 'numbers', 7);
@@ -310,7 +343,16 @@ describe('Progress saved before levels were added', () => {
     const label = (kid: string, id: 'clock' | 'numbers') => getGameMeta(id).tierLabels[getInitialTier(kid, 'sharp', id) - 1];
     expect([label('a', 'clock'), label('a', 'numbers')]).toEqual(['Minutes Later', 'Fractions']);
     expect([label('b', 'clock'), label('b', 'numbers')]).toEqual(['Half & Quarter', 'Times Tables']);
-    expect(loadStore().a!.clock!.chosen).toBe(6);
+    expect(loadStore().a!.clock!.chosen).toBe(7);
+  });
+
+  it('keeps the skill when hundreds and single minutes were added', () => {
+    const at = (tier: number) => ({ tier, smoothStreak: 1, roundsCompleted: 4, chosen: tier, passed: [tier - 1], review: [{ tier, key: '24d6', step: 0, last: 3 }] });
+    data.set('the-kids-quietly-mastery-v6', JSON.stringify({ a: { clock: at(6), numbers: at(10), measure: at(6) }, b: { clock: at(5), numbers: at(8) } }));
+    const label = (kid: string, id: 'clock' | 'numbers' | 'measure') => getGameMeta(id).tierLabels[getInitialTier(kid, 'sharp', id) - 1];
+    expect([label('a', 'clock'), label('a', 'numbers'), label('a', 'measure')]).toEqual(['Minutes Later', 'Division', 'Making Change']);
+    expect([label('b', 'clock'), label('b', 'numbers')]).toEqual(['Five Minutes', 'Two-Digit Sums']);
+    expect(loadStore().a!.numbers).toMatchObject({ chosen: 12, passed: [11], review: [{ tier: 12 }] });
   });
 
   it('converts old backups but not new ones', () => {
@@ -323,7 +365,9 @@ describe('Progress saved before levels were added', () => {
     expect(file(3)?.mastery.kid?.clock?.tier).toBe(4);
     expect(file(4)?.mastery.kid?.clock?.tier).toBe(3);
     expect(file(5)?.mastery.kid?.clock?.tier).toBe(3);
-    expect(file(7)).toBeNull();
+    expect(file(6)?.mastery.kid?.clock?.tier).toBe(3);
+    expect(file(7)?.mastery.kid?.numbers?.tier).toBe(3);
+    expect(file(8)).toBeNull();
   });
 
   it('puts ages 3–5 on matching characters, and keeps older children reading them', () => {

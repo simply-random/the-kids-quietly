@@ -20,10 +20,12 @@ Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, gra
 | 6 Balance Sums | 6–7 | 1.OA.7, 1.OA.8 |
 | 7 Tens & Ones | 5–7 | K.NBT.1, 1.NBT.2, 1.NBT.3, 1.NBT.5 |
 | 8 Two-Digit Sums | 6–8 | 1.NBT.4, 2.NBT.5 |
-| 9 Times Tables | 8–9; China expects simple multiplication by 8 | 3.OA.7 |
-| 10 Division | 8–9 | 3.OA.2, 3.OA.7 |
-| 11 Fractions | naming and equal fractions 8–9; unlike fractions and decimals 9–10 | 3.NF.1, 3.NF.3, 4.NF.2, 4.NF.6 |
-| 12 Story Problems | 8–9 | 3.OA.8 |
+| 9 Hundreds | 7–8 | 2.NBT.1, 2.NBT.3, 2.NBT.4, 2.NBT.8 |
+| 10 Three-Digit Sums | with blocks or drawings 7–8; fluently 8–9 | 2.NBT.7, 3.NBT.2 |
+| 11 Times Tables | 8–9; China expects simple multiplication by 8 | 3.OA.7 |
+| 12 Division | 8–9 | 3.OA.2, 3.OA.7 |
+| 13 Fractions | naming and equal fractions 8–9; unlike fractions and decimals 9–10 | 3.NF.1, 3.NF.3, 4.NF.2, 4.NF.6 |
+| 14 Story Problems | 8–9 | 3.OA.8 |
 
 ## Letters & Words
 
@@ -47,7 +49,8 @@ Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, gra
 | 3 O'Clock | 6–7 | 1.MD.3 |
 | 4 Half & Quarter | half past 6–7, quarters 7–8 | 1.MD.3, 2.MD.7 |
 | 5 Five Minutes | 7–8 | 2.MD.7 |
-| 6 Minutes Later | 8–9 | 3.MD.1 |
+| 6 To the Minute | 8–9 | 3.MD.1 |
+| 7 Minutes Later | 8–9 | 3.MD.1 |
 
 ## Coins & Rulers
 
@@ -58,6 +61,8 @@ Checked in December 2026. Ages are the usual US ones: kindergarten is 5–6, gra
 | 3 Name Coins | 7–8 | 2.MD.8 |
 | 4 Read a Ruler | 7–8 | 2.MD.1 |
 | 5 Count Coins, 6 Making Change | 7–8 | 2.MD.8 |
+| 7 Bills & Coins | bills and coins 7–8; writing both in one price, like $3.05, 9–10 | 2.MD.8, 4.MD.2 |
+| 8 Change from Bills | 9–10 | 4.MD.2 |
 
 ## Little Shop
 
@@ -133,9 +138,8 @@ Children aged 3–5 do not move past these levels by playing: Count & Balance 3,
 
 ## Gaps
 
-- Clock: reading times to the minute (8–9).
-- Hundreds, and adding within 1,000 (7–9).
-- Money: notes, and amounts over a dollar (7–8). Measuring: weight, liquids, area and perimeter (8–9).
+- Numbers past 1,000, and rounding (8–10).
+- Measuring: weight, liquids, area and perimeter (8–9).
 - Money: earning, banks and interest, ways to pay, and how ads and friends affect what we buy (by 9–10).
 - Writing without a line to trace, and writing words (from about 5).
 - Reading passages longer than a sentence (from 6–7).

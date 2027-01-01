@@ -21,17 +21,17 @@ Live on GitHub Pages: **https://simply-random.github.io/the-kids-quietly/**
 |---|---|---|---|---|
 | **Hub & Parent Corner** (`hub/`) | Launcher + Profiles + Sticker Jar + Progress + Backup | Stage-adaptive | `/` | `npm run dev:hub` (`:5290`) |
 | **Pattern Train** (`games/patterns/`) | Pattern & Logic | ABAB → AABB/ABC → Missing Car → Skip-Counting → Number Sequences | `/patterns/` | `npm run dev:patterns` (`:5291`) |
-| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count → More & Fewer → Make 10 → Within 20 → Balance → Tens & Ones → Two-Digit Sums → Times Tables → Division → Fractions → Story Problems (12 levels) | `/numbers/` | `npm run dev:numbers` (`:5292`) |
+| **Count & Balance** (`games/numbers/`) | Number & Quantity | Count → More & Fewer → Make 10 → Within 20 → Balance → Tens & Ones → Two-Digit Sums → Hundreds → Three-Digit Sums → Times Tables → Division → Fractions → Story Problems (14 levels) | `/numbers/` | `npm run dev:numbers` (`:5292`) |
 | **Shadow & Shapes** (`games/shapes/`) | Spatial & Geometry | Shadow Match (3, 4, then 6) → Turn to Fit → Mirror Images | `/shapes/` | `npm run dev:shapes` (`:5293`) |
 | **Little Memory** (`games/memory/`) | Memory & Attention | 2×2 → 2×3 → 2×4 → 3×4 → 4×4 Pairs | `/memory/` | `npm run dev:memory` (`:5294`) |
 | **Sound & Echo** (`games/echo/`) | Music & Recall | Free Xylophone → 2-Note Echo → 4-Note → 6-Note Melody | `/echo/` | `npm run dev:echo` (`:5295`) |
 | **Letters & Words** (`games/letters/`) | Letters & Reading | Match Letters → Big & Small → First Sounds → Rhymes → Read Words → Build Words → Read Sentences → Spell from Clues → Word Parts (9 levels) | `/letters/` | `npm run dev:letters` (`:5296`) |
-| **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → Short Hand → O'Clock → Half & Quarter → Five Minutes → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
+| **Tick Tock** (`games/clock/`) | Time & Clocks | Match Clocks → Short Hand → O'Clock → Half & Quarter → Five Minutes → To the Minute → Minutes Later | `/clock/` | `npm run dev:clock` (`:5297`) |
 | **Chinese Words** (`games/chinese/`) | Mandarin, Simplified Characters | Hear & Find → Match Characters → Read Characters → Sounds & Tones → Make Words | `/chinese/` | `npm run dev:chinese` (`:5298`) |
 | **Sort & Solve** (`games/sorting/`) | Sorting & Logic | What Belongs → Odd One Out → Small Tables → Big Tables → Clues → In Order | `/sorting/` | `npm run dev:sorting` (`:5299`) |
 | **Say It with Pictures** (`games/talk/`) | Communication & Feelings | Hear & Find → Feelings → What to Say → Build a Message → Who, What, Where | `/talk/` | `npm run dev:talk` (`:5300`) |
 | **Story Time** (`games/story/`) | Stories & Understanding | How They Feel → What They Say → What Comes Next → Put in Order → Why It Happened | `/story/` | `npm run dev:story` (`:5306`) |
-| **Coins & Rulers** (`games/measure/`) | Money & Measuring | Long & Short → Count Blocks → Name Coins → Read a Ruler → Count Coins → Making Change | `/measure/` | `npm run dev:measure` (`:5302`) |
+| **Coins & Rulers** (`games/measure/`) | Money & Measuring | Long & Short → Count Blocks → Name Coins → Read a Ruler → Count Coins → Making Change → Bills & Coins → Change from Bills | `/measure/` | `npm run dev:measure` (`:5302`) |
 | **Little Shop** (`games/shop/`) | Money Choices | Can I Buy It? → Need or Want → Pick Two → Save Up → Better Buy → Plan the Money | `/shop/` | `npm run dev:shop` (`:5303`) |
 | **Trace & Draw** (`games/draw/`) | Drawing & Writing | Follow the Road → Lines & Shapes → Finish the Picture → Letters & Numbers → Write Characters | `/draw/` | `npm run dev:draw` (`:5304`) |
 | **Free Drawing** (`games/paint/`) | Drawing paper, not a game | No levels | `/paint/` | `npm run dev:paint` (`:5305`) |
@@ -47,7 +47,7 @@ Spoken by the device's own Mandarin voice, so nothing is downloaded. A device wi
 
 ## Coins & Rulers
 
-Uses US coins and centimetres. The coins are in `games/measure/engine.ts` and our own drawings of their backs in `games/measure/pictures.tsx`; change both for another currency.
+Uses US coins, plain drawings of bills, and centimetres. The coins are in `games/measure/engine.ts` and our own drawings of their backs in `games/measure/pictures.tsx`; change both for another currency.
 
 ## Little Shop
 

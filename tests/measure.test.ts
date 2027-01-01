@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { generateClockRound, timeKey } from '../games/clock/engine';
-import { COINS, generateMeasureRound, RULER, total, type CoinId } from '../games/measure/engine';
+import { addMinutes, generateClockRound, timeKey } from '../games/clock/engine';
+import { COINS, countUp, generateMeasureRound, RULER, total, type CoinId } from '../games/measure/engine';
 
 const many = (tier: number) => Array.from({ length: 1500 }, () => generateMeasureRound(tier));
-const value = (s: string) => parseInt(s, 10);
+/** In cents for prices like $3.05. */
+const value = (s: string) => (s.startsWith('$') ? Math.round(Number(s.slice(1)) * 100) : parseInt(s, 10));
 
 describe('Coins & Rulers', () => {
   it('offers the answer once among different choices', () => {
-    for (let tier = 1; tier <= 6; tier++) {
+    for (let tier = 1; tier <= 8; tier++) {
       for (const r of many(tier)) {
         expect(r.choices).toHaveLength(tier === 1 ? 3 : 4);
         expect(new Set(r.choices).size).toBe(r.choices.length);
@@ -44,8 +45,32 @@ describe('Coins & Rulers', () => {
     }
   });
 
+  it('adds up bills and coins, and works out change from them', () => {
+    const seen = new Set<string>();
+    for (const r of [...many(7), ...many(8)]) {
+      seen.add(r.key);
+      const { scene, prompt } = r;
+      for (const c of r.choices) expect(c).toMatch(/^\$\d+\.\d\d$/);
+      if (scene.kind === 'cash') {
+        expect(value(r.answer)).toBe(scene.bills.reduce((a, b) => a + b * 100, 0) + total(scene.coins));
+      } else if (scene.kind === 'written') {
+        expect(prompt.match(/\d+/g)!.map(Number)).toEqual([scene.dollars, scene.cents]);
+        expect(value(r.answer)).toBe(scene.dollars * 100 + scene.cents);
+      } else if (scene.kind === 'pay') {
+        expect(value(r.answer)).toBe(scene.paid - scene.price);
+        expect(r.key).toBe(`from-${scene.paid / 100}`);
+        const steps = countUp(scene.price, scene.paid);
+        expect(steps.reduce((sum, s) => sum + s.add, 0)).toBe(value(r.answer));
+        expect(steps.at(-1)!.to).toBe(scene.paid);
+      } else if (scene.kind === 'prices') {
+        expect(value(r.answer)).toBe(scene.prices[0] + scene.prices[1]);
+      } else throw new Error(scene.kind);
+    }
+    expect(seen.size).toBe(7);
+  });
+
   it('never asks the same thing twice running', () => {
-    for (let tier = 1; tier <= 6; tier++) {
+    for (let tier = 1; tier <= 8; tier++) {
       let last = generateMeasureRound(tier);
       for (let i = 0; i < 300; i++) {
         const next = generateMeasureRound(tier, last);
@@ -64,6 +89,18 @@ describe('Tick Tock to five minutes', () => {
       expect(r.choices).toHaveLength(4);
       expect(new Set(r.choices.map(timeKey)).size).toBe(4);
       expect(r.choices.map(timeKey)).toContain(timeKey(r.shown));
+    }
+  });
+});
+
+describe('Tick Tock to the minute', () => {
+  it('asks only times between the numbers, always beside one a single minute out', () => {
+    for (let i = 0; i < 1000; i++) {
+      const r = generateClockRound(6);
+      expect([r.mode, r.shown.minute % 5 === 0]).toEqual(['read', false]);
+      expect(new Set(r.choices.map(timeKey)).size).toBe(4);
+      const close = [1, -1].map((m) => timeKey(addMinutes(r.shown, m)));
+      expect(r.choices.some((c) => close.includes(timeKey(c)))).toBe(true);
     }
   });
 });

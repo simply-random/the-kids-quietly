@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { t } from '../../shared/i18n';
+import { t, type TextKey } from '../../shared/i18n';
 import type { Quiz } from './quiz';
 
 function Dots({ count, crossed = 0, pale = 0 }: { count: number; crossed?: number; pale?: number }) {
@@ -21,6 +21,62 @@ function FractionBar({ value }: { value: string }) {
         <span key={i} className={i < n ? 'is-on' : ''} />
       ))}
     </span>
+  );
+}
+
+/** A square for each hundred, a rod for each ten and a cube for each one, all to the same scale. */
+function Hundreds({ value }: { value: number }) {
+  const cell = 7;
+  const grid = (cols: number, rows: number, key: number) => (
+    <svg key={key} width={cols * cell + 2} height={rows * cell + 2} viewBox={`-1 -1 ${cols * cell + 2} ${rows * cell + 2}`}>
+      <rect width={cols * cell} height={rows * cell} fill="var(--game-accent)" stroke="var(--ink)" strokeWidth="2" />
+      <path
+        d={`${Array.from({ length: cols - 1 }, (_, i) => `M${(i + 1) * cell} 1V${rows * cell - 1}`).join('')}${Array.from({ length: rows - 1 }, (_, i) => `M1 ${(i + 1) * cell}H${cols * cell - 1}`).join('')}`}
+        stroke="var(--bg-elevated)"
+        strokeWidth="1"
+        fill="none"
+      />
+    </svg>
+  );
+  const some = (count: number, cols: number, rows: number) => Array.from({ length: count }, (_, i) => grid(cols, rows, i));
+  return (
+    <span className="quiz-hundreds" aria-hidden="true">
+      <span>{some(Math.floor(value / 100), 10, 10)}</span>
+      {value % 100 > 0 && (
+        <span>
+          {some(Math.floor(value / 10) % 10, 1, 10)}
+          <span className="quiz-ones">{some(value % 10, 1, 1)}</span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+const PLACES: readonly (readonly [worth: number, name: TextKey])[] = [[100, 'hundreds'], [10, 'tens'], [1, 'ones']];
+
+/** Digits in columns, the way a sum is set out on paper. */
+function Places({ values, op }: { values: readonly number[]; op?: '+' | '-' }) {
+  return (
+    <table className="quiz-places" aria-hidden="true">
+      <thead>
+        <tr>
+          <td />
+          {PLACES.map(([worth, name]) => (
+            <th key={worth}>{t(name)}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {values.map((value, i) => (
+          <tr key={i}>
+            <td>{i > 0 && (op === '-' ? '−' : op)}</td>
+            {PLACES.map(([worth]) => (
+              <td key={worth}>{value >= worth ? Math.floor(value / worth) % 10 : ''}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -53,7 +109,11 @@ function Written({ text }: { text: string }) {
 function Picture({ quiz, helped }: { quiz: Quiz; helped: boolean }) {
   const { picture } = quiz;
   if (picture?.kind === 'fraction') return <FractionBar value={picture.value} />;
-  if (picture?.kind === 'blocks') return picture.asHelp && !helped ? null : <Blocks value={picture.value} />;
+  if (picture?.kind === 'places') return helped ? <Places values={picture.values} op={picture.op} /> : null;
+  if (picture?.kind === 'blocks') {
+    if (picture.asHelp && !helped) return null;
+    return picture.value < 100 ? <Blocks value={picture.value} /> : <Hundreds value={picture.value} />;
+  }
   if (picture?.kind === 'rows') {
     if (picture.asHelp && !helped) return null;
     return (
@@ -94,7 +154,7 @@ export function QuizView({ quiz, treat, solved, showHint, wobble, onChoose }: Qu
       <div className="numbers-card">
         <p className={`quiz-prompt${quiz.prompt.length > 40 ? ' quiz-prompt--story' : ''}`}>{quiz.prompt}</p>
         {quiz.question && (
-          <div className="quiz-question">
+          <div className={`quiz-question${quiz.question.length > 10 ? ' quiz-question--long' : ''}`}>
             <Written text={quiz.question} />
           </div>
         )}

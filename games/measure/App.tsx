@@ -6,8 +6,8 @@ import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from
 import { awardSticker, useProfiles } from '../../shared/profiles';
 import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
-import { COINS, generateMeasureRound, money, type CoinId, type MeasureRound } from './engine';
-import { CoinPicture, ThingAlone, ThingOnBlocks, ThingOnRuler } from './pictures';
+import { COINS, countUp, dollars, generateMeasureRound, money, type CoinId, type MeasureRound } from './engine';
+import { BillPicture, CoinPicture, ThingAlone, ThingOnBlocks, ThingOnRuler } from './pictures';
 
 /** Something due to come back if there is any, otherwise a fresh round. */
 function nextRound(profileId: string, tier: number, previous?: MeasureRound): MeasureRound {
@@ -36,9 +36,69 @@ function ScenePicture({ round, helped }: { round: MeasureRound; helped: boolean 
       );
     case 'price':
       return <div className="measure-price">{money(scene.cents)}</div>;
+    case 'cash':
+      return (
+        <>
+          <div className="measure-coins">
+            {scene.bills.map((bill, i) => (
+              <span key={i} role="img" aria-label={t('{n}-dollar bill', { n: bill })}>
+                <BillPicture dollars={bill} />
+              </span>
+            ))}
+          </div>
+          <div className="measure-coins">
+            {scene.coins.map((coin, i) => (
+              <span key={i} role="img" aria-label={t(COINS[coin].name)}>
+                <CoinPicture coin={coin} size={56} />
+                {helped && <small>{money(COINS[coin].cents)}</small>}
+              </span>
+            ))}
+          </div>
+        </>
+      );
+    case 'written':
+      return <Working shown={helped} lines={[`$${scene.dollars} + ${money(scene.cents)}`]} />;
+    case 'pay':
+      return (
+        <>
+          <div className="measure-coins">
+            <div className="measure-price">{dollars(scene.price)}</div>
+            <BillPicture dollars={scene.paid / 100} />
+          </div>
+          <Working shown={helped} lines={countUp(scene.price, scene.paid).map((s) => `+ ${s.add < 100 ? money(s.add) : `$${s.add / 100}`} → ${dollars(s.to)}`)} />
+        </>
+      );
+    case 'prices': {
+      const [a, b] = scene.prices;
+      const whole = [a, b].map((p) => Math.floor(p / 100));
+      const cents = [a % 100, b % 100];
+      return (
+        <>
+          <div className="measure-coins">
+            <div className="measure-price">{dollars(a)}</div>
+            <div className="measure-price">{dollars(b)}</div>
+          </div>
+          <Working
+            shown={helped}
+            lines={[`$${whole[0]} + $${whole[1]} = $${whole[0] + whole[1]}`, `${money(cents[0])} + ${money(cents[1])} = ${money(cents[0] + cents[1])}`]}
+          />
+        </>
+      );
+    }
     default:
       return null;
   }
+}
+
+/** Steps shown as help. Always in the layout, so nothing moves when they appear. */
+function Working({ lines, shown }: { lines: readonly string[]; shown: boolean }) {
+  return (
+    <div className="measure-working" style={{ visibility: shown ? 'visible' : 'hidden' }}>
+      {lines.map((line) => (
+        <span key={line}>{line}</span>
+      ))}
+    </div>
+  );
 }
 
 export function MeasureApp() {

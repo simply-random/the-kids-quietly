@@ -88,6 +88,20 @@ export function ThingOnRuler({ thing, start, length, counted }: { thing: Thing; 
   );
 }
 
+/** Our own plain drawing, not a copy of a real bill: what matters is the number. */
+export function BillPicture({ dollars }: { dollars: number }) {
+  return (
+    <svg viewBox="0 0 100 46" width="70" height="32" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="97" height="43" rx="4" fill="#cfe3cd" stroke="#2c2a29" strokeWidth="3" />
+      <rect x="7" y="7" width="86" height="32" rx="2" fill="none" stroke="#5d8a5e" strokeWidth="1.5" />
+      <circle cx="50" cy="23" r="17" fill="#eef5ec" stroke="#5d8a5e" strokeWidth="1.5" />
+      <text x="50" y="23.5" textAnchor="middle" dominantBaseline="central" fontSize="19" fontWeight="800" fill="#2c2a29">
+        ${dollars}
+      </text>
+    </svg>
+  );
+}
+
 /** Real widths in tenths of a millimetre, so the dime is the smallest, as in a child's hand. */
 const COIN_WIDTHS: Record<CoinId, number> = { penny: 190, nickel: 212, dime: 179, quarter: 243 };
 

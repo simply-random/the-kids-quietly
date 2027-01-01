@@ -68,7 +68,7 @@ describe('Changing the growth stage', () => {
     recordRoundCompletion('a', 'early', 'numbers', 0);
     recordRoundCompletion('b', 'early', 'numbers', 0);
     resetTiersForStage('a', 'sharp');
-    expect(getInitialTier('a', 'sharp', 'numbers')).toBe(9);
+    expect(getInitialTier('a', 'sharp', 'numbers')).toBe(11);
     expect(getInitialTier('b', 'early', 'numbers')).toBe(1);
   });
 });

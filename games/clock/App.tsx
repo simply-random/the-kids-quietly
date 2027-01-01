@@ -9,8 +9,11 @@ import { incrementSessionRound } from '../../shared/session';
 import { STAGES } from '../../shared/stages';
 import { generateClockRound, handAngles, isSameTime, sayTime, timeKey, type ClockRound, type ClockTime } from './engine';
 
-/** `minutes` adds the minutes round the outside: nothing, room for them, or the numbers themselves. */
-function ClockFace({ time, minutes }: { time: ClockTime; minutes?: 'room' | 'shown' }) {
+/**
+ * `minutes` adds the minutes round the outside: nothing, room for them, or the numbers themselves.
+ * `marks` adds a small mark for every minute, and a long hand that reaches them.
+ */
+function ClockFace({ time, minutes, marks }: { time: ClockTime; minutes?: 'room' | 'shown'; marks?: boolean }) {
   const angles = handAngles(time);
   return (
     <svg viewBox={minutes ? '-13 -13 126 126' : '0 0 100 100'} className="clock-face" aria-hidden="true">
@@ -33,13 +36,17 @@ function ClockFace({ time, minutes }: { time: ClockTime; minutes?: 'room' | 'sho
           );
         })}
       <circle cx="50" cy="50" r="46" fill="var(--bg-elevated)" stroke="currentColor" strokeWidth="4" />
+      {marks &&
+        Array.from({ length: 60 }, (_, i) => (
+          <line key={i} x1="50" y1="6" x2="50" y2={i % 5 ? 9.5 : 12} stroke="currentColor" strokeWidth={i % 5 ? 0.9 : 1.8} transform={`rotate(${i * 6} 50 50)`} />
+        ))}
       {Array.from({ length: 12 }, (_, i) => {
         const a = ((i + 1) * Math.PI) / 6;
         return (
           <text
             key={i}
-            x={50 + Math.sin(a) * 36}
-            y={50 - Math.cos(a) * 36}
+            x={50 + Math.sin(a) * (marks ? 31.5 : 36)}
+            y={50 - Math.cos(a) * (marks ? 31.5 : 36)}
             textAnchor="middle"
             dominantBaseline="central"
             fontSize="11"
@@ -52,7 +59,7 @@ function ClockFace({ time, minutes }: { time: ClockTime; minutes?: 'room' | 'sho
       })}
       {/* Short thick hour hand, long thin minute hand */}
       <line x1="50" y1="50" x2="50" y2="33" stroke="var(--game-accent)" strokeWidth="7" strokeLinecap="round" transform={`rotate(${angles.hour} 50 50)`} />
-      <line x1="50" y1="50" x2="50" y2="23.5" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" transform={`rotate(${angles.minute} 50 50)`} />
+      <line x1="50" y1="50" x2="50" y2={marks ? 11 : 23.5} stroke="currentColor" strokeWidth={marks ? 1.8 : 3.2} strokeLinecap="round" transform={`rotate(${angles.minute} 50 50)`} />
       <circle cx="50" cy="50" r="4.5" fill="currentColor" />
     </svg>
   );
@@ -154,9 +161,9 @@ export function ClockApp() {
     >
       {stageCfg.showTextLabels && <p className="kid-prompt">{round.prompt}</p>}
 
-      <div className="clock-big" role="img" aria-label={t('Clock')}>
-        {/* Counting round in fives is the skill here, so the minutes only show as help. */}
-        <ClockFace time={bigTime} minutes={round.tier !== 5 ? undefined : showHint || solved ? 'shown' : 'room'} />
+      <div className={`clock-big${round.tier === 6 ? ' clock-big--marks' : ''}`} role="img" aria-label={t('Clock')}>
+        {/* Counting round in fives is the skill at these levels, so the minutes only show as help. */}
+        <ClockFace time={bigTime} marks={round.tier === 6} minutes={round.tier !== 5 && round.tier !== 6 ? undefined : showHint || solved ? 'shown' : 'room'} />
         {/* Shown at every stage: without it a "later" round cannot be solved. */}
         {round.mode === 'later' && (
           <span className="clock-later">

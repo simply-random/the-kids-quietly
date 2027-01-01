@@ -3,7 +3,7 @@ import { t as text } from '../../shared/i18n';
 export interface ClockTime {
   /** 1 to 12 */
   hour: number;
-  /** In fives on the clock. A wrong choice can be any minute, like 4:07 for 4:35. */
+  /** In fives on the clock, except when reading to the minute. A wrong choice can be any minute, like 4:07 for 4:35. */
   minute: number;
 }
 
@@ -74,7 +74,8 @@ function withChoices(answer: ClockTime, wrong: ClockTime[], count: number, rng: 
  * Tier 3 (Emerging 5-7): read o'clock times
  * Tier 4 (Independent 7-9): read half and quarter hours
  * Tier 5: read times to five minutes
- * Tier 6 (Sharp 9+): work out the time some minutes later
+ * Tier 6 (Sharp 9+): read times to the minute
+ * Tier 7: work out the time some minutes later
  *
  * `avoid` is the previous round's clock, so it never comes up twice in a row.
  * `want` is an earlier round's key to ask again; anything unknown is ignored.
@@ -97,9 +98,17 @@ const HOUR_MODES = ['match', 'hand', 'read'] as const;
 /** Every five minutes that the level before does not already teach. */
 const FIVE_MINUTES = [5, 10, 20, 25, 35, 40, 50, 55];
 
+/** Every minute between the numbers. */
+const SINGLE_MINUTES = Array.from({ length: 60 }, (_, i) => i).filter((m) => m % 5);
+
 function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => number): ClockRound {
-  const clamped = Math.max(1, Math.min(6, tier));
-  const minutes = clamped <= 3 ? [0] : clamped === 4 ? [15, 30, 45] : clamped === 5 ? FIVE_MINUTES : Array.from({ length: 12 }, (_, i) => i * 5);
+  const clamped = Math.max(1, Math.min(7, tier));
+  const minutes =
+    clamped <= 3 ? [0]
+    : clamped === 4 ? [15, 30, 45]
+    : clamped === 5 ? FIVE_MINUTES
+    : clamped === 6 ? SINGLE_MINUTES
+    : Array.from({ length: 12 }, (_, i) => i * 5);
 
   let shown: ClockTime;
   do {
@@ -169,6 +178,27 @@ function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => n
     };
   }
 
+  if (clamped === 6) {
+    const late = shown.minute > 30;
+    const [near, far] = shuffle([addMinutes(shown, 1), addMinutes(shown, -1)], rng);
+    return {
+      tier: 6,
+      mode: 'read',
+      shown,
+      minutesLater: 0,
+      answer: shown,
+      // One choice is always a single minute out, so the small marks have to be counted.
+      choices: withChoices(
+        shown,
+        [near, addMinutes(shown, late ? 60 : -60), ...shuffle([far, addMinutes(shown, 5), addMinutes(shown, -5), swappedHands(shown)], rng)],
+        4,
+        rng,
+      ),
+      prompt: text('What time is it?'),
+      key: late ? 'late-minute' : 'early-minute',
+    };
+  }
+
   const minutesLater = (randomInt(9, rng) + 2) * 5; // 10..50
   const answer = addMinutes(shown, minutesLater);
   const wrong = [
@@ -177,7 +207,7 @@ function makeClockRound(tier: number, avoid: ClockTime | undefined, rng: () => n
     ...shuffle([addMinutes(answer, 5), addMinutes(answer, -5), addMinutes(answer, 10), addMinutes(answer, -10)], rng),
   ];
   return {
-    tier: 6,
+    tier: 7,
     mode: 'later',
     shown,
     minutesLater,

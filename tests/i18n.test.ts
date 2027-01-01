@@ -61,7 +61,7 @@ describe('Languages', () => {
     setLang('zh');
     const english = /[a-z]{2,}/i;
     for (let i = 0; i < 40; i++) {
-      for (let tier = 1; tier <= 12; tier++) {
+      for (let tier = 1; tier <= 14; tier++) {
         const numbers = generateNumbersRound(tier);
         const quiz = { ...numbers.quiz };
         const said = [
@@ -69,12 +69,12 @@ describe('Languages', () => {
           ...textsIn(quiz).filter((s) => / /.test(s)),
           generateLettersRound(Math.min(tier, 9)).textPrompt,
           generateChineseRound(Math.min(tier, 5)).textPrompt,
-          ...textsIn(generateClockRound(Math.min(tier, 6))).filter((s) => / /.test(s)),
+          ...textsIn(generateClockRound(Math.min(tier, 7))).filter((s) => / /.test(s)),
           generatePatternRound(Math.min(tier, 5)).spokenPrompt,
           generateShapesRound(Math.min(tier, 5)).spokenPrompt,
           generateSortingRound(Math.min(tier, 6)).prompt,
           ...(generateSortingRound(Math.min(tier, 6)).clues ?? []),
-          generateMeasureRound(Math.min(tier, 6)).prompt,
+          generateMeasureRound(Math.min(tier, 8)).prompt,
           generateShopRound(Math.min(tier, 6)).prompt,
           generateDrawRound(Math.min(tier, 5)).prompt,
           ...[generateStoryRound(Math.min(tier, 5))].flatMap((r) => r.steps.map((s) => spokenStep(r, s))),
