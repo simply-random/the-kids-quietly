@@ -401,3 +401,32 @@
     height: 10px;
   }
 }
+
+/* Room for the tallest blocks, so the buttons stay put under a finger. */
+.numbers-free {
+  justify-content: center;
+  min-height: 210px;
+}
+
+.quiz-picture {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Shorter phones: everything stays in view. */
+@media (max-width: 420px) and (max-height: 740px) {
+  .quiz-choice {
+    min-height: 58px;
+    padding: 6px;
+  }
+
+  .quiz-choices {
+    gap: 9px;
+  }
+
+  .numbers-free {
+    min-height: 160px;
+    padding: 10px;
+  }
+}

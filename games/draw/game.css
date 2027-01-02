@@ -3,7 +3,7 @@
   width: 100%;
   max-width: 340px;
   /* As big as fits without scrolling. Browsers that do not know min() keep the line above. */
-  max-width: min(540px, calc(100vh - 270px));
+  max-width: min(540px, calc(100vh - 350px));
   height: auto;
   border-radius: 28px;
   border: 2px solid var(--border);

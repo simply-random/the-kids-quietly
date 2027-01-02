@@ -17,10 +17,13 @@ export function HelpTipsSection({ child }: { child: ChildProfile }) {
       <span className="parent-label">{t('How you can help')}</span>
       <p className="parent-note">{t('Talking it over with you teaches more than any app. This follows the child’s current level.')}</p>
       {games.map(({ game, tier, tip }) => (
-        <div key={game.id} className="parent-game-row standard-card">
-          <strong>
-            {tx(game.name)} · {tx(game.tierLabels[tier - 1])}
-          </strong>
+        // Folded, so that a whole age group's games still fit on a page.
+        <details key={game.id} className="parent-game-row standard-card">
+          <summary>
+            <strong>
+              {tx(game.name)} · {tx(game.tierLabels[tier - 1])}
+            </strong>
+          </summary>
           <ul>
             <li>
               <strong>{t('Say:')}</strong> {t(tip.say)}
@@ -29,7 +32,7 @@ export function HelpTipsSection({ child }: { child: ChildProfile }) {
               <strong>{t('Try:')}</strong> {t(tip.try)}
             </li>
           </ul>
-        </div>
+        </details>
       ))}
     </div>
   );

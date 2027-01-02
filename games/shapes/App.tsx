@@ -1,21 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { kidSfx, speakCalm } from '../../shared/audio';
+import { useEffect, useRef, useState } from 'react';
+import { kidSfx } from '../../shared/audio';
+import { FreePlay, GameFrame, useRounds, type PlayProps, type SideProps } from '../../shared/Game';
 import { t, tx } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
-import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
-import { awardSticker, useProfiles } from '../../shared/profiles';
-import { incrementSessionRound } from '../../shared/session';
-import { STAGES } from '../../shared/stages';
-import {
-  generateShapesRound,
-  isMatchingShadow,
-  isSameTurn,
-  type Cells,
-  type MirrorChoice,
-  type ShapeKind,
-  type ShapesRound,
-} from './engine';
+import { CHIRAL_BLOCKS, generateShapesRound, isSameTurn, type Cells, type MirrorChoice, type ShapeKind, type ShapesRound } from './engine';
+import { layOn, shadowOf, shapesHint, shapesTeacher } from './teach';
 
 function ShapeSvg({
   kind,
@@ -96,150 +85,97 @@ const startTurns = (round: ShapesRound) =>
   Object.fromEntries(round.pieces.map((p) => [p.id, p.pieceRotation])) as Partial<Record<ShapeKind, number>>;
 
 export function ShapesApp() {
-  const { active } = useProfiles();
-  const stageCfg = STAGES[active.stage];
-
-  const [tier, setTier] = useState<number>(() =>
-    getInitialTier(active.id, active.stage, 'shapes'),
+  /** The piece the child is holding, which is the one a hint is about. */
+  const held = useRef<ShapeKind | null>(null);
+  const g = useRounds<ShapesRound>({
+    gameId: 'shapes',
+    teacher: { ...shapesTeacher, hint: (round, step, used) => shapesHint(round, step, used, held.current) },
+    next: (_, tier) => generateShapesRound(tier),
+    ask: (round) => round.spokenPrompt,
+    pickOne: () => false,
+  });
+  return (
+    <GameFrame
+      game={g}
+      prompt={g.stageCfg.showTextLabels ? g.round.spokenPrompt : ''}
+      free={{ label: 'Turn and flip', icon: 'turn', view: (props) => <FreeBlocks {...props} /> }}
+      play={(props) => (
+        <Board
+          {...props}
+          onHold={(piece) => {
+            if (props.inLesson) return;
+            held.current = piece;
+            // Help for the last piece does not help with this one.
+            if (g.hint) {
+              g.setHint(0);
+              g.setTip(null);
+            }
+          }}
+        />
+      )}
+    />
   );
-  const [round, setRound] = useState<ShapesRound>(() => generateShapesRound(tier));
-  const [selectedPiece, setSelectedPiece] = useState<ShapeKind | null>(() => round.pieces[0]?.id ?? null);
+}
+
+function Board({ round, solved, glow, wobble, used, watching, at, onChoose, onHold }: PlayProps<ShapesRound> & { onHold: (piece: ShapeKind | null) => void }) {
   const [turns, setTurns] = useState(() => startTurns(round));
-  const [matched, setMatched] = useState<ShapeKind[]>([]);
-  const [puzzleIndex, setPuzzleIndex] = useState(0);
-  const [puzzleSolved, setPuzzleSolved] = useState(false);
-  const [misses, setMisses] = useState(0);
-  const [wobbleId, setWobbleId] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [sticker, setSticker] = useState<string | null>(null);
-  const [sessionTick, setSessionTick] = useState(0);
-  const nextTimer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
-
-  const startFresh = useCallback(
-    (nextTier: number) => {
-      window.clearTimeout(nextTimer.current);
-      const next = generateShapesRound(nextTier);
-      setRound(next);
-      setSelectedPiece(next.pieces[0]?.id ?? null);
-      setTurns(startTurns(next));
-      setMatched([]);
-      setPuzzleIndex(0);
-      setPuzzleSolved(false);
-      setMisses(0);
-      setWobbleId(null);
-      setShowHint(false);
-      setSticker(null);
-      speakCalm(next.spokenPrompt, active.speechEnabled);
-    },
-    [active.speechEnabled],
-  );
+  const [chosen, setChosen] = useState<ShapeKind | null>(null);
+  /** The puzzle on screen, which stays for a moment after it is solved. */
+  const [puzzleAt, setPuzzleAt] = useState(0);
+  const mirrored = round.mode === 'mirror';
 
   useEffect(() => {
-    speakCalm(round.spokenPrompt, active.speechEnabled);
+    if (!mirrored || used.length === puzzleAt || used.length >= round.puzzles.length) return;
+    const timer = window.setTimeout(() => setPuzzleAt(used.length), 750);
+    return () => window.clearTimeout(timer);
+  }, [mirrored, used.length, puzzleAt, round]);
+
+  const matched: ShapeKind[] = mirrored ? [] : watching ? round.pieces.slice(0, solved ? undefined : (at ?? 0)).map((p) => p.id) : used.map(shadowOf);
+  // The next piece is picked up by itself, unless the child would rather do another one.
+  const selected = (chosen && !matched.includes(chosen) ? chosen : round.pieces.find((p) => !matched.includes(p.id))?.id) ?? null;
+  const shadow = round.shadows.find((s) => s.id === selected);
+  const turnOf = (id: ShapeKind) => (watching && matched.includes(id) ? round.shadows.find((s) => s.id === id)!.shadowRotation : (turns[id] ?? 0));
+  const fits = !!selected && !!shadow && isSameTurn(turnOf(selected), shadow.shadowRotation);
+
+  useEffect(() => {
+    onHold(selected);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const completeRound = () => {
-    kidSfx.celebrate();
-    setSticker(awardSticker(active.id));
-    incrementSessionRound(active.id);
-    setSessionTick((n) => n + 1);
-    const res = recordRoundCompletion(active.id, active.stage, 'shapes', misses);
-    setTier(res.next.tier);
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier), 1250);
-  };
-
-  const recordMiss = (id: string) => {
-    kidSfx.gentleNudge();
-    const nextMisses = misses + 1;
-    setMisses(nextMisses);
-    setWobbleId(id);
-    if (nextMisses >= stageCfg.hintAfterMisses) setShowHint(true);
-    window.setTimeout(() => setWobbleId(null), 360);
-  };
+  }, [selected]);
 
   const turnSelected = () => {
-    if (!selectedPiece) return;
+    if (!selected || watching) return;
     kidSfx.tap();
-    setTurns((t) => ({ ...t, [selectedPiece]: (t[selectedPiece] ?? 0) + 90 }));
+    setTurns({ ...turns, [selected]: (turns[selected] ?? 0) + 90 });
   };
-
-  const handlePieceTap = (id: ShapeKind) => {
-    if (round.mode === 'turn' && selectedPiece === id) {
-      turnSelected();
-      return;
-    }
+  const tapPiece = (id: ShapeKind) => {
+    if (solved || watching) return;
+    if (round.mode === 'turn' && selected === id) return turnSelected();
     kidSfx.tap();
-    setSelectedPiece(id);
+    setChosen(id);
+  };
+  const tapShadow = (id: ShapeKind) => {
+    if (!selected || matched.includes(id)) return;
+    // Only its own shadow shows which way it should point.
+    onChoose(layOn(selected, id, fits), id);
   };
 
-  const selectedShadow = round.shadows.find((s) => s.id === selectedPiece);
-  const selectedFits =
-    !!selectedPiece && !!selectedShadow && isSameTurn(turns[selectedPiece] ?? 0, selectedShadow.shadowRotation);
-
-  const handleShadowTap = (shadowId: ShapeKind) => {
-    if (matched.includes(shadowId) || !selectedPiece) return;
-    if (!isMatchingShadow(selectedPiece, shadowId) || !selectedFits) {
-      recordMiss(shadowId);
-      return;
-    }
-    const nextMatched = [...matched, shadowId];
-    setMatched(nextMatched);
-    setShowHint(false);
-    kidSfx.step(nextMatched.length - 1);
-    setSelectedPiece(round.pieces.find((p) => !nextMatched.includes(p.id))?.id ?? null);
-    if (nextMatched.length === round.shadows.length) completeRound();
-  };
-
+  const puzzleIndex = puzzleAt;
   const puzzle = round.puzzles[puzzleIndex];
-
-  const handleMirrorChoice = (choice: MirrorChoice) => {
-    if (puzzleSolved) return;
-    if (!choice.correct) {
-      recordMiss(choice.id);
-      return;
-    }
-    setPuzzleSolved(true);
-    setShowHint(false);
-    if (puzzleIndex + 1 >= round.puzzles.length) {
-      completeRound();
-      return;
-    }
-    kidSfx.step(puzzleIndex);
-    nextTimer.current = window.setTimeout(() => {
-      setPuzzleIndex((i) => i + 1);
-      setPuzzleSolved(false);
-    }, 750);
+  const puzzleDone = solved || used.length > puzzleIndex;
+  const chooseMirror = (choice: MirrorChoice) => {
+    if (!puzzleDone) onChoose(choice.id);
   };
-
   const rowClass = `shapes-row${round.shadows.length > 4 ? ' shapes-row--two' : ''}`;
 
   return (
-    <KidShell
-      gameId="shapes"
-      tier={tier}
-      onTierChange={(nextTier) => {
-        setTier(nextTier);
-        setManualTier(active.id, 'shapes', nextTier);
-        startFresh(nextTier);
-      }}
-      onRestart={() => startFresh(tier)}
-      onHint={() => setShowHint(true)}
-      spokenPrompt={round.spokenPrompt}
-      celebrationSticker={sticker}
-      sessionTick={sessionTick}
-    >
-      {stageCfg.showTextLabels && <p className="kid-prompt">{round.spokenPrompt}</p>}
-
+    <>
       {puzzle ? (
         <div className="shapes-board">
           <div className="shapes-steps" aria-label={t('Puzzle {n} of {total}', { n: puzzleIndex + 1, total: round.puzzles.length })}>
             {round.puzzles.map((_, i) => (
               <span
                 key={i}
-                className={`shapes-step${i < puzzleIndex || (i === puzzleIndex && puzzleSolved) ? ' is-done' : ''}`}
+                className={`shapes-step${i < puzzleIndex || (i === puzzleIndex && puzzleDone) ? ' is-done' : ''}`}
               />
             ))}
           </div>
@@ -248,14 +184,14 @@ export function ShapesApp() {
           </div>
           <div className="shapes-row shapes-row--choices" role="group" aria-label={t('Choices')}>
             {puzzle.choices.map((choice, i) => {
-              const isRight = puzzleSolved && choice.correct;
-              const isHinted = showHint && choice.correct;
+              const isRight = puzzleDone && choice.correct;
+              const isHinted = glow && choice.correct;
               return (
                 <button
                   key={`${puzzleIndex}-${choice.id}`}
                   type="button"
-                  className={`shape-piece${isRight ? ' shape-slot--matched' : ''}${wobbleId === choice.id ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
-                  onClick={() => handleMirrorChoice(choice)}
+                  className={`shape-piece${isRight ? ' shape-slot--matched' : ''}${wobble === choice.id ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
+                  onClick={() => chooseMirror(choice)}
                   aria-label={t('Choice {n}', { n: i + 1 })}
                 >
                   <BlockSvg cells={choice.cells} fill={puzzle.color} />
@@ -269,13 +205,13 @@ export function ShapesApp() {
           <div className={rowClass} role="group" aria-label={t('Shadows')}>
             {round.shadows.map((sh) => {
               const isDone = matched.includes(sh.id);
-              const isHinted = showHint && selectedPiece === sh.id && selectedFits;
+              const isHinted = glow && selected === sh.id && fits;
               return (
                 <button
                   key={sh.id}
                   type="button"
-                  className={`shape-slot${isDone ? ' shape-slot--matched' : ''}${wobbleId === sh.id ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
-                  onClick={() => handleShadowTap(sh.id)}
+                  className={`shape-slot${isDone ? ' shape-slot--matched' : ''}${wobble === sh.id ? ' is-wobble' : ''}${isHinted ? ' is-hint-pulse' : ''}`}
+                  onClick={() => tapShadow(sh.id)}
                   aria-label={t('{shape} shadow', { shape: tx(sh.label) })}
                 >
                   <ShapeSvg
@@ -291,17 +227,17 @@ export function ShapesApp() {
           <div className={rowClass} role="group" aria-label={t('Shapes to place')}>
             {round.pieces.map((p) => {
               const isDone = matched.includes(p.id);
-              const isSelected = selectedPiece === p.id;
+              const isSelected = selected === p.id;
               return (
                 <button
                   key={p.id}
                   type="button"
                   className={`shape-piece${isSelected ? ' shape-piece--selected' : ''}${isDone ? ' shape-piece--done' : ''}`}
-                  onClick={() => handlePieceTap(p.id)}
+                  onClick={() => tapPiece(p.id)}
                   aria-label={tx(p.label)}
                   aria-pressed={isSelected}
                 >
-                  <ShapeSvg kind={p.id} fill={p.color} rotation={turns[p.id] ?? p.pieceRotation} />
+                  <ShapeSvg kind={p.id} fill={p.color} rotation={turnOf(p.id)} />
                 </button>
               );
             })}
@@ -310,9 +246,9 @@ export function ShapesApp() {
           {round.mode === 'turn' && (
             <button
               type="button"
-              className={`shapes-turn-btn${showHint && selectedPiece && !selectedFits ? ' is-hint-pulse' : ''}`}
+              className={`shapes-turn-btn${glow && selected && !fits ? ' is-hint-pulse' : ''}`}
               onClick={turnSelected}
-              disabled={!selectedPiece}
+              disabled={!selected || solved}
               aria-label={t('Turn the shape')}
             >
               <KidIcon name="turn" size={34} />
@@ -320,6 +256,66 @@ export function ShapesApp() {
           )}
         </div>
       )}
-    </KidShell>
+    </>
+  );
+}
+
+/** A block shape to turn and flip, beside the one it started as. */
+function FreeBlocks({ onDone }: SideProps) {
+  const [which, setWhich] = useState(0);
+  const [turned, setTurned] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const cells = CHIRAL_BLOCKS[which];
+  const fresh = turned % 360 === 0 && !flipped;
+  return (
+    <FreePlay say={t('Turn it and flip it. When does it look like the gray one again?')} onDone={onDone}>
+      <div className="shapes-row">
+        <div className="mirror-target">
+          <BlockSvg cells={cells} fill="var(--ink-muted)" size={104} />
+        </div>
+        <div className={`mirror-target${fresh ? ' shape-slot--matched' : ''}`}>
+          <div style={{ lineHeight: 0, transform: `scaleX(${flipped ? -1 : 1}) rotate(${turned}deg)`, transition: 'transform 0.3s ease' }}>
+            <BlockSvg cells={cells} fill="#5b8def" size={104} />
+          </div>
+        </div>
+      </div>
+      <p className="teach-big">{fresh ? t('The same!') : flipped ? t('Flipped') : t('Turned')}</p>
+      <div className="teach-row teach-row--center">
+        <button
+          type="button"
+          className="tkq-btn"
+          onClick={() => {
+            kidSfx.tap();
+            // Seen in the mirror, a turn goes the other way.
+            setTurned(turned + (flipped ? -90 : 90));
+          }}
+        >
+          <KidIcon name="turn" size={20} />
+          {t('Turn')}
+        </button>
+        <button
+          type="button"
+          className="tkq-btn"
+          onClick={() => {
+            kidSfx.tap();
+            setFlipped(!flipped);
+          }}
+        >
+          {t('Flip')}
+        </button>
+        <button
+          type="button"
+          className="tkq-btn"
+          onClick={() => {
+            kidSfx.tap();
+            setWhich((which + 1) % CHIRAL_BLOCKS.length);
+            setTurned(0);
+            setFlipped(false);
+          }}
+        >
+          {t('Another shape')}
+        </button>
+      </div>
+    </FreePlay>
   );
 }

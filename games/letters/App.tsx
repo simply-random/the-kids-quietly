@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ENGLISH, kidSfx, speakCalm } from '../../shared/audio';
+import { ENGLISH, speakCalm } from '../../shared/audio';
+import { GameFrame, useRounds, type PlayProps } from '../../shared/Game';
 import { t } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
-import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
-import { awardSticker, useProfiles } from '../../shared/profiles';
-import { incrementSessionRound } from '../../shared/session';
-import { STAGES } from '../../shared/stages';
+import { nextReview } from '../../shared/mastery';
 import { WordPictureSvg } from '../../shared/WordPictures';
 import { generateLettersRound, isNextLetter, lettersNeeded, pictureOf, type LettersRound } from './engine';
+import { FreeLetters } from './FreeLetters';
 import type { Scene } from './reading';
+import { lettersTeacher } from './teach';
 
 function SceneView({ scene }: { scene: Scene }) {
   const animal = <WordPictureSvg picture={scene.animal} size={44} />;
@@ -31,108 +29,33 @@ function nextRound(profileId: string, tier: number, previous?: LettersRound): Le
 }
 
 export function LettersApp() {
-  const { active } = useProfiles();
-  const stageCfg = STAGES[active.stage];
-
-  const [tier, setTier] = useState<number>(() => getInitialTier(active.id, active.stage, 'letters'));
-  const [round, setRound] = useState<LettersRound>(() => nextRound(active.id, tier));
-  /** Indexes of the tiles placed so far, in order. */
-  const [used, setUsed] = useState<number[]>([]);
-  const [misses, setMisses] = useState(0);
-  const [wobbleTile, setWobbleTile] = useState<number | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [sticker, setSticker] = useState<string | null>(null);
-  const [sessionTick, setSessionTick] = useState(0);
-  const nextTimer = useRef<number | undefined>(undefined);
-  /** A grown-up or child asked for a hint this round. */
-  const helped = useRef(false);
-
-  const placed = used.length;
-  const solved = placed >= lettersNeeded(round);
-
-  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
-
-  const startFresh = useCallback(
-    (nextTier: number, previous: LettersRound) => {
-      helped.current = false;
-      window.clearTimeout(nextTimer.current);
-      const next = nextRound(active.id, nextTier, previous);
-      setRound(next);
-      setUsed([]);
-      setMisses(0);
-      setWobbleTile(null);
-      setShowHint(false);
-      setSticker(null);
-      speakCalm(next.spokenPrompt, active.speechEnabled, ENGLISH);
-    },
-    [active.id, active.speechEnabled],
+  const g = useRounds<LettersRound, number>({
+    gameId: 'letters',
+    teacher: lettersTeacher,
+    next: nextRound,
+    ask: (round) => [{ text: round.spokenPrompt, lang: ENGLISH }],
+    pickOne: (round) => round.mode !== 'build',
+  });
+  const listen = g.stageCfg.order <= 2 || g.round.mode === 'build' || g.round.mode === 'rhyme';
+  return (
+    <GameFrame<LettersRound, number>
+      game={g}
+      prompt={g.stageCfg.showTextLabels ? g.round.textPrompt : ''}
+      ownListen={listen}
+      free={{ label: 'Hear the letters', icon: 'soundOn', view: (props) => <FreeLetters {...props} /> }}
+      play={(props) => <Letters {...props} listen={listen && !props.inLesson} />}
+    />
   );
+}
 
-  useEffect(() => {
-    speakCalm(round.spokenPrompt, active.speechEnabled, ENGLISH);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const completeRound = () => {
-    kidSfx.celebrate();
-    if (round.mode !== 'match' && round.mode !== 'case') {
-      speakCalm(round.spokenAnswer ?? round.answer, active.speechEnabled, ENGLISH);
-    }
-    setSticker(awardSticker(active.id));
-    incrementSessionRound(active.id);
-    setSessionTick((n) => n + 1);
-    const res = recordRoundCompletion(active.id, active.stage, 'letters', misses, {
-      tier: round.tier,
-      key: round.key,
-      stumbled: misses > 0 || helped.current,
-      pickOne: round.mode !== 'build',
-    });
-    setTier(res.next.tier);
-    // Longer than the other games, so there is time to read the finished word.
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), 1800);
-  };
-
-  const handleTile = (index: number) => {
-    if (solved || used.includes(index)) return;
-    if (!isNextLetter(round, placed, round.tiles[index])) {
-      kidSfx.gentleNudge();
-      const nextMisses = misses + 1;
-      setMisses(nextMisses);
-      setWobbleTile(index);
-      if (nextMisses >= stageCfg.hintAfterMisses) setShowHint(true);
-      window.setTimeout(() => setWobbleTile(null), 360);
-      return;
-    }
-    setUsed([...used, index]);
-    setShowHint(false);
-    if (placed + 1 >= lettersNeeded(round)) completeRound();
-    else kidSfx.step(placed);
-  };
-
-  const hintTile =
-    showHint && !solved
-      ? round.tiles.findIndex((l, i) => !used.includes(i) && isNextLetter(round, placed, l))
-      : -1;
+function Letters({ round, solved, glow, wobble, used, at = 0, watching, onChoose, listen }: PlayProps<LettersRound, number> & { listen: boolean }) {
+  const placed = solved ? lettersNeeded(round) : watching ? at : used.length;
+  /** The tile to tap next, or the one that was right. */
+  const right = round.tiles.findIndex((l, i) => !used.includes(i) && isNextLetter(round, placed, l));
+  const done = (i: number) => used.includes(i) || (watching && solved && round.mode !== 'build' && isNextLetter(round, 0, round.tiles[i]));
 
   return (
-    <KidShell
-      gameId="letters"
-      tier={tier}
-      onTierChange={(nextTier) => {
-        setTier(nextTier);
-        setManualTier(active.id, 'letters', nextTier);
-        startFresh(nextTier, round);
-      }}
-      onRestart={() => startFresh(tier, round)}
-      onHint={() => {
-        helped.current = true;
-        setShowHint(true);
-      }}
-      celebrationSticker={sticker}
-      sessionTick={sessionTick}
-    >
-      {stageCfg.showTextLabels && <p className="kid-prompt">{round.textPrompt}</p>}
-
+    <>
       <div className="letters-card">
         {round.shown && (
           <div
@@ -170,7 +93,7 @@ export function LettersApp() {
           </div>
         )}
 
-        {stageCfg.order <= 2 || round.mode === 'build' || round.mode === 'rhyme' ? (
+        {listen ? (
           <button
             type="button"
             className="letters-listen"
@@ -190,9 +113,9 @@ export function LettersApp() {
           <button
             key={`${round.answer}-${i}`}
             type="button"
-            className={`letters-tile${round.mode === 'build' ? ' letters-tile--small' : ''}${used.includes(i) ? (round.mode === 'build' ? ' is-used' : ' is-right') : ''}${wobbleTile === i ? ' is-wobble' : ''}${hintTile === i ? ' is-hint-pulse' : ''}`}
-            onClick={() => handleTile(i)}
-            disabled={used.includes(i)}
+            className={`letters-tile${round.mode === 'build' ? ' letters-tile--small' : ''}${done(i) ? (round.mode === 'build' ? ' is-used' : ' is-right') : ''}${wobble === String(i) ? ' is-wobble' : ''}${right === i && glow ? ' is-hint-pulse' : ''}`}
+            onClick={() => onChoose(i)}
+            disabled={done(i)}
             aria-label={picture || scene ? t('Picture {n}', { n: i + 1 }) : round.mode === 'parts' ? letter : t('Letter {letter}', { letter })}
           >
             {scene ? <SceneView scene={scene} /> : picture ? <WordPictureSvg picture={picture} size={64} /> : letter}
@@ -200,6 +123,6 @@ export function LettersApp() {
           );
         })}
       </div>
-    </KidShell>
+    </>
   );
 }

@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import { GameFrame, RoundLesson, useRounds, type PlayProps } from '../../shared/Game';
 import { t } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
-import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
-import { awardSticker, useProfiles } from '../../shared/profiles';
-import { incrementSessionRound } from '../../shared/session';
-import { STAGES } from '../../shared/stages';
+import { nextReview } from '../../shared/mastery';
 import { TALK_WORDS, TalkPicture } from '../../shared/TalkPictures';
-import { generateStoryRound, isRightChoice, pageText, spokenStep, type Choice, type StoryRound } from './engine';
+import { generateStoryRound, pageText, spokenStep, type Choice, type StoryRound } from './engine';
 import { StoryPicture } from './pictures';
+import { storyTeacher } from './teach';
 
 /** Something due to come back if there is any, otherwise a fresh round. */
 function nextRound(profileId: string, tier: number, previous?: StoryRound): StoryRound {
@@ -18,92 +16,61 @@ function nextRound(profileId: string, tier: number, previous?: StoryRound): Stor
 }
 
 export function StoryApp() {
-  const { active } = useProfiles();
-  const stageCfg = STAGES[active.stage];
-
-  const [tier, setTier] = useState<number>(() => getInitialTier(active.id, active.stage, 'story'));
-  const [round, setRound] = useState<StoryRound>(() => nextRound(active.id, tier));
+  /** Which step of the story is on screen. */
   const [at, setAt] = useState(0);
-  /** How many right choices have been tapped, in order. */
-  const [placed, setPlaced] = useState(0);
-  const [misses, setMisses] = useState(0);
-  const [wobbleId, setWobbleId] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [sticker, setSticker] = useState<string | null>(null);
-  const [sessionTick, setSessionTick] = useState(0);
-  const nextTimer = useRef<number | undefined>(undefined);
-  /** A grown-up or child asked for a hint this round. */
-  const helped = useRef(false);
-
-  const step = round.steps[at];
-  const asking = step.kind === 'ask';
-  const answered = placed >= round.answer.length;
-  const ordering = round.mode === 'order';
-
-  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
-
-  const startFresh = useCallback(
-    (nextTier: number, previous: StoryRound) => {
-      window.clearTimeout(nextTimer.current);
-      helped.current = false;
-      const next = nextRound(active.id, nextTier, previous);
-      setRound(next);
+  const g = useRounds<StoryRound>({
+    gameId: 'story',
+    // The answer is explained when it is given. The round ends later, with the story.
+    teacher: { ...storyTeacher, reason: () => ({ say: t('The end') }) },
+    next: (...args) => {
+      const round = nextRound(...args);
       setAt(0);
-      setPlaced(0);
-      setMisses(0);
-      setWobbleId(null);
-      setShowHint(false);
-      setSticker(null);
-      speakCalm(spokenStep(next, next.steps[0]), active.speechEnabled);
+      return round;
     },
-    [active.id, active.speechEnabled],
-  );
-
-  useEffect(() => {
-    speakCalm(spokenStep(round, step), active.speechEnabled);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    ask: (round) => spokenStep(round, round.steps[0]),
+    pickOne: (round) => round.mode !== 'order',
+  });
+  const { round } = g;
+  const asking = round.steps[at].kind === 'ask';
+  const answered = g.used.length >= round.answer.length;
 
   const goOn = () => {
-    if (sticker) return;
-    if (at + 1 < round.steps.length) {
-      kidSfx.tap();
-      setAt(at + 1);
-      speakCalm(spokenStep(round, round.steps[at + 1]), active.speechEnabled);
-      return;
-    }
-    kidSfx.celebrate();
-    setSticker(awardSticker(active.id));
-    incrementSessionRound(active.id);
-    setSessionTick((n) => n + 1);
-    const res = recordRoundCompletion(active.id, active.stage, 'story', misses, {
-      tier: round.tier,
-      key: round.key,
-      stumbled: misses > 0 || helped.current,
-      pickOne: !ordering,
-    });
-    setTier(res.next.tier);
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), 1800);
+    if (at + 1 === round.steps.length) return g.finish();
+    kidSfx.tap();
+    g.setTip(null);
+    setAt(at + 1);
+    g.speak(spokenStep(round, round.steps[at + 1]));
+  };
+  const choose = (id: string) => {
+    if (answered || g.used.includes(id)) return;
+    if (!storyTeacher.isRight(round, id, g.used)) return g.miss(id, storyTeacher.mistake(round, id, g.used));
+    const all = [...g.used, id];
+    if (all.length < round.answer.length) return g.choose(id);
+    g.setUsed(all);
+    g.setHint(0);
+    kidSfx.step(g.used.length);
+    g.sayTip(storyTeacher.reason(round, all));
   };
 
-  const handleChoice = (choice: Choice) => {
-    if (answered || round.answer.slice(0, placed).includes(choice.id)) return;
-    if (!isRightChoice(round, placed, choice.id)) {
-      kidSfx.gentleNudge();
-      const nextMisses = misses + 1;
-      setMisses(nextMisses);
-      setWobbleId(choice.id);
-      if (nextMisses >= stageCfg.hintAfterMisses) setShowHint(true);
-      window.setTimeout(() => setWobbleId(null), 360);
-      return;
-    }
-    setPlaced(placed + 1);
-    setShowHint(false);
-    kidSfx.step(placed);
-    const said =
-      choice.kind === 'word' ? t(TALK_WORDS[choice.word].label) : choice.kind === 'text' ? choice.text : ordering ? pageText(...choice.page) : '';
-    if (said) speakCalm(said, active.speechEnabled);
-  };
+  return (
+    <GameFrame
+      game={g}
+      ownListen
+      ownSay
+      busy={!asking || answered}
+      lesson={(props) => <RoundLesson key={props.tier} teacher={storyTeacher} play={(play) => <Book {...play} />} {...props} />}
+      play={(props) => <Book {...props} at={at} onChoose={choose} onGoOn={g.solved ? undefined : goOn} />}
+    />
+  );
+}
+
+function Book({ round, tip, solved, glow, wobble, used, at = 0, watching, inLesson, onChoose, onGoOn }: PlayProps<StoryRound> & { onGoOn?: () => void }) {
+  const ordering = round.mode === 'order';
+  const step = round.steps[ordering ? 0 : inLesson && !watching ? round.steps.findIndex((s) => s.kind === 'ask') : at];
+  const asking = step.kind === 'ask';
+  /** How many right choices are in place. */
+  const placed = inLesson && solved ? round.answer.length : watching && ordering ? at : used.length;
+  const answered = placed >= round.answer.length;
 
   const choiceArt = (choice: Choice) =>
     choice.kind === 'word' ? (
@@ -121,8 +88,8 @@ export function StoryApp() {
     <button
       type="button"
       className="story-next"
-      disabled={!!sticker}
-      onClick={goOn}
+      disabled={!onGoOn}
+      onClick={onGoOn}
       aria-label={at + 1 < round.steps.length ? t('Next page') : t('The end')}
     >
       <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -140,25 +107,10 @@ export function StoryApp() {
       : asking && ordering && placed > 0
         ? pageText(round.key, placed - 1)
         : '';
+  const words = tip && (asking || solved) ? tip.say : step.kind === 'tell' ? t('Now tell the story in your own words.') : asking && (ordering || wholeStory) && !text ? round.prompt : text;
 
   return (
-    <KidShell
-      gameId="story"
-      tier={tier}
-      onTierChange={(nextTier) => {
-        setTier(nextTier);
-        setManualTier(active.id, 'story', nextTier);
-        startFresh(nextTier, round);
-      }}
-      onRestart={() => startFresh(tier, round)}
-      onHint={() => {
-        if (!asking || answered) return;
-        helped.current = true;
-        setShowHint(true);
-      }}
-      celebrationSticker={sticker}
-      sessionTick={sessionTick}
-    >
+    <>
       <div className={`story-book${asking && !ordering ? ' is-asking' : ''}`}>
         {ordering ? (
           <div className="story-strip" role="img" aria-label={t('{n} of {total} pictures placed', { n: placed, total: 4 })}>
@@ -178,33 +130,35 @@ export function StoryApp() {
           // The text below says what the picture shows.
           <StoryPicture page={[round.key, step.page]} />
         )}
-        <div className="story-words">
-          <p aria-live="polite">{step.kind === 'tell' ? t('Now tell the story in your own words.') : asking && (ordering || wholeStory) && !text ? round.prompt : text}</p>
-          <button
-            type="button"
-            className="story-listen"
-            onClick={() => speakCalm(ordering && text ? text : spokenStep(round, step), true)}
-            aria-label={t('Listen again')}
-          >
-            <KidIcon name="soundOn" size={26} />
-          </button>
-        </div>
+        {!inLesson && (
+          <div className="story-words">
+            <p aria-live="polite" className={tip && !inLesson ? 'is-tip' : undefined}>{words}</p>
+            <button
+              type="button"
+              className="story-listen"
+              onClick={() => speakCalm(tip && asking ? tip.say : ordering && text ? text : spokenStep(round, step), true)}
+              aria-label={t('Listen again')}
+            >
+              <KidIcon name="soundOn" size={26} />
+            </button>
+          </div>
+        )}
       </div>
 
       {asking && (
         <>
-          {!ordering && !wholeStory && <p className="kid-prompt">{round.prompt}</p>}
+          {!ordering && !wholeStory && !inLesson && <p className="kid-prompt">{round.prompt}</p>}
           <div className={`story-choices story-choices--${round.mode}`} role="group" aria-label={t('Choices')}>
             {round.choices.map((choice, i) => {
               const done = round.answer.slice(0, placed).includes(choice.id);
-              if (answered && !done) return null;
+              if (answered && !done && !inLesson) return null;
               const next = !answered && round.answer[placed] === choice.id;
               return (
                 <button
                   key={choice.id}
                   type="button"
-                  className={`story-choice${done ? (ordering ? ' is-used' : ' is-right') : ''}${wobbleId === choice.id ? ' is-wobble' : ''}${showHint && next ? ' is-hint-pulse' : ''}`}
-                  onClick={() => handleChoice(choice)}
+                  className={`story-choice${done ? (ordering ? ' is-used' : ' is-right') : ''}${wobble === choice.id ? ' is-wobble' : ''}${glow && next ? ' is-hint-pulse' : ''}`}
+                  onClick={() => onChoose(choice.id)}
                   aria-label={choice.kind === 'picture' ? t('Picture {n}', { n: i + 1 }) : undefined}
                 >
                   {choiceArt(choice)}
@@ -212,12 +166,12 @@ export function StoryApp() {
               );
             })}
             {/* Takes the place of the wrong choices, so it all still fits on a phone. */}
-            {answered && goOnButton}
+            {answered && !inLesson && goOnButton}
           </div>
         </>
       )}
 
-      {!asking && goOnButton}
-    </KidShell>
+      {!asking && !inLesson && goOnButton}
+    </>
   );
 }

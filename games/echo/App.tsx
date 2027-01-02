@@ -1,211 +1,196 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { kidSfx, PENTATONIC_NOTES, playMarimba, speakCalm } from '../../shared/audio';
+import { useEffect, useRef, useState } from 'react';
+import { PENTATONIC_NOTES, playMarimba, speakCalm } from '../../shared/audio';
+import { FreePlay, GameFrame, useRounds, type PlayProps, type SideProps } from '../../shared/Game';
 import { t } from '../../shared/i18n';
 import { KidIcon } from '../../shared/Icons';
-import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, recordRoundCompletion, setManualTier } from '../../shared/mastery';
-import { awardSticker, useProfiles } from '../../shared/profiles';
-import { incrementSessionRound } from '../../shared/session';
 import { evaluateEchoTap, generateEchoRound, type EchoRound } from './engine';
+import { echoTeacher } from './teach';
+
+const NOTE_MS = 520;
+/** Long enough for a sentence to be read aloud before a tune starts. */
+const TALK_MS = 2800;
+
+/** Lights up and sounds the bars of a tune, one after another. */
+function useTune() {
+  const [lit, setLit] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const timers = useRef<number[]>([]);
+  const stop = () => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
+    setLit(null);
+    setPlaying(false);
+  };
+  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
+
+  const sound = (bar: number, seconds = 0.32) => {
+    playMarimba(PENTATONIC_NOTES[bar].freq, seconds, 0, 0.16);
+    setLit(bar);
+  };
+  return {
+    lit,
+    playing,
+    stop,
+    tap: (bar: number) => {
+      sound(bar);
+      timers.current.push(window.setTimeout(() => setLit((now) => (now === bar ? null : now)), 180));
+    },
+    play: (tune: readonly number[], wait = 200) => {
+      stop();
+      setPlaying(true);
+      tune.forEach((bar, i) => {
+        timers.current.push(
+          window.setTimeout(() => sound(bar, 0.36), i * NOTE_MS + wait),
+          window.setTimeout(() => setLit(null), i * NOTE_MS + wait + 320),
+        );
+      });
+      timers.current.push(window.setTimeout(() => setPlaying(false), tune.length * NOTE_MS + wait + 60));
+    },
+  };
+}
 
 export function EchoApp() {
-  const { active } = useProfiles();
-  const [tier, setTier] = useState<number>(() =>
-    getInitialTier(active.id, active.stage, 'echo'),
-  );
-  const [mode, setMode] = useState<'echo' | 'free'>('echo');
-  const [round, setRound] = useState<EchoRound>(() => generateEchoRound(tier));
-  const [progress, setProgress] = useState(0);
-  const [litBar, setLitBar] = useState<number | null>(null);
-  const [playingDemo, setPlayingDemo] = useState(false);
-  const [misses, setMisses] = useState(0);
-  const [hintBar, setHintBar] = useState<number | null>(null);
-  const [sticker, setSticker] = useState<string | null>(null);
-  const [sessionTick, setSessionTick] = useState(0);
-  const timeoutsRef = useRef<number[]>([]);
-
-  const clearTimers = () => {
-    timeoutsRef.current.forEach((id) => window.clearTimeout(id));
-    timeoutsRef.current = [];
-  };
-
-  useEffect(() => clearTimers, []);
+  const tune = useTune();
+  const g = useRounds<EchoRound, number>({
+    gameId: 'echo',
+    teacher: echoTeacher,
+    next: (_, tier) => generateEchoRound(tier),
+    ask: () => '',
+    pickOne: () => false,
+    onStart: (round) => tune.play(round.sequence),
+  });
+  const { round, used, solved } = g;
+  const wait = g.active.speechEnabled ? TALK_MS : 700;
 
   useEffect(() => {
-    speakCalm(t('Tap Listen, then play it back!'), active.speechEnabled);
+    // Browsers stay silent until the first tap, so the first tune waits for the button.
+    if (g.view === 'play') g.speak(t('Tap Listen, then play it back!'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (g.view !== 'play') tune.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.view]);
 
-  const playSequence = useCallback((seq: readonly number[]) => {
-    clearTimers();
-    setPlayingDemo(true);
-    setLitBar(null);
-    seq.forEach((barIdx, stepIdx) => {
-      const t1 = window.setTimeout(() => {
-        setLitBar(barIdx);
-        playMarimba(PENTATONIC_NOTES[barIdx].freq, 0.36, 0, 0.16);
-      }, stepIdx * 520 + 200);
-      const t2 = window.setTimeout(() => {
-        setLitBar(null);
-      }, stepIdx * 520 + 520);
-      timeoutsRef.current.push(t1, t2);
-    });
-    const endTimer = window.setTimeout(() => {
-      setPlayingDemo(false);
-    }, seq.length * 520 + 260);
-    timeoutsRef.current.push(endTimer);
-  }, []);
-
-  const startFresh = useCallback(
-    (nextTier: number, play = mode === 'echo') => {
-      clearTimers();
-      const next = generateEchoRound(nextTier);
-      setRound(next);
-      setProgress(0);
-      setMisses(0);
-      setHintBar(null);
-      setSticker(null);
-      if (play) {
-        playSequence(next.sequence);
-      }
-    },
-    [mode, playSequence],
-  );
-
-  const solved = progress >= round.sequence.length;
-
-  const handleBarTap = (barIdx: number) => {
-    // Once solved, extra taps must not restart the melody or cancel the next round.
-    if (mode === 'echo' && (playingDemo || solved)) return;
-
-    playMarimba(PENTATONIC_NOTES[barIdx].freq, 0.32, 0, 0.16);
-    setLitBar(barIdx);
-    window.setTimeout(() => setLitBar((cur) => (cur === barIdx ? null : cur)), 180);
-
-    if (mode === 'free') return;
-
-    const outcome = evaluateEchoTap(round.sequence, progress, barIdx);
-    if (outcome === 'completed') {
-      setProgress(round.sequence.length);
-      setHintBar(null);
-      const earned = awardSticker(active.id);
-      incrementSessionRound(active.id);
-      const res = recordRoundCompletion(active.id, active.stage, 'echo', misses);
-      setTier(res.next.tier);
-      const tCheer = window.setTimeout(() => {
-        kidSfx.celebrate();
-        setSticker(earned);
-        setSessionTick((n) => n + 1);
-      }, 220);
-      const tNext = window.setTimeout(() => startFresh(res.next.tier), 1520);
-      timeoutsRef.current.push(tCheer, tNext);
-    } else if (outcome === 'correct') {
-      setProgress((p) => p + 1);
-      setHintBar(null);
-    } else {
-      kidSfx.gentleNudge();
-      const nextMisses = misses + 1;
-      setMisses(nextMisses);
-      setProgress(0);
-      if (nextMisses >= 2) {
-        setHintBar(round.sequence[0]);
-      }
-      const tReplay = window.setTimeout(() => playSequence(round.sequence), 480);
-      timeoutsRef.current.push(tReplay);
+  const tap = (bar: number) => {
+    if (tune.playing || solved) return;
+    tune.tap(bar);
+    const outcome = evaluateEchoTap(round.sequence, used.length, bar);
+    if (outcome === 'retry') {
+      g.miss(String(bar), echoTeacher.mistake(round, bar, used));
+      // A tune is one whole, so it starts again from its first note.
+      g.setUsed([]);
+      tune.play(round.sequence, wait);
+      return;
     }
+    const all = [...used, bar];
+    g.setUsed(all);
+    g.setHint(0);
+    if (outcome === 'completed') g.finish(all);
+    else g.setTip(null);
   };
 
-  const bars = PENTATONIC_NOTES.slice(0, mode === 'free' ? 6 : round.barCount);
-
   return (
-    <KidShell
-      gameId="echo"
-      tier={tier}
-      onTierChange={(nextTier) => {
-        setTier(nextTier);
-        setManualTier(active.id, 'echo', nextTier);
-        startFresh(nextTier);
-      }}
-      onRestart={() => startFresh(tier)}
+    <GameFrame<EchoRound, number>
+      game={g}
+      prompt={t('Tap Listen, then play it back!')}
+      ownListen
       onHint={() => {
-        if (mode === 'echo' && !solved) {
-          setHintBar(round.sequence[progress] ?? round.sequence[0]);
-          playSequence(round.sequence);
-        }
+        g.giveHint(Math.min(3, g.hint + 1));
+        tune.play(round.sequence, wait);
       }}
-      celebrationSticker={sticker}
-      sessionTick={sessionTick}
-    >
-      <div className="echo-mode-row" role="group" aria-label={t('Play mode')}>
-        <button
-          type="button"
-          className={`echo-mode-btn${mode === 'echo' ? ' is-active' : ''}`}
-          onClick={() => {
-            if (mode === 'echo' && solved) return;
-            setMode('echo');
-            if (solved) startFresh(tier, true);
-            else playSequence(round.sequence);
-          }}
-        >
-          <KidIcon name="music" size={18} />
-          <span>{t('Echo')}</span>
-        </button>
-        <button
-          type="button"
-          className={`echo-mode-btn${mode === 'free' ? ' is-active' : ''}`}
-          onClick={() => {
-            clearTimers();
-            setSticker(null);
-            setLitBar(null);
-            setPlayingDemo(false);
-            setMode('free');
-          }}
-        >
-          <KidIcon name="piano" size={18} />
-          <span>{t('Free Play')}</span>
-        </button>
-        {mode === 'echo' && (
+      free={{ label: 'Free Play', icon: 'piano', view: (props) => <FreeBars {...props} /> }}
+      play={(props) =>
+        props.inLesson ? (
+          <LessonTune {...props} speech={g.active.speechEnabled} />
+        ) : (
+          <>
+            <div className="echo-mode-row">
+              <button type="button" className="echo-mode-btn" onClick={() => tune.play(round.sequence)} disabled={tune.playing || solved}>
+                <KidIcon name="play" size={16} />
+                <span>{t('Listen')}</span>
+              </button>
+              <Dots done={used.length} total={round.sequence.length} />
+            </div>
+            <Bars count={round.barCount} lit={tune.lit} pointAt={props.glow && !tune.playing ? round.sequence[used.length] : null} onTap={tap} />
+          </>
+        )
+      }
+    />
+  );
+}
+
+/** Plays its tune by itself, again at each step. */
+function LessonTune({ round, solved, glow, used, watching, onChoose, speech }: PlayProps<EchoRound, number> & { speech: boolean }) {
+  const tune = useTune();
+  useEffect(() => {
+    if (watching) tune.play(round.sequence, speech ? TALK_MS : 700);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      <Dots done={used.length} total={round.sequence.length} />
+      <Bars
+        count={round.barCount}
+        lit={tune.lit}
+        pointAt={glow && !solved ? round.sequence[used.length] : null}
+        onTap={(bar) => {
+          if (watching) return;
+          tune.tap(bar);
+          onChoose(bar);
+        }}
+      />
+    </>
+  );
+}
+
+/** Every bar, and nothing to get right. */
+function FreeBars({ speech, onDone }: SideProps) {
+  const tune = useTune();
+  const say = t('Play anything you like. Can you make a tune that goes up?');
+  useEffect(() => {
+    speakCalm(say, speech);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <FreePlay say={say} onDone={onDone}>
+      <Bars count={6} lit={tune.lit} pointAt={null} onTap={tune.tap} />
+    </FreePlay>
+  );
+}
+
+function Dots({ done, total }: { done: number; total: number }) {
+  return (
+    <div className="echo-progress" role="img" aria-label={t('{n} of {total} notes', { n: done, total })}>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`echo-dot${i < done ? ' is-done' : ''}`} />
+      ))}
+    </div>
+  );
+}
+
+function Bars({ count, lit, pointAt, onTap }: { count: number; lit: number | null; pointAt: number | null; onTap: (bar: number) => void }) {
+  return (
+    <div className="xylo-stage" role="group" aria-label={t('Xylophone')}>
+      {PENTATONIC_NOTES.slice(0, count).map((note, idx) => {
+        const height = 220 - idx * 18;
+        const isLit = lit === idx;
+        const isHint = pointAt === idx;
+        return (
           <button
+            key={note.id}
             type="button"
-            className="echo-mode-btn"
-            onClick={() => playSequence(round.sequence)}
-            disabled={playingDemo || solved}
+            className={`xylo-bar${isLit ? ' is-lit' : ''}${isHint ? ' is-hint-pulse' : ''}`}
+            style={{ height, background: note.color }}
+            onClick={() => onTap(idx)}
+            aria-label={note.label}
           >
-            <KidIcon name="play" size={16} />
-            <span>{t('Listen')}</span>
+            <span className="xylo-pin" />
+            <span>{note.label}</span>
+            <span className="xylo-pin" />
           </button>
-        )}
-      </div>
-
-      {mode === 'echo' && (
-        <div className="echo-progress" aria-label={t('{n} of {total} notes', { n: progress, total: round.sequence.length })}>
-          {round.sequence.map((_, i) => (
-            <span key={i} className={`echo-dot${i < progress ? ' is-done' : ''}`} />
-          ))}
-        </div>
-      )}
-
-      <div className="xylo-stage" role="group" aria-label={t('Xylophone')}>
-        {bars.map((note, idx) => {
-          const height = 220 - idx * 18;
-          const isLit = litBar === idx;
-          const isHint = mode === 'echo' && hintBar === idx;
-          return (
-            <button
-              key={note.id}
-              type="button"
-              className={`xylo-bar${isLit ? ' is-lit' : ''}${isHint ? ' is-hint-pulse' : ''}`}
-              style={{ height, background: note.color }}
-              onClick={() => handleBarTap(idx)}
-              aria-label={note.label}
-            >
-              <span className="xylo-pin" />
-              <span>{note.label}</span>
-              <span className="xylo-pin" />
-            </button>
-          );
-        })}
-      </div>
-    </KidShell>
+        );
+      })}
+    </div>
   );
 }

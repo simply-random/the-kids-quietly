@@ -13,8 +13,7 @@
 }
 
 .talk-word,
-.talk-scene,
-.talk-said {
+.talk-scene {
   margin: 0;
   text-align: center;
   font-weight: 700;
@@ -30,15 +29,8 @@
   line-height: 1.4;
 }
 
-.talk-said {
-  min-height: 1.4em;
-  line-height: 1.4;
-  color: var(--game-accent);
-}
-
 /* In the bedtime theme the accent alone is too dark for text. */
-:root[data-theme='bedtime'] .talk-word,
-:root[data-theme='bedtime'] .talk-said {
+:root[data-theme='bedtime'] .talk-word {
   color: var(--ink);
 }
 

@@ -1,13 +1,10 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { kidSfx, speakCalm } from '../../shared/audio';
+import { useId } from 'react';
+import { GameFrame, useRounds, type PlayProps } from '../../shared/Game';
 import { t, tx } from '../../shared/i18n';
-import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
-import { awardSticker, useProfiles } from '../../shared/profiles';
-import { incrementSessionRound } from '../../shared/session';
-import { STAGES } from '../../shared/stages';
+import { nextReview } from '../../shared/mastery';
 import { WordPictureSvg } from '../../shared/WordPictures';
 import { generateSortingRound, type Card, type Option, type SortingRound } from './engine';
+import { sortingTeacher, stillIn } from './teach';
 
 const CARD_COLORS = { circle: '#e07a5f', square: '#5b8def', triangle: '#3d9970' };
 
@@ -51,93 +48,17 @@ function nextRound(profileId: string, tier: number, previous?: SortingRound): So
 }
 
 export function SortingApp() {
-  const { active } = useProfiles();
-  const stageCfg = STAGES[active.stage];
+  const g = useRounds<SortingRound>({ gameId: 'sorting', teacher: sortingTeacher, next: nextRound, ask: spokenFor });
+  return <GameFrame game={g} prompt={g.stageCfg.showTextLabels ? g.round.prompt : ''} play={(props) => <Sorting {...props} />} />;
+}
 
-  const [tier, setTier] = useState<number>(() => getInitialTier(active.id, active.stage, 'sorting'));
-  const [round, setRound] = useState<SortingRound>(() => nextRound(active.id, tier));
-  const [solved, setSolved] = useState(false);
-  const [misses, setMisses] = useState(0);
-  const [wobbleId, setWobbleId] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [sticker, setSticker] = useState<string | null>(null);
-  const [sessionTick, setSessionTick] = useState(0);
-  const nextTimer = useRef<number | undefined>(undefined);
-  /** A grown-up or child asked for a hint this round. */
-  const helped = useRef(false);
-
-  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
-
-  const startFresh = useCallback(
-    (nextTier: number, previous: SortingRound) => {
-      window.clearTimeout(nextTimer.current);
-      helped.current = false;
-      const next = nextRound(active.id, nextTier, previous);
-      setRound(next);
-      setSolved(false);
-      setMisses(0);
-      setWobbleId(null);
-      setShowHint(false);
-      setSticker(null);
-      speakCalm(spokenFor(next), active.speechEnabled);
-    },
-    [active.id, active.speechEnabled],
-  );
-
-  useEffect(() => {
-    speakCalm(spokenFor(round), active.speechEnabled);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleChoice = (choice: Option) => {
-    if (solved) return;
-    if (choice.id !== round.answer) {
-      kidSfx.gentleNudge();
-      const nextMisses = misses + 1;
-      setMisses(nextMisses);
-      setWobbleId(choice.id);
-      if (nextMisses >= stageCfg.hintAfterMisses) setShowHint(true);
-      window.setTimeout(() => setWobbleId(null), 360);
-      return;
-    }
-    setSolved(true);
-    setShowHint(false);
-    kidSfx.celebrate();
-    setSticker(awardSticker(active.id));
-    incrementSessionRound(active.id);
-    setSessionTick((n) => n + 1);
-    const res = recordRoundCompletion(active.id, active.stage, 'sorting', misses, {
-      tier: round.tier,
-      key: round.key,
-      stumbled: misses > 0 || helped.current,
-      pickOne: true,
-    });
-    setTier(res.next.tier);
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), 1600);
-  };
-
+function Sorting({ round, helped, solved, glow, wobble, onChoose }: PlayProps<SortingRound>) {
   const answer = round.choices.find((c) => c.id === round.answer);
+  /** As help with clues: the ones that are already ruled out. */
+  const out = (o: Option) => !!o.card && round.mode === 'clues' && helped && (solved ? o.id !== round.answer : !stillIn(round, o.card));
 
   return (
-    <KidShell
-      gameId="sorting"
-      tier={tier}
-      onTierChange={(nextTier) => {
-        setTier(nextTier);
-        setManualTier(active.id, 'sorting', nextTier);
-        startFresh(nextTier, round);
-      }}
-      onRestart={() => startFresh(tier, round)}
-      onHint={() => {
-        helped.current = true;
-        setShowHint(true);
-      }}
-      spokenPrompt={spokenFor(round)}
-      celebrationSticker={sticker}
-      sessionTick={sessionTick}
-    >
-      {stageCfg.showTextLabels && <p className="kid-prompt">{round.prompt}</p>}
-
+    <>
       {round.group && (
         <div className="sorting-card sorting-group" aria-label={t('Group')}>
           {round.group.map((o) => (
@@ -180,8 +101,8 @@ export function SortingApp() {
             <button
               key={choice.id}
               type="button"
-              className={`sorting-choice${solved && right ? ' is-right' : ''}${wobbleId === choice.id ? ' is-wobble' : ''}${showHint && right ? ' is-hint-pulse' : ''}`}
-              onClick={() => handleChoice(choice)}
+              className={`sorting-choice${out(choice) ? ' is-out' : ''}${solved && right ? ' is-right' : ''}${wobble === choice.id ? ' is-wobble' : ''}${glow && right ? ' is-hint-pulse' : ''}`}
+              onClick={() => onChoose(choice.id)}
               aria-label={optionName(choice)}
             >
               <OptionSvg option={choice} size={62} />
@@ -190,6 +111,6 @@ export function SortingApp() {
           );
         })}
       </div>
-    </KidShell>
+    </>
   );
 }

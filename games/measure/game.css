@@ -107,3 +107,54 @@
   border-color: var(--game-accent);
   background: var(--bg-subtle);
 }
+
+/* Free play: room for two rows of coins, so the buttons below stay put. */
+.measure-free {
+  justify-content: center;
+  min-height: 130px;
+}
+
+.measure-purse {
+  width: 100%;
+  min-height: 98px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.measure-add {
+  flex-direction: column;
+  justify-content: center;
+  min-width: 68px;
+  min-height: 84px;
+  padding: 6px;
+}
+
+/* Shorter phones: everything stays in view. */
+@media (max-width: 420px) and (max-height: 740px) {
+  .measure-card {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .measure-card p {
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .measure-working {
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .measure-choices {
+    gap: 9px;
+  }
+
+  .measure-choices:not(.measure-choices--pickCoin):not(.measure-choices--lengths) .measure-choice {
+    min-height: 56px;
+    padding: 6px;
+  }
+}

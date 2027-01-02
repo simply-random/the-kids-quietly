@@ -20,13 +20,6 @@
   line-height: 1.4;
 }
 
-/* Keeps its lines while empty, so the choices stay put. */
-.shop-card .shop-note {
-  min-height: 2.6em;
-  font-size: 0.95rem;
-  line-height: 1.3;
-}
-
 .shop-coins {
   display: inline-flex;
   flex-wrap: wrap;
@@ -171,4 +164,51 @@
 /* Borders are all black in the Kindle theme, so the colour alone would not show. */
 .shop-choice.is-picked {
   outline: 3px solid var(--game-accent);
+}
+
+/* Free play: nine things have to fit on a phone. */
+.shop-left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.5rem;
+}
+
+.shop-choice--free {
+  gap: 2px;
+  padding: 6px;
+}
+
+.shop-choice--free .shop-price {
+  flex-direction: row;
+  font-size: 1.05rem;
+}
+
+.shop-choice--free:disabled {
+  opacity: 0.35;
+}
+
+/* Shorter phones: everything stays in view. */
+@media (max-width: 420px) and (max-height: 740px) {
+  .shop-card {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .shop-card p {
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .shop-choices--save,
+  .shop-choices--plan {
+    gap: 9px;
+  }
+
+  .shop-choices--save .shop-choice,
+  .shop-choices--plan .shop-choice {
+    min-height: 56px;
+    padding: 6px;
+  }
 }

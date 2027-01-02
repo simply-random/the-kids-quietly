@@ -1,25 +1,21 @@
 import { useState } from 'react';
 import { speakCalm } from '../../shared/audio';
+import { FreePlay, type SideProps } from '../../shared/Game';
 import { t } from '../../shared/i18n';
-import { KidIcon } from '../../shared/Icons';
 import { TurnClock } from './Clock';
 import { sayTime, timeKey, type ClockTime } from './engine';
 
-interface FreeClockProps {
+interface FreeClockProps extends SideProps {
   start: ClockTime;
   /** Single minutes, for children who read them. */
   fine: boolean;
-  speech: boolean;
-  onSay: (text: string) => void;
-  onClose: () => void;
 }
 
 /** A clock to play with. Nothing is right or wrong: it only says what time it shows. */
-export function FreeClock({ start, fine, speech, onSay, onClose }: FreeClockProps) {
+export function FreeClock({ start, fine, speech, onSay, onDone }: FreeClockProps) {
   const [time, setTime] = useState(start);
   return (
-    <section className="teach-lesson" aria-label={t('Turn the clock')}>
-      <p className="teach-say">{t('Turn the hands. What happens?')}</p>
+    <FreePlay say={t('Turn the hands. What happens?')} onDone={onDone}>
       <div className={`clock-big${fine ? ' clock-big--marks' : ''}`}>
         <TurnClock
           time={time}
@@ -39,10 +35,6 @@ export function FreeClock({ start, fine, speech, onSay, onClose }: FreeClockProp
         {/* "8 26" says nothing that 8:26 does not. */}
         <small>{sayTime(time).replace(/^\d+ (oh )?\d+$/, '') || '\u00a0'}</small>
       </p>
-      <button type="button" className="tkq-btn tkq-btn--primary" onClick={onClose}>
-        {t('Let’s play')}
-        <KidIcon name="play" size={20} />
-      </button>
-    </section>
+    </FreePlay>
   );
 }

@@ -67,3 +67,51 @@
   font-weight: 800;
   color: #ffffff;
 }
+
+/* Help: every second turn of the pattern looks different, so the turns can be counted. */
+.train-car--again {
+  background: var(--bg-subtle);
+  border-color: var(--game-accent);
+  border-style: double;
+}
+
+.train-jump {
+  position: absolute;
+  top: -9px;
+  left: -16px;
+  min-width: 28px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.train-track--free {
+  min-height: 200px;
+  align-content: center;
+}
+
+.pattern-choice-btn--small {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+}
+
+@media (max-width: 420px) {
+  .train-track {
+    padding: 14px 8px;
+  }
+
+  .train-car {
+    width: 62px;
+    height: 66px;
+  }
+
+  .train-track--free + .train-choices {
+    gap: 7px;
+  }
+}

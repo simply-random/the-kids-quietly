@@ -43,7 +43,7 @@ export interface ShapesRound {
   spokenPrompt: string;
 }
 
-const SHAPE_POOL: readonly { id: ShapeKind; label: string; color: string }[] = [
+export const SHAPE_POOL: readonly { id: ShapeKind; label: string; color: string }[] = [
   { id: 'house', label: 'House', color: '#e07a5f' },
   { id: 'tree', label: 'Tree', color: '#3d9970' },
   { id: 'star', label: 'Star', color: '#eab308' },

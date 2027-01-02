@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addMinutes, generateClockRound, isSameTime, timeKey, type ClockRound } from '../games/clock/engine';
-import { clockHint, clockLesson, clockReason, explainMistake, LAST_HINT, moveHand, nameTime, nearestHand } from '../games/clock/teach';
+import { clockHint, clockLesson, clockReason, explainMistake, moveHand, nameTime, nearestHand } from '../games/clock/teach';
 import { createBackup, parseBackup } from '../shared/backup';
 import { HELP_TIPS } from '../shared/helpTips';
 import { setLang } from '../shared/i18n';
 import { getMasteryRecord, markTaught, needsLesson, recordRoundCompletion, resetTiersForStage } from '../shared/mastery';
+import { LAST_HINT } from '../shared/teaching';
 import { getGameMeta, type GameId } from '../shared/stages';
 
 const TIERS = [1, 2, 3, 4, 5, 6, 7];

@@ -22,7 +22,7 @@ export interface PatternRound {
   key?: string;
 }
 
-const PALETTE: readonly PatternToken[] = [
+export const PALETTE: readonly PatternToken[] = [
   { id: 'coral-circle', color: '#e07a5f', shape: 'circle' },
   { id: 'blue-square', color: '#5b8def', shape: 'square' },
   { id: 'green-triangle', color: '#3d9970', shape: 'triangle' },

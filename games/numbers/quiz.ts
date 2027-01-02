@@ -20,6 +20,8 @@ export interface Quiz {
     | { kind: 'blocks'; value: number; asHelp: boolean }
     /** Help only: the digits under hundreds, tens and ones. Two numbers are set out to add or take away. */
     | { kind: 'places'; values: number[]; op?: '+' | '-' };
+  /** The numbers in a story, in the order they are used. */
+  parts?: number[];
   /** The choices are groups of things to compare. */
   groups?: boolean;
 }
@@ -251,7 +253,7 @@ export function twoDigitQuiz(rng: Rng): Quiz {
     const a = tens() * 10 + u1;
     const b = tens() * 10 + u2;
     // The usual slip is forgetting the ten that was carried, or adding one that was not.
-    return sumQuiz(a, b, '+', kind, [kind === 'carry' ? a + b - 10 : a + b + 10, a + b + 1, a + b - 1], rng);
+    return { ...sumQuiz(a, b, '+', kind, [kind === 'carry' ? a + b - 10 : a + b + 10, a + b + 1, a + b - 1], rng), picture: { kind: 'places', values: [a, b], op: '+' } };
   }
   const t2 = tens();
   const t1 = t2 + between(1, 4, rng);
@@ -261,7 +263,7 @@ export function twoDigitQuiz(rng: Rng): Quiz {
   const b = t2 * 10 + u2;
   // Taking the smaller digit from the larger, whichever way up they are.
   const flipped = (t1 - t2) * 10 + Math.abs(u1 - u2);
-  return sumQuiz(a, b, '-', kind, [flipped, a - b + 10, a - b - 10, a - b + 1], rng);
+  return { ...sumQuiz(a, b, '-', kind, [flipped, a - b + 10, a - b - 10, a - b + 1], rng), picture: { kind: 'places', values: [a, b], op: '-' } };
 }
 
 export function timesQuiz(rng: Rng): Quiz {
@@ -375,6 +377,7 @@ export function storyQuiz(rng: Rng): Quiz {
   let prompt: string;
   let answer: number;
   let slips: number[];
+  let parts = [a, b, c];
   if (kind === 'times-minus') {
     const thing = tx(pick(['apples', 'plums', 'shells'], rng));
     prompt = t('There are {a} bags with {b} {thing} in each. {c} {thing} are given away. How many {thing} are left?', { a, b, c, thing });
@@ -394,8 +397,9 @@ export function storyQuiz(rng: Rng): Quiz {
     const start = between(30, 70, rng);
     const away = between(11, 25, rng);
     prompt = t('{start} birds sit in a tree. {away} fly away, then {c} come back. How many birds are in the tree?', { start, away, c });
+    parts = [start, away, c];
     answer = start - away + c;
     slips = [start - away, start - away - c, start + away + c];
   }
-  return { question: '', prompt, spoken: prompt, choices: numberChoices(answer, slips, rng), answer: String(answer), key: kind };
+  return { question: '', prompt, spoken: prompt, choices: numberChoices(answer, slips, rng), answer: String(answer), key: kind, parts };
 }

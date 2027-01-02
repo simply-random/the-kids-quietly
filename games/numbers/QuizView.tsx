@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import type { PlayProps } from '../../shared/Game';
 import { t, type TextKey } from '../../shared/i18n';
+import type { NumbersRound } from './engine';
 import type { Quiz } from './quiz';
 
-function Dots({ count, crossed = 0, pale = 0 }: { count: number; crossed?: number; pale?: number }) {
+export function Dots({ count, crossed = 0, pale = 0 }: { count: number; crossed?: number; pale?: number }) {
   return (
     <span className="quiz-dots" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => {
@@ -13,7 +15,7 @@ function Dots({ count, crossed = 0, pale = 0 }: { count: number; crossed?: numbe
   );
 }
 
-function FractionBar({ value }: { value: string }) {
+export function FractionBar({ value }: { value: string }) {
   const [n, d] = value.split('/').map(Number);
   return (
     <span className="quiz-bar" aria-hidden="true">
@@ -25,7 +27,7 @@ function FractionBar({ value }: { value: string }) {
 }
 
 /** A square for each hundred, a rod for each ten and a cube for each one, all to the same scale. */
-function Hundreds({ value }: { value: number }) {
+export function Hundreds({ value }: { value: number }) {
   const cell = 7;
   const grid = (cols: number, rows: number, key: number) => (
     <svg key={key} width={cols * cell + 2} height={rows * cell + 2} viewBox={`-1 -1 ${cols * cell + 2} ${rows * cell + 2}`}>
@@ -56,12 +58,14 @@ const PLACES: readonly (readonly [worth: number, name: TextKey])[] = [[100, 'hun
 
 /** Digits in columns, the way a sum is set out on paper. */
 function Places({ values, op }: { values: readonly number[]; op?: '+' | '-' }) {
+  // Two-digit sums have no use for a third column.
+  const places = values.every((v) => v < 100) && op ? PLACES.slice(1) : PLACES;
   return (
     <table className="quiz-places" aria-hidden="true">
       <thead>
         <tr>
           <td />
-          {PLACES.map(([worth, name]) => (
+          {places.map(([worth, name]) => (
             <th key={worth}>{t(name)}</th>
           ))}
         </tr>
@@ -70,7 +74,7 @@ function Places({ values, op }: { values: readonly number[]; op?: '+' | '-' }) {
         {values.map((value, i) => (
           <tr key={i}>
             <td>{i > 0 && (op === '-' ? '−' : op)}</td>
-            {PLACES.map(([worth]) => (
+            {places.map(([worth]) => (
               <td key={worth}>{value >= worth ? Math.floor(value / worth) % 10 : ''}</td>
             ))}
           </tr>
@@ -81,7 +85,7 @@ function Places({ values, op }: { values: readonly number[]; op?: '+' | '-' }) {
 }
 
 /** A rod for each ten and a cube for each one. */
-function Blocks({ value }: { value: number }) {
+export function Blocks({ value }: { value: number }) {
   const cubes = (count: number) => Array.from({ length: count }, (_, i) => <span key={i} />);
   return (
     <span className="quiz-blocks" aria-hidden="true">
@@ -91,6 +95,20 @@ function Blocks({ value }: { value: number }) {
         </span>
       ))}
       <span className="quiz-cubes">{cubes(value % 10)}</span>
+    </span>
+  );
+}
+
+export function Rows({ rows, cols }: { rows: number; cols: number }) {
+  return (
+    <span className="quiz-rows" aria-hidden="true">
+      {Array.from({ length: rows }, (_, r) => (
+        <span key={r}>
+          {Array.from({ length: cols }, (_, c) => (
+            <span key={c} className="quiz-dot" />
+          ))}
+        </span>
+      ))}
     </span>
   );
 }
@@ -106,60 +124,53 @@ function Written({ text }: { text: string }) {
   );
 }
 
-function Picture({ quiz, helped }: { quiz: Quiz; helped: boolean }) {
-  const { picture } = quiz;
-  if (picture?.kind === 'fraction') return <FractionBar value={picture.value} />;
-  if (picture?.kind === 'places') return helped ? <Places values={picture.values} op={picture.op} /> : null;
-  if (picture?.kind === 'blocks') {
-    if (picture.asHelp && !helped) return null;
-    return picture.value < 100 ? <Blocks value={picture.value} /> : <Hundreds value={picture.value} />;
-  }
-  if (picture?.kind === 'rows') {
-    if (picture.asHelp && !helped) return null;
-    return (
-      <span className="quiz-rows" aria-hidden="true">
-        {Array.from({ length: picture.rows }, (_, r) => (
-          <span key={r}>
-            {Array.from({ length: picture.cols }, (_, c) => (
-              <span key={c} className="quiz-dot" />
-            ))}
-          </span>
-        ))}
-      </span>
-    );
-  }
+const isHelp = (picture: NonNullable<Quiz['picture']>): boolean =>
   // Dots for a sum only appear as help, so children try it in their heads first.
-  if (picture?.kind === 'sum' && helped) {
-    return picture.op === '+' ? (
-      <Dots count={picture.a + picture.b} pale={picture.b} />
-    ) : (
-      <Dots count={picture.a} crossed={picture.b} />
-    );
+  picture.kind === 'sum' || picture.kind === 'places' || ('asHelp' in picture && !!picture.asHelp);
+
+function Picture({ picture }: { picture: NonNullable<Quiz['picture']> }) {
+  switch (picture.kind) {
+    case 'fraction':
+      return <FractionBar value={picture.value} />;
+    case 'places':
+      return <Places values={picture.values} op={picture.op} />;
+    case 'blocks':
+      return picture.value < 100 ? <Blocks value={picture.value} /> : <Hundreds value={picture.value} />;
+    case 'rows':
+      return <Rows rows={picture.rows} cols={picture.cols} />;
+    default:
+      return picture.op === '+' ? <Dots count={picture.a + picture.b} pale={picture.b} /> : <Dots count={picture.a} crossed={picture.b} />;
   }
-  return null;
 }
 
-interface QuizViewProps {
+interface QuizViewProps extends Omit<PlayProps<NumbersRound>, 'round'> {
   quiz: Quiz;
   treat: ReactNode;
-  solved: boolean;
-  showHint: boolean;
-  wobble: string | null;
-  onChoose: (choice: string) => void;
 }
 
-export function QuizView({ quiz, treat, solved, showHint, wobble, onChoose }: QuizViewProps) {
+/** Numbers that are only in the question stay on the card, where they can be read again while working it out. */
+export const isLong = (quiz: Quiz): boolean => !quiz.question && /\d/.test(quiz.prompt);
+
+export function QuizView({ quiz, treat, solved, helped, glow, wobble, onChoose }: QuizViewProps) {
+  const { picture, question, prompt } = quiz;
   return (
     <>
-      <div className="numbers-card">
-        <p className={`quiz-prompt${quiz.prompt.length > 40 ? ' quiz-prompt--story' : ''}`}>{quiz.prompt}</p>
-        {quiz.question && (
-          <div className={`quiz-question${quiz.question.length > 10 ? ' quiz-question--long' : ''}`}>
-            <Written text={quiz.question} />
-          </div>
-        )}
-        <Picture quiz={quiz} helped={showHint || solved} />
-      </div>
+      {(question || picture || isLong(quiz)) && (
+        <div className="numbers-card">
+          {isLong(quiz) && <p className={`quiz-prompt${prompt.length > 40 ? ' quiz-prompt--story' : ''}`}>{prompt}</p>}
+          {question && (
+            <div className={`quiz-question${question.length > 10 ? ' quiz-question--long' : ''}`}>
+              <Written text={question} />
+            </div>
+          )}
+          {/* Help is always in the layout, so the choices do not move when it appears. */}
+          {picture && (
+            <div className="quiz-picture" style={{ visibility: isHelp(picture) && !helped ? 'hidden' : 'visible' }}>
+              <Picture picture={picture} />
+            </div>
+          )}
+        </div>
+      )}
       <div className={`quiz-choices${quiz.groups ? ' quiz-choices--groups' : ''}`} role="group" aria-label={t('Choices')}>
         {quiz.choices.map((choice) => {
           const right = choice === quiz.answer;
@@ -167,7 +178,7 @@ export function QuizView({ quiz, treat, solved, showHint, wobble, onChoose }: Qu
             <button
               key={choice}
               type="button"
-              className={`quiz-choice${solved && right ? ' is-right' : ''}${wobble === choice ? ' is-wobble' : ''}${showHint && right && !solved ? ' is-hint-pulse' : ''}`}
+              className={`quiz-choice${solved && right ? ' is-right' : ''}${wobble === choice ? ' is-wobble' : ''}${glow && right && !solved ? ' is-hint-pulse' : ''}`}
               onClick={() => onChoose(choice)}
               aria-label={quiz.groups ? t('Group of {n}', { n: choice }) : choice}
             >
@@ -176,7 +187,7 @@ export function QuizView({ quiz, treat, solved, showHint, wobble, onChoose }: Qu
               ) : (
                 <>
                   <Written text={choice} />
-                  {choice.includes('/') && (showHint || solved) && <FractionBar value={choice} />}
+                  {choice.includes('/') && helped && <FractionBar value={choice} />}
                 </>
               )}
             </button>

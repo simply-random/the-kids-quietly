@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { getSoundMode, kidSfx, setQuiet, setSoundMode, speakCalm, type SoundMode } from './audio';
+import { getSoundMode, kidSfx, setQuiet, setSoundMode, speakCalm, type SoundMode, type Speech } from './audio';
 import { CalmEnding, TimeLeft, useCalmSession } from './CalmEnding';
 import { t, tx, useLang } from './i18n';
 import { KidIcon, StickerSvg } from './Icons';
@@ -19,7 +19,7 @@ interface KidShellProps {
   /** The hint teaches instead of giving the answer away, so the youngest get the button too. */
   hintTeaches?: boolean;
   /** Spoken instruction, repeatable from the top bar by children who cannot read yet. */
-  spokenPrompt?: string;
+  spokenPrompt?: Speech;
   celebrationSticker?: string | null;
   /** Changes when a round is finished, so the round dots refresh. */
   sessionTick?: number;
@@ -92,7 +92,7 @@ export function KidShell({
   const hubHref = getHubHref() + (practicing && !stageCfg.requireParentGateForSettings ? ALL_LEVELS_HASH : '');
 
   return (
-    <div className="kid-shell" style={{ '--game-accent': meta.accent } as CSSProperties}>
+    <div className={gameId === 'draw' || gameId === 'clock' ? 'kid-shell' : 'kid-shell kid-shell--fits'} style={{ '--game-accent': meta.accent } as CSSProperties}>
       <header className="kid-topbar">
         <div className="kid-topbar-left">
           <a href={hubHref} className="kid-icon-btn" aria-label={t('Home page')} title={t('Home page')}>

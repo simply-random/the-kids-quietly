@@ -83,13 +83,13 @@ The All Levels button on the home page lists every level of every game that is n
 
 ## Teaching
 
-Tick Tock teaches each level before asking (the other games do not yet). The rules are in `games/clock/teach.ts`:
+Every game with levels teaches before it asks. What a game teaches is in its `teach.ts`, and `shared/Game.tsx` runs the rounds, lessons, hints and explanations:
 
 - **Lesson** (`shared/Lesson.tsx`): a few steps to watch and one to do, shown the first time a child reaches a level (`taught` in `shared/mastery.ts`), and again from Show Me. It is never scored and can be skipped. Levels opened from All Levels do not start with one.
 - **Mistakes** say what went wrong, without the answer.
 - **Hints** go from where to look, to how to work it out, to the answer.
 - **Right answers** say why before the next round.
-- **Turn the Clock** is a clock to play with. Nothing is right or wrong there.
+- **Free play**, where it helps: a clock to turn, coins to add up, blocks to flip. Nothing is right or wrong there.
 - **Grown-Ups** shows one thing to say and one to try for the child's current level (`shared/helpTips.ts`).
 
 Texts always show, even at 3–5, so a grown-up can read them aloud.

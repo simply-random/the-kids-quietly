@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { kidSfx, speakCalm } from '../../shared/audio';
+import type { SideProps } from '../../shared/Game';
 import { t } from '../../shared/i18n';
 import { Lesson } from '../../shared/Lesson';
 import { ClockFace, MovingClock, TurnClock } from './Clock';
 import { isSameTime, sayTime, type ClockTime } from './engine';
 import { clockLesson, nameTime } from './teach';
 
-interface ClockLessonProps {
-  tier: number;
-  speech: boolean;
-  /** Tells the top bar what "Listen again" should say. */
-  onSay: (text: string) => void;
-  onDone: () => void;
-}
-
-export function ClockLesson({ tier, speech, onSay, onDone }: ClockLessonProps) {
+export function ClockLesson({ tier, speech, onSay, onDone }: SideProps) {
   const steps = clockLesson(tier);
   const [index, setIndex] = useState(0);
   const [time, setTime] = useState<ClockTime>(steps[0].time);

@@ -24,6 +24,8 @@ export interface SortingRound {
   clues?: string[];
   choices: Option[];
   answer: string;
+  /** The animals of an order round, oldest first. */
+  line?: string[];
 }
 
 type Rng = () => number;
@@ -100,6 +102,12 @@ function trueClues(card: Card): Clue[] {
     ),
   ];
 }
+
+/** Whether a card fits a clue, given as the child reads it. */
+export const fitsClue = (card: Card, text: string): boolean =>
+  SHAPES.flatMap((shape) => FILLS.flatMap((fill) => [true, false].flatMap((big) => trueClues({ shape, fill, big }))))
+    .find((c) => t(c.text) === text)!
+    .fits(card);
 
 function groupRound(tier: number, rng: Rng, want?: string): SortingRound {
   const names = Object.keys(KINDS);
@@ -200,6 +208,7 @@ function orderRound(rng: Rng, want?: string): SortingRound {
     prompt: t(ORDER_QUESTIONS[key]),
     clues: shuffle(clues, rng),
     choices: shuffle(line, rng),
+    line: line.map((o) => o.id),
     answer: line[key === 'oldest' ? 0 : key === 'second' ? 1 : 3].id,
   };
 }

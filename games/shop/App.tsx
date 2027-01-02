@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { kidSfx, speakCalm } from '../../shared/audio';
+import { useState, type ReactNode } from 'react';
+import { kidSfx } from '../../shared/audio';
+import { GameFrame, useRounds, type PlayProps } from '../../shared/Game';
 import { t } from '../../shared/i18n';
-import { KidShell } from '../../shared/KidShell';
-import { getInitialTier, nextReview, recordRoundCompletion, setManualTier } from '../../shared/mastery';
-import { awardSticker, useProfiles } from '../../shared/profiles';
-import { incrementSessionRound } from '../../shared/session';
-import { STAGES } from '../../shared/stages';
-import { cheapestPair, dollars, generateShopRound, GOODS, packId, pairCost, savedByWeek, type GoodId, type ShopRound } from './engine';
+import { nextReview } from '../../shared/mastery';
+import { cheapestPair, dollars, generateShopRound, GOODS, packId, savedByWeek, type GoodId, type ShopRound } from './engine';
+import { FreeShop } from './FreeShop';
 import { GoodPicture, PencilPack, PlayCoin } from './pictures';
+import { pairId, shopTeacher } from './teach';
 
 /** Something due to come back if there is any, otherwise a fresh round. */
 function nextRound(profileId: string, tier: number, previous?: ShopRound): ShopRound {
@@ -68,106 +67,39 @@ function ScenePicture({ round, helped }: { round: ShopRound; helped: boolean }) 
   }
 }
 
+/** Amounts that are only in the question stay on the card, where they can be read again. */
+const isLong = (round: ShopRound) => round.scene.kind === 'save' || round.scene.kind === 'plan';
+
 export function ShopApp() {
-  const { active } = useProfiles();
-  const stageCfg = STAGES[active.stage];
-
-  const [tier, setTier] = useState<number>(() => getInitialTier(active.id, active.stage, 'shop'));
-  const [round, setRound] = useState<ShopRound>(() => nextRound(active.id, tier));
-  const [solved, setSolved] = useState(false);
-  const [misses, setMisses] = useState(0);
-  const [wobble, setWobble] = useState<readonly string[]>([]);
-  const [picked, setPicked] = useState<readonly string[]>([]);
-  /** What the last two things picked came to. */
-  const [note, setNote] = useState('');
-  const [showHint, setShowHint] = useState(false);
-  const [sticker, setSticker] = useState<string | null>(null);
-  const [sessionTick, setSessionTick] = useState(0);
-  const nextTimer = useRef<number | undefined>(undefined);
-  /** A grown-up or child asked for a hint this round. */
-  const helped = useRef(false);
-
-  useEffect(() => () => window.clearTimeout(nextTimer.current), []);
-
-  const startFresh = useCallback(
-    (nextTier: number, previous: ShopRound) => {
-      helped.current = false;
-      window.clearTimeout(nextTimer.current);
-      const next = nextRound(active.id, nextTier, previous);
-      setRound(next);
-      setSolved(false);
-      setMisses(0);
-      setWobble([]);
-      setPicked([]);
-      setNote('');
-      setShowHint(false);
-      setSticker(null);
-      speakCalm(next.prompt, active.speechEnabled);
-    },
-    [active.id, active.speechEnabled],
+  const g = useRounds<ShopRound>({ gameId: 'shop', teacher: shopTeacher, next: nextRound, ask: (round) => round.prompt });
+  return (
+    <GameFrame
+      game={g}
+      prompt={isLong(g.round) ? t('Take your time.') : g.round.prompt}
+      free={{ label: 'Play shop', icon: 'sparkle', view: (props) => <FreeShop {...props} /> }}
+      play={(props) => <Shop {...props} />}
+    />
   );
+}
 
-  useEffect(() => {
-    speakCalm(round.prompt, active.speechEnabled);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+function Shop({ round, helped, solved, glow, wobble, used, watching, onChoose }: PlayProps<ShopRound>) {
   const { scene } = round;
+  /** The first of two things, while the second is still to come. */
+  const [first, setFirst] = useState<string | null>(null);
+  const picked = used.length ? used[0].split(',') : first ? [first] : [];
 
-  const miss = (ids: readonly string[]) => {
-    kidSfx.gentleNudge();
-    const nextMisses = misses + 1;
-    setMisses(nextMisses);
-    setWobble(ids);
-    if (nextMisses >= stageCfg.hintAfterMisses) setShowHint(true);
-    window.setTimeout(() => setWobble([]), 360);
-  };
-
-  const finish = (pause: number) => {
-    setSolved(true);
-    setShowHint(false);
-    kidSfx.celebrate();
-    setSticker(awardSticker(active.id));
-    incrementSessionRound(active.id);
-    setSessionTick((n) => n + 1);
-    const res = recordRoundCompletion(active.id, active.stage, 'shop', misses, {
-      tier: round.tier,
-      key: round.key,
-      stumbled: misses > 0 || helped.current,
-      pickOne: true,
-    });
-    setTier(res.next.tier);
-    nextTimer.current = window.setTimeout(() => startFresh(res.next.tier, round), pause);
-  };
-
-  const handleChoice = (choice: string) => {
-    if (solved) return;
-    if (scene.kind !== 'pickTwo') {
-      if (choice === round.answer) finish(1800);
-      else miss([choice]);
-      return;
-    }
-    const next = picked.includes(choice) ? picked.filter((id) => id !== choice) : [...picked, choice];
-    if (next.length < 2) {
+  const tap = (choice: string) => {
+    if (solved || watching) return;
+    if (scene.kind !== 'pickTwo') return onChoose(choice);
+    if (first === null || first === choice) {
       kidSfx.tap();
-      setPicked(next);
-      setNote('');
+      setFirst(first ? null : choice);
       return;
     }
-    const sum = pairCost(scene.goods, next);
-    if (sum <= scene.have) {
-      setPicked(next);
-      setNote(t('That makes {sum} coins. You have {left} left.', { sum, left: scene.have - sum }));
-      finish(2600);
-    } else {
-      setPicked([]);
-      setNote(t('That makes {sum} coins, but you have {have}. Try another two.', { sum, have: scene.have }));
-      miss(next);
-    }
+    setFirst(null);
+    onChoose(pairId([first, choice]));
   };
-
-  const showWorking = showHint || solved;
-  const right = scene.kind === 'pickTwo' ? (solved ? picked : cheapestPair(scene.goods)) : [round.answer];
+  const right = scene.kind === 'pickTwo' ? (used.length ? picked : cheapestPair(scene.goods)) : [round.answer];
 
   const look = (choice: string): { label: string; face: ReactNode } => {
     if (scene.kind === 'packs') {
@@ -180,7 +112,7 @@ export function ShopApp() {
             <PencilPack count={pack.count} />
             {label}
             {/* Always in the layout, so nothing moves when it appears. */}
-            <small style={{ visibility: showWorking ? 'visible' : 'hidden' }}>{t('{price} each', { price: `${pack.cents / pack.count}¢` })}</small>
+            <small style={{ visibility: helped ? 'visible' : 'hidden' }}>{t('{price} each', { price: `${pack.cents / pack.count}¢` })}</small>
           </>
         ),
       };
@@ -207,32 +139,13 @@ export function ShopApp() {
   };
 
   return (
-    <KidShell
-      gameId="shop"
-      tier={tier}
-      onTierChange={(nextTier) => {
-        setTier(nextTier);
-        setManualTier(active.id, 'shop', nextTier);
-        startFresh(nextTier, round);
-      }}
-      onRestart={() => startFresh(tier, round)}
-      onHint={() => {
-        helped.current = true;
-        setShowHint(true);
-      }}
-      spokenPrompt={round.prompt}
-      celebrationSticker={sticker}
-      sessionTick={sessionTick}
-    >
-      <div className="shop-card">
-        <p>{round.prompt}</p>
-        <ScenePicture round={round} helped={showWorking} />
-        {scene.kind === 'pickTwo' && (
-          <p className="shop-note" aria-live="polite">
-            {note}
-          </p>
-        )}
-      </div>
+    <>
+      {scene.kind !== 'sort' && scene.kind !== 'packs' && (
+        <div className="shop-card">
+          {isLong(round) && <p>{round.prompt}</p>}
+          <ScenePicture round={round} helped={helped} />
+        </div>
+      )}
 
       <div className={`shop-choices shop-choices--${scene.kind}`} role="group" aria-label={t('Choices')}>
         {round.choices.map((choice) => {
@@ -242,8 +155,8 @@ export function ShopApp() {
             <button
               key={choice}
               type="button"
-              className={`shop-choice${solved && isRight ? ' is-right' : ''}${picked.includes(choice) ? ' is-picked' : ''}${wobble.includes(choice) ? ' is-wobble' : ''}${showHint && isRight ? ' is-hint-pulse' : ''}`}
-              onClick={() => handleChoice(choice)}
+              className={`shop-choice${solved && isRight ? ' is-right' : ''}${picked.includes(choice) ? ' is-picked' : ''}${(wobble ?? '').split(',').includes(choice) ? ' is-wobble' : ''}${glow && isRight ? ' is-hint-pulse' : ''}`}
+              onClick={() => tap(choice)}
               aria-label={label}
               aria-pressed={scene.kind === 'pickTwo' ? picked.includes(choice) : undefined}
             >
@@ -252,6 +165,6 @@ export function ShopApp() {
           );
         })}
       </div>
-    </KidShell>
+    </>
   );
 }

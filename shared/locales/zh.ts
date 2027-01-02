@@ -1,5 +1,8 @@
+import { zhTeach } from './zh-teach';
+
 /** Simplified Chinese. The keys are the English texts; {names} in braces are filled in. */
 export const zh = {
+  ...zhTeach,
   // Shared screens
   'Home page': '首页',
   'Listen again': '再听一遍',
@@ -19,6 +22,8 @@ export const zh = {
   'Skip': '跳过',
   'Next': '下一步',
   'Let’s play': '开始玩',
+  '{thing}: less': '{thing}：减少',
+  '{thing}: more': '{thing}：增加',
   'All done for now': '先玩到这里吧',
   '{name} played 1 calm round. Time for a little break.': '{name}安静地玩了1轮，休息一下吧。',
   '{name} played {n} calm rounds. Time for a little break.': '{name}安静地玩了{n}轮，休息一下吧。',

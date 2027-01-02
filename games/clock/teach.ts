@@ -1,4 +1,5 @@
 import { t as text } from '../../shared/i18n';
+import { LAST_HINT, type Tip } from '../../shared/teaching';
 import { addMinutes, isSameTime, sayTime, swappedHands, timeKey, type ClockRound, type ClockTime } from './engine';
 
 export type Hand = 'hour' | 'minute';
@@ -13,11 +14,9 @@ export interface Look {
   minutes?: boolean;
 }
 
-export interface Tip extends Look {
-  say: string;
-}
+export type ClockTip = Tip & Look;
 
-export interface LessonStep extends Tip {
+export interface ClockStep extends ClockTip {
   time: ClockTime;
   /** The child does this one: move `hand` until the clock shows `to`. */
   task?: {
@@ -38,7 +37,7 @@ const byFives = (minute: number) => minute - (minute % 5);
 export const nameTime = (time: ClockTime, tier: number): string => (tier > 4 && time.minute ? timeKey(time) : sayTime(time));
 
 /** A short lesson for each level: watch, watch, then do the last step. The hands move from one step to the next. */
-export function clockLesson(tier: number): LessonStep[] {
+export function clockLesson(tier: number): ClockStep[] {
   switch (tier) {
     case 1:
       return [
@@ -130,7 +129,7 @@ export function clockLesson(tier: number): LessonStep[] {
 }
 
 /** Says what the chosen answer got wrong, and points to where to look, without giving the answer. */
-export function explainMistake(round: ClockRound, choice: ClockTime): Tip {
+export function explainMistake(round: ClockRound, choice: ClockTime): ClockTip {
   const { shown, answer, tier } = round;
   if (round.mode === 'match') {
     return { say: text('On that clock the short hand points to {h}. Look where it points here.', { h: choice.hour }), hand: 'hour' };
@@ -174,10 +173,8 @@ export function explainMistake(round: ClockRound, choice: ClockTime): Tip {
   return { say: text('Look at the long hand, and count by fives from the top.'), hand: 'minute', minutes: true };
 }
 
-export const LAST_HINT = 3;
-
 /** Help in three steps: where to look, how to work it out, and only then the answer. */
-export function clockHint(round: ClockRound, step: number): Tip {
+export function clockHint(round: ClockRound, step: number): ClockTip {
   const { shown, answer, tier } = round;
   const how: Look = { hand: 'minute', sweep: tier === 4, minutes: tier > 4 };
   if (step >= LAST_HINT) {
@@ -214,7 +211,7 @@ export function clockHint(round: ClockRound, step: number): Tip {
 }
 
 /** Why the answer is right, said after every round. */
-export function clockReason(round: ClockRound): Tip {
+export function clockReason(round: ClockRound): ClockTip {
   const { shown, answer, tier } = round;
   const time = nameTime(answer, tier);
   const how: Look = { sweep: tier === 4, minutes: tier > 4 };

@@ -95,3 +95,20 @@
     min-height: 84px;
   }
 }
+
+/* Help with clues: these no longer fit. */
+.sorting-choice.is-out {
+  opacity: 0.25;
+}
+
+/* Shorter phones: everything stays in view. */
+@media (max-width: 420px) and (max-height: 740px) {
+  .sorting-card {
+    padding: 12px;
+  }
+
+  .sorting-choices--grid .sorting-choice {
+    width: 74px;
+    min-height: 74px;
+  }
+}

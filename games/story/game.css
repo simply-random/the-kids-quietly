@@ -203,6 +203,16 @@
   cursor: pointer;
 }
 
+/* Explanations are longer than pages, so they get room from the start of a question. */
+.story-book.is-asking .story-words p {
+  min-height: 3.9em;
+}
+
+.story-words p.is-tip {
+  font-size: 0.98rem;
+  line-height: 1.3;
+}
+
 @media (max-width: 480px) {
   .story-words p {
     font-size: 1.05rem;

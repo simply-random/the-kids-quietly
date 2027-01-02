@@ -140,6 +140,9 @@ export const kidSfx = {
 export const ENGLISH = 'en-US';
 export const MANDARIN = 'zh-CN';
 
+/** What to read aloud: one text, or several parts that may be in different languages. */
+export type Speech = string | readonly { text: string; lang?: string }[];
+
 type Voice = Pick<SpeechSynthesisVoice, 'lang' | 'localService'>;
 
 /**
@@ -187,29 +190,34 @@ function dropFirstTap(): void {
  * Browsers may block speech until the page is touched, so a prompt that could not
  * start when a game opened is spoken on the first tap instead.
  */
-export function speakCalm(text: string, enabled: boolean, lang: string = langTag()): void {
-  if (!enabled || quiet || getSoundMode() === 'off') return;
+export function speakCalm(speech: Speech, enabled: boolean, lang: string = langTag()): void {
+  if (!speech || !enabled || quiet || getSoundMode() === 'off') return;
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     dropFirstTap();
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang;
-    if (lang === MANDARIN) {
-      // Another language's voice would garble it or say nothing.
-      if (isVoiceMissing()) return;
-      utter.voice = pickMandarinVoice(window.speechSynthesis.getVoices()) ?? null;
-    }
-    // Slower in Mandarin, so the tones are easy to hear.
-    utter.rate = lang === MANDARIN ? 0.75 : 0.92;
-    utter.pitch = 1.05;
-    utter.volume = getSoundMode() === 'soft' ? 0.5 : 0.9;
+    const parts = typeof speech === 'string' ? [{ text: speech, lang }] : speech.map((s) => ({ lang, ...s }));
+    const utters = parts.flatMap((part) => {
+      const utter = new SpeechSynthesisUtterance(part.text);
+      utter.lang = part.lang;
+      if (part.lang === MANDARIN) {
+        // Another language's voice would garble it or say nothing.
+        if (isVoiceMissing()) return [];
+        utter.voice = pickMandarinVoice(window.speechSynthesis.getVoices()) ?? null;
+      }
+      // Slower in Mandarin, so the tones are easy to hear.
+      utter.rate = part.lang === MANDARIN ? 0.75 : 0.92;
+      utter.pitch = 1.05;
+      utter.volume = getSoundMode() === 'soft' ? 0.5 : 0.9;
+      return [utter];
+    });
+    if (utters.length === 0) return;
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
-      speakOnFirstTap = () => speakCalm(text, enabled, lang);
+      speakOnFirstTap = () => speakCalm(speech, enabled, lang);
       window.addEventListener('pointerup', speakOnFirstTap, true);
-      utter.onstart = dropFirstTap;
+      utters[0].onstart = dropFirstTap;
     }
-    window.speechSynthesis.speak(utter);
+    for (const utter of utters) window.speechSynthesis.speak(utter);
   } catch {
     // ignore speech errors on unsupported browsers
   }

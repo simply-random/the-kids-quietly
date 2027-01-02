@@ -195,3 +195,92 @@
     font-size: 2.9rem;
   }
 }
+
+/* Free play: one word large, and pictures to tap. */
+.chinese-card--free {
+  flex-direction: row;
+  justify-content: space-evenly;
+  min-height: 112px;
+}
+
+.chinese-card--free .chinese-word {
+  font-size: 3.2rem;
+}
+
+.chinese-card--free .chinese-pinyin {
+  font-size: 1.2rem;
+}
+
+.chinese-keys {
+  width: 100%;
+  max-width: 400px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  align-content: start;
+  min-height: 190px;
+}
+
+.chinese-key {
+  min-width: 0;
+  height: 58px;
+  padding: 0;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--bg-elevated);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.chinese-key.is-on {
+  border-color: var(--game-accent);
+  outline: 2px solid var(--game-accent);
+}
+
+/* Shorter phones: everything stays in view. */
+@media (max-width: 420px) and (max-height: 740px) {
+  .chinese-card {
+    padding: 10px;
+    gap: 5px;
+  }
+
+  .chinese-card--tone .chinese-word {
+    font-size: 3.2rem;
+  }
+
+  .chinese-listen {
+    min-height: 44px;
+  }
+
+  .chinese-slot {
+    width: 58px;
+    height: 58px;
+    font-size: 2.4rem;
+  }
+
+  .chinese-choices--tone {
+    max-width: 200px;
+  }
+
+  .chinese-choices--tone .chinese-choice {
+    width: 72px;
+    height: 72px;
+  }
+
+  /* All five or six on one or two even rows. */
+  .chinese-choices--build {
+    gap: 6px;
+  }
+
+  .chinese-choices--build .chinese-choice {
+    width: 60px;
+    height: 60px;
+    font-size: 2.2rem;
+  }
+
+  .chinese-note {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+}
