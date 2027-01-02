@@ -451,7 +451,7 @@ export function HubApp() {
         </button>
       )}
 
-      <footer className="hub-footer">© 2026 The Kids, Quietly. All rights reserved.</footer>
+      <footer className="hub-footer">© 2027 The Kids, Quietly. All rights reserved.</footer>
 
       {/* Sticker Jar Dialog */}
       <dialog
