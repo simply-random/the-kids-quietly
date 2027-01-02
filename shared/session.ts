@@ -59,6 +59,13 @@ export function minutesLeft(profileId: string, minutes: number): number {
   return Math.max(0, Math.ceil(minutes - loadSession(profileId).playedMs / MINUTE_MS));
 }
 
+/** Nothing new may be started: the session is the same one in every game and on the home page. */
+export function isSessionOver(child: { id: string; sessionMinutes: number; sessionRoundLimit: number }): boolean {
+  return child.sessionMinutes > 0
+    ? isTimeUp(child.id, child.sessionMinutes, false)
+    : isSessionLimitReached(child.id, child.sessionRoundLimit);
+}
+
 /** `hasRounds` is off for pages without rounds to finish: those stop when the time is up. */
 export function isTimeUp(profileId: string, minutes: number, hasRounds = true): boolean {
   const { playedMs, playedAtRound } = loadSession(profileId);

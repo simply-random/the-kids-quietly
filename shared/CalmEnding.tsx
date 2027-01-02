@@ -5,7 +5,7 @@ import { t, tx } from './i18n';
 import { KidIcon } from './Icons';
 import { ParentGate } from './ParentGate';
 import { childName, type ChildProfile } from './profiles';
-import { addPlayTime, isSessionLimitReached, isTimeUp, minutesLeft, resetSession } from './session';
+import { addPlayTime, isSessionLimitReached, isSessionOver, isTimeUp, minutesLeft, resetSession } from './session';
 
 const COUNT_EVERY_MS = 5000;
 
@@ -13,9 +13,11 @@ const COUNT_EVERY_MS = 5000;
 export function useCalmSession(child: ChildProfile, hasRounds = true) {
   const [, refresh] = useState(0);
   const { id, sessionMinutes: minutes } = child;
+  // The last round may be finished in the game it was started in, but a new game does not bring more time.
+  const [cameLate, setCameLate] = useState(() => isSessionOver(child));
   const over =
     minutes > 0
-      ? isTimeUp(id, minutes, hasRounds)
+      ? isTimeUp(id, minutes, hasRounds && !cameLate)
       : hasRounds && isSessionLimitReached(id, child.sessionRoundLimit);
 
   useEffect(() => {
@@ -51,6 +53,32 @@ export function useCalmSession(child: ChildProfile, hasRounds = true) {
     over,
     restart: () => {
       resetSession(id);
+      setCameLate(false);
+      refresh((n) => n + 1);
+    },
+  };
+}
+
+/** The same session, for the home page: it is not counted there, and nothing opens once it is over. */
+export function useSessionAtHome(child: ChildProfile) {
+  const [, refresh] = useState(0);
+  const over = isSessionOver(child);
+  useEffect(() => {
+    // A long enough break starts a new session while this page is open.
+    const look = () => {
+      if (isSessionOver(child) !== over) refresh((n) => n + 1);
+    };
+    const timer = window.setInterval(look, 30_000);
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, [child, over]);
+  return {
+    over,
+    restart: () => {
+      resetSession(child.id);
       refresh((n) => n + 1);
     },
   };
@@ -77,7 +105,8 @@ export function TimeLeft({ child }: { child: ChildProfile }) {
 
 interface CalmEndingProps {
   child: ChildProfile;
-  hubHref: string;
+  /** Left out on the home page, where this is part of the page instead of lying over it. */
+  hubHref?: string;
   onRestart: () => void;
   /** Something to finish before leaving, such as keeping a drawing. */
   children?: ReactNode;
@@ -88,11 +117,19 @@ export function CalmEnding({ child, hubHref, onRestart, children }: CalmEndingPr
   const [idea] = useState(() => pickIdea(child.stage));
   const { sessionMinutes: minutes, sessionRoundLimit: rounds } = child;
 
-  useEffect(() => kidSfx.windDown(), []);
+  useEffect(() => {
+    if (hubHref) kidSfx.windDown();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>
-      <div className="kid-winddown" role="dialog" aria-modal="true" aria-label={t('All done for now')}>
+      <div
+        className={hubHref ? 'kid-winddown' : 'kid-winddown kid-winddown--home'}
+        role={hubHref ? 'dialog' : 'status'}
+        aria-modal={hubHref ? true : undefined}
+        aria-label={t('All done for now')}
+      >
         <div className="kid-winddown-card">
           <KidIcon name="moon" size={60} />
           <h2>{t('All done for now')}</h2>
@@ -108,9 +145,11 @@ export function CalmEnding({ child, hubHref, onRestart, children }: CalmEndingPr
             {tx(idea)}
           </p>
           {children}
-          <a href={hubHref} className="tkq-btn tkq-btn--primary" style={{ width: '100%', textDecoration: 'none' }}>
-            {t('Back to Home')}
-          </a>
+          {hubHref && (
+            <a href={hubHref} className="tkq-btn tkq-btn--primary" style={{ width: '100%', textDecoration: 'none' }}>
+              {t('Back to Home')}
+            </a>
+          )}
           <button type="button" className="tkq-btn" style={{ width: '100%' }} onClick={() => setGateOpen(true)}>
             {minutes > 0 ? t('Grown-up: {n} more minutes', { n: minutes }) : t('Grown-up: Add more rounds')}
           </button>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getSoundMode, kidSfx, setSoundMode, useMandarinVoiceMissing, type SoundMode } from '../shared/audio';
+import { CalmEnding, TimeLeft, useSessionAtHome } from '../shared/CalmEnding';
 import { closeDialog, openDialog } from '../shared/dialog';
 import { forgetDrawings } from '../shared/drawings';
 import { LANGUAGES, setLang, t, tx, useLang } from '../shared/i18n';
@@ -174,6 +175,7 @@ export function HubApp() {
   const lang = useLang();
   const voiceMissing = useMandarinVoiceMissing();
   const { store, active, updateActive, switchProfile, addProfile, deleteProfile } = useProfiles();
+  const { over, restart } = useSessionAtHome(active);
   const [soundMode, setSoundState] = useState<SoundMode>(() => getSoundMode());
 
   /** What the grown-up check will open. */
@@ -351,7 +353,7 @@ export function HubApp() {
     </a>
   );
 
-  if (levelsOpen) {
+  if (levelsOpen && !over) {
     return (
       <LevelsPage
         child={active}
@@ -410,12 +412,17 @@ export function HubApp() {
         </div>
       </header>
 
+      {over ? <CalmEnding child={active} onRestart={restart} /> : <TimeLeft child={active} />}
       {active.hiddenGames.length >= PAGE_IDS.length && (
         <p className="hub-empty">{t('All games are hidden. A grown-up can turn them back on.')}</p>
       )}
       {TOPICS.map((topic) => {
-        const games = visibleGames.filter((g) => g.topic === topic.id);
-        const page = [TALK_BOARD, FREE_DRAWING].find((p) => p.topic === topic.id && !active.hiddenGames.includes(p.id));
+        const games = over ? [] : visibleGames.filter((g) => g.topic === topic.id);
+        // Talking Board is for saying things, so it never closes. Free Drawing has no rounds, only time.
+        const open = (id: PageId) => !over || id === TALK_BOARD.id || active.sessionMinutes === 0;
+        const page = [TALK_BOARD, FREE_DRAWING].find(
+          (p) => p.topic === topic.id && open(p.id) && !active.hiddenGames.includes(p.id),
+        );
         const extra = page && (page.id === TALK_BOARD.id ? talkBoardTile : freeDrawingTile);
         if (games.length === 0 && !extra) return null;
         return (
@@ -429,18 +436,20 @@ export function HubApp() {
         );
       })}
 
-      <button
-        type="button"
-        className="hub-parent-btn hub-levels-btn"
-        onClick={() => {
-          kidSfx.tap();
-          if (needsGate) setGateFor('levels');
-          else openLevels();
-        }}
-      >
-        {needsGate && <KidIcon name="lock" size={16} />}
-        {t('All Levels')}
-      </button>
+      {!over && (
+        <button
+          type="button"
+          className="hub-parent-btn hub-levels-btn"
+          onClick={() => {
+            kidSfx.tap();
+            if (needsGate) setGateFor('levels');
+            else openLevels();
+          }}
+        >
+          {needsGate && <KidIcon name="lock" size={16} />}
+          {t('All Levels')}
+        </button>
+      )}
 
       <footer className="hub-footer">© 2026 The Kids, Quietly. All rights reserved.</footer>
 

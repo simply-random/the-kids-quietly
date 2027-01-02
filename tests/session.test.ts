@@ -5,6 +5,7 @@ import {
   addPlayTime,
   incrementSessionRound,
   isSessionLimitReached,
+  isSessionOver,
   isTimeUp,
   LAST_ROUND_MS,
   minutesLeft,
@@ -89,6 +90,18 @@ describe('Time limit', () => {
     expect(isTimeUp('a', 10)).toBe(false);
     incrementSessionRound('a');
     expect(isTimeUp('a', 10)).toBe(true);
+  });
+
+  it('is one session for all games: none can be opened once it is over', () => {
+    const child = { id: 'a', sessionMinutes: 10, sessionRoundLimit: 5 };
+    for (let i = 0; i < 6; i++) incrementSessionRound('a');
+    addPlayTime('a', 10 * MINUTE - 1);
+    expect(isSessionOver(child)).toBe(false);
+    addPlayTime('a', 1);
+    expect(isTimeUp('a', 10)).toBe(false);
+    expect(isSessionOver(child)).toBe(true);
+    expect(isSessionOver({ ...child, sessionMinutes: 0 })).toBe(true);
+    expect(isSessionOver({ ...child, sessionMinutes: 0, sessionRoundLimit: 0 })).toBe(false);
   });
 
   it('does not wait for ever for a round, or at all where there are none', () => {

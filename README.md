@@ -100,6 +100,8 @@ A session ends after 5 rounds unless a parent picks 3, 8, a time (5 to 30 minute
 
 Time counts only while a game or Free Drawing is on the screen (`shared/CalmEnding.tsx`). When it is up, a round that has started can be finished, for two more minutes at most. Free Drawing stops at once and offers to keep the drawing. Talking Board is never counted or closed.
 
+A session is shared by all games. The home page shows the time left without counting it, and closes the games once the session is over, until a grown-up adds more or an hour has passed.
+
 ## Languages
 
 English and Simplified Chinese, chosen under Grown-Ups (a new device follows its own language). Letters & Words always teaches English and Chinese Words always teaches Mandarin; only their instructions change.
